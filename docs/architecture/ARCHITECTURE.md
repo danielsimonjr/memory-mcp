@@ -831,7 +831,7 @@ which reads the whole repository.
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 71 | repo-tools map (whole repository) |
+| totalSourceFiles | 68 | repo-tools map (whole repository) |
 | runtimeCircularDeps | 0 | repo-tools map (whole repository) |
 | typeOnlyCircularDeps | 0 | repo-tools map (whole repository) |
 

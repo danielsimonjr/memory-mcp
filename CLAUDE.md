@@ -198,7 +198,6 @@ The `tools/` directory has standalone utilities (each with own `package.json`, b
 |------|---------|
 | `chunking-for-files` | Split/merge large files for context-limited editing |
 | `compress-for-context` | CTON compression for LLM context windows |
-| `create-dependency-graph` | Generate TypeScript project dependency graphs |
 | `migrate-from-jsonl-to-sqlite` | Convert between JSONL and SQLite formats |
 
 ## Publishing to npm

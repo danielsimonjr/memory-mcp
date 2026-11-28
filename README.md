@@ -845,7 +845,6 @@ memory-mcp/
 ├── tools/                                  # Standalone utilities (each builds independently)
 │   ├── chunking-for-files/                 # File splitting
 │   ├── compress-for-context/               # CTON compression
-│   ├── create-dependency-graph/            # Dependency analyzer
 │   └── migrate-from-jsonl-to-sqlite/       # Storage backend converter
 ├── CHANGELOG.md                            # Version history
 └── README.md                               # This file
