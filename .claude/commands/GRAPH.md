@@ -13,7 +13,7 @@ Run `repo-tools map` to generate a dependency graph for a TypeScript project.
 1. Run the dependency graph tool on the specified project path (or current directory if not specified):
 
 ```bash
-bunx repo-tools map $ARGUMENTS
+bunx @danielsimonjr/repo-tools map $ARGUMENTS
 ```
 
 2. If no arguments provided, run on the current working directory.

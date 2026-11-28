@@ -13,7 +13,7 @@ Generate a dependency graph for a TypeScript project and provide analysis.
 1. Run the dependency graph tool:
 
 ```bash
-bunx repo-tools map $ARGUMENTS
+bunx @danielsimonjr/repo-tools map $ARGUMENTS
 ```
 
 2. After generation, locate and read the output files:
