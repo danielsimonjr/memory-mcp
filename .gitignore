@@ -332,6 +332,9 @@ tests/test-results/html/
 tests/test-results/summary/
 .claude-stash/settings.json
 
+# Per-machine Claude Code permission grants
+.claude/settings.local.json
+
 # Runtime-generated search indexes
 .indexes/
 

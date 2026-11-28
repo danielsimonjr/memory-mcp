@@ -12,17 +12,17 @@ Memory MCP is an **enhanced Model Context Protocol (MCP) server** that provides 
 | **Persistent Memory** | Data persists across sessions in JSONL files |
 | **241 Tools** | Comprehensive API for graph operations |
 | **Hierarchical Nesting** | Parent-child relationships for tree organization |
-| **Advanced Search** | Basic, TF-IDF ranked, boolean, fuzzy, intelligent hybrid, semantic, active retrieval (3B.5) |
+| **Advanced Search** | Basic, TF-IDF ranked, boolean, fuzzy, intelligent hybrid, semantic, active retrieval |
 | **Duplicate Detection** | Intelligent compression with similarity scoring |
 | **Multi-format Export** | JSON, CSV, GraphML, GEXF, DOT, Markdown, Mermaid + W3C Linked Data (Turtle / RDF/XML / JSON-LD) |
-| **PII Redaction** | On-export scrubbing of email / SSN / credit-card / phone / IPv4 (η.6.3) |
+| **PII Redaction** | On-export scrubbing of email / SSN / credit-card / phone / IPv4 |
 | **Tag Management** | Aliases, bulk operations, and validation |
-| **Bitemporal Validity** | Time-travel queries: invalidate entities/observations, query as of past timestamps (η.4.4) |
-| **Optimistic Concurrency** | `expectedVersion` parameter on `update_entity` → `VersionConflictError` on stale (η.5.5.c) |
-| **RBAC** | Role-based access control: reader / writer / admin / owner with optional resource-type and scope-prefix narrows (η.6.1) |
-| **Procedural Memory** | Executable how-to sequences with EWMA-refined success rate (3B.4) |
-| **Causal Reasoning** | Chain discovery, counterfactual queries, cycle detection (3B.6) |
-| **World Model** | Graph snapshots, fact validation, outcome prediction (3B.7) |
+| **Bitemporal Validity** | Time-travel queries: invalidate entities/observations, query as of past timestamps |
+| **Optimistic Concurrency** | `expectedVersion` parameter on `update_entity` → `VersionConflictError` on stale |
+| **RBAC** | Role-based access control: reader / writer / admin / owner with optional resource-type and scope-prefix narrows |
+| **Procedural Memory** | Executable how-to sequences with EWMA-refined success rate |
+| **Causal Reasoning** | Chain discovery, counterfactual queries, cycle detection |
+| **World Model** | Graph snapshots, fact validation, outcome prediction |
 
 ## Quick Architecture Overview
 

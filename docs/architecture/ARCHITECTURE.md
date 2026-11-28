@@ -35,12 +35,12 @@ Memory MCP is an enhanced Model Context Protocol (MCP) server that provides pers
 - **Source Files**: 5 TypeScript files in `src/`. All core graph logic lives in the `@danielsimonjr/memoryjs` library. `package.json` holds the version range of that library.
 - **241 Tools**: The tools cover many categories. The categories include:
   - entity, search variants, semantic, graph algorithms, governance, freshness, sessions, decay/salience, multi-agent, dream engine, project scoping, memory versioning, temporal KG, ingestion, agent diary
-  - **bitemporal validity** η.4.4, **OCC** η.5.5.c, **RBAC** η.6.1, **procedural memory** 3B.4, **active retrieval** 3B.5, **causal reasoning** 3B.6, **world model** 3B.7
+  - **bitemporal validity**, **OCC**, **RBAC**, **procedural memory**, **active retrieval**, **causal reasoning**, **world model**
   - **tool affordance**, **heuristic guidelines**, **project context**, **decision rationale**, **exclusions**, **observation dedup**
   - **spell correction**, **engineering/diagnostics**, **event memory**, **reconstructive memory + snapshot persistence**, **relation consolidation**, **agent reflection**
 - **Lazy Initialization**: Managers in `ManagerContext` are created on first access. The accessors include `hybridSearchManager`, `governanceManager`, `graphRankPrior`, `eventManager`, `reflectionManager` and `reconstructiveMemory()`. The method `close()` releases the storage handles.
 - **Search performance** (in memoryjs): BM25 search, parallel execution, query plan caching, embedding cache, incremental indexing.
-- **Export**: The `export_graph` tool writes W3C Linked Data formats (Turtle / RDF/XML / JSON-LD — η.5.4) and redacts PII on request (η.6.3).
+- **Export**: The `export_graph` tool writes W3C Linked Data formats (Turtle / RDF/XML / JSON-LD) and redacts PII on request.
 - **Hybrid search**: The `hybrid_search` tool has a graph-connectivity channel, one-hop neighbor expansion, and evidence-path explanations.
 
 ---
@@ -110,24 +110,27 @@ Memory MCP is an enhanced Model Context Protocol (MCP) server that provides pers
 │                               │                              │
 │  ┌────────────────────────────┴───────────────────────────┐ │
 │  │  Layer 3: Storage Layer                                │ │
-│  │  GraphStorage (JSONL, in-memory cache)                 │ │
+│  │  JSONL (default) or SQLite backend, in-memory cache    │ │
 │  └────────────────────────────┬───────────────────────────┘ │
 └───────────────────────────────┼──────────────────────────────┘
                                 │ File System I/O
                     ┌───────────┴───────────┐
-                    │    JSONL Storage      │
+                    │ JSONL (default)       │
                     │ ┌───────────────────┐ │
                     │ │ memory.jsonl      │ │
                     │ │ *-saved-searches  │ │
                     │ │ *-tag-aliases     │ │
                     │ └───────────────────┘ │
+                    │ or SQLite             │
+                    │ (MEMORY_STORAGE_TYPE  │
+                    │  =sqlite)             │
                     └───────────────────────┘
 ```
 
 ### External Actors
 
 1. **MCP Client (Claude)**: AI assistant using MCP protocol to interact with memory
-2. **File System**: Persistent storage for knowledge graph (JSONL format)
+2. **File System**: Persistent storage for knowledge graph (JSONL by default; SQLite when `MEMORY_STORAGE_TYPE=sqlite`)
 3. **Developer**: Maintains and extends the server
 
 ---
@@ -401,7 +404,7 @@ class GraphStorage {
 ```
 
 **Key Features**:
-- JSONL format (line-delimited JSON)
+- JSONL format (line-delimited JSON) by default; SQLite when `MEMORY_STORAGE_TYPE=sqlite`
 - In-memory caching
 - Atomic writes (write to temp, then rename)
 - Path traversal protection
@@ -491,7 +494,7 @@ interface KnowledgeGraph {
 
 ### 1. Why JSONL Format?
 
-**Decision**: Use line-delimited JSON (JSONL) for storage
+**Decision**: Use line-delimited JSON (JSONL) as the default storage. `MEMORY_STORAGE_TYPE=sqlite` selects the second backend of memoryjs, SQLite (`src/index.ts`). memoryjs uses better-sqlite3 and falls back to the built-in `node:sqlite` when the native addon is missing.
 
 **Rationale**:
 - **Simplicity**: Human-readable, standard format
@@ -500,8 +503,7 @@ interface KnowledgeGraph {
 - **Single-File**: Entire graph in one file
 - **Atomic Writes**: Easier to ensure consistency
 
-**Alternatives Considered**:
-- **SQLite**: More complex, overhead for small graphs
+**Alternatives Considered** (for the default):
 - **JSON**: Same benefits, JSONL is more future-proof for streaming
 - **Binary**: Faster but not human-readable
 
