@@ -9,7 +9,7 @@ Memory MCP is an **enhanced Model Context Protocol (MCP) server** that provides 
 | Feature | Description |
 |---------|-------------|
 | **Knowledge Graph** | Store entities and relations in a flexible graph structure |
-| **Persistent Memory** | Data persists across sessions in JSONL files |
+| **Persistent Memory** | Data persists across sessions in JSONL files (default) or a SQLite database |
 | **241 Tools** | Comprehensive API for graph operations |
 | **Hierarchical Nesting** | Parent-child relationships for tree organization |
 | **Advanced Search** | Basic, TF-IDF ranked, boolean, fuzzy, intelligent hybrid, semantic, active retrieval |
@@ -50,7 +50,7 @@ Memory MCP is an **enhanced Model Context Protocol (MCP) server** that provides 
                         │
 ┌───────────────────────┴────────────────────────────┐
 │  Layer 3: Storage Layer                            │
-│  GraphStorage (JSONL files, in-memory caching)     │
+│  GraphStorage (JSONL or SQLite, in-memory caching) │
 └────────────────────────────────────────────────────┘
 ```
 

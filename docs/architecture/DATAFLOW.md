@@ -56,7 +56,7 @@ Data flows through Memory MCP in a layered pattern:
 │  ┌─────────────────────────────────────────────────────────┐   │
 │  │                    GraphStorage                          │   │
 │  │  ┌──────────────┐              ┌───────────────────┐    │   │
-│  │  │ In-Memory    │◀────────────▶│   JSONL Files     │    │   │
+│  │  │ In-Memory    │◀────────────▶│ JSONL or SQLite   │    │   │
 │  │  │ Cache        │   read/write │   (disk)          │    │   │
 │  │  └──────────────┘              └───────────────────┘    │   │
 │  └─────────────────────────────────────────────────────────┘   │
@@ -756,7 +756,7 @@ import_graph(format, data, mergeStrategy='skip', dryRun=false)
                   ▼                ▼
          ┌────────────────┐  ┌────────────────────┐
          │ Return deep    │  │ Read from disk     │
-         │ copy of cache  │  │ Parse JSONL lines  │
+         │ copy of cache  │  │ Parse stored data  │
          └────────────────┘  │ Populate cache     │
                              │ Return deep copy   │
                              └────────────────────┘
@@ -768,7 +768,7 @@ import_graph(format, data, mergeStrategy='skip', dryRun=false)
                           ▼
               ┌───────────────────────┐
               │ Write to disk         │
-              │ (JSONL format)        │
+              │ (JSONL or SQLite)     │
               └───────────────────────┘
                           │
                           ▼

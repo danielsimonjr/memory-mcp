@@ -11,7 +11,7 @@ This is an **enhanced fork** of the official Model Context Protocol memory serve
 ## Security Considerations
 
 ### Data Storage
-- Memory data is stored locally in JSONL format
+- Memory data is stored locally, in JSONL format by default or in a SQLite database (`memory.db`) when `MEMORY_STORAGE_TYPE=sqlite`
 - Default location: `memory.jsonl` in the server directory
 - Custom location: Set via `MEMORY_FILE_PATH` environment variable
 - **Important**: Memory files may contain sensitive user information
