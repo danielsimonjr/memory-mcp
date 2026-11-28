@@ -124,13 +124,13 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 | **Multi-Agent** | **5** | Agent registration, cross-agent search, visibility, conflict resolution (Phase 14) |
 | **Observability** | **4** | D3.js graph visualization, transcript splitting, query cost estimation (Phase 14) |
 | **Dedup** | **1** | Priority-based smart deduplication (Phase 14) |
-| **Entity Bitemporal** | **5** | Time-travel queries: invalidate entities/observations, entity_as_of, observations_as_of, entity_timeline (Phase 15 / memoryjs η.4.4) |
-| **Optimistic Concurrency** | **1** | `update_entity` with `expectedVersion` → `VersionConflictError` on stale (Phase 15 / memoryjs η.5.5.c) |
-| **RBAC** | **4** | Role-based access control: assign/revoke/check/list reader/writer/admin/owner permissions (Phase 15 / memoryjs η.6.1) |
-| **Procedural Memory** | **5** | Executable how-to sequences with EWMA-refined success rate (Phase 15 / memoryjs 3B.4) |
-| **Active Retrieval** | **1** | Iterative query rewriting until coverage threshold met (Phase 15 / memoryjs 3B.5) |
-| **Causal Reasoning** | **4** | Chain discovery, counterfactual queries, cycle detection (Phase 15 / memoryjs 3B.6) |
-| **World Model** | **3** | Graph snapshots, fact validation, outcome prediction (Phase 15 / memoryjs 3B.7) |
+| **Entity Bitemporal** | **5** | Time-travel queries: invalidate entities/observations, entity_as_of, observations_as_of, entity_timeline (Phase 15) |
+| **Optimistic Concurrency** | **1** | `update_entity` with `expectedVersion` → `VersionConflictError` on stale (Phase 15) |
+| **RBAC** | **4** | Role-based access control: assign/revoke/check/list reader/writer/admin/owner permissions (Phase 15) |
+| **Procedural Memory** | **5** | Executable how-to sequences with EWMA-refined success rate (Phase 15) |
+| **Active Retrieval** | **1** | Iterative query rewriting until coverage threshold met (Phase 15) |
+| **Causal Reasoning** | **4** | Chain discovery, counterfactual queries, cycle detection (Phase 15) |
+| **World Model** | **3** | Graph snapshots, fact validation, outcome prediction (Phase 15) |
 | **Tool Affordance** | **11** | Per-tool outcome recording, affordance stats, suggestion, and the `ToolCallObserver` lifecycle (start/complete/error/partial/cancel/in-flight-count) (Phase 16 / memoryjs v2.1.0) |
 | **Heuristic Guidelines** | **10** | Add/get/list/match/reinforce heuristics, contradiction detection and resolution (Phase 16 / memoryjs v2.1.0) |
 | **Project Context** | **12** | Structured per-project facts, conventions, commands, and glossary — upsert/append/remove/clear/format-for-LLM (Phase 16 / memoryjs v2.1.0) |
@@ -144,7 +144,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 | **Relation Consolidation** | **2** | Three-tier relation janitor: `analyze_relation_duplicates` (dry-run), `consolidate_relations` — merges relationType spelling variants, inverse duplicates, and (with embeddings) semantic duplicates (v12.7.0 / memoryjs v3.0.0) |
 | **Agent Reflection** | **4** | Generalized lessons distilled from experience, evidence-backed and scoped session/project/global: `create_reflection`, `list_reflections`, `get_relevant_reflections`, `archive_reflection` (v12.7.0 / memoryjs v3.0.0) |
 
-New categories (v1.8.0/v1.9.0/Phase 14/Phase 15/Phase 16/v12.3.2/v12.5.0, bold above) are implemented in `toolDefinitions.ts` and `toolHandlers.ts` in the same pattern as existing categories. Phase 15 surfaces also include W3C Linked Data export formats (`turtle`, `rdf-xml`, `json-ld` — memoryjs η.5.4) and PII redaction on export (`redactPii: true` — memoryjs η.6.3) wired into the existing `export_graph` tool rather than as new tools.
+New categories (v1.8.0/v1.9.0/Phase 14/Phase 15/Phase 16/v12.3.2/v12.5.0, bold above) are implemented in `toolDefinitions.ts` and `toolHandlers.ts` in the same pattern as existing categories. Phase 15 surfaces also include W3C Linked Data export formats (`turtle`, `rdf-xml`, `json-ld`) and PII redaction on export (`redactPii: true`) wired into the existing `export_graph` tool rather than as new tools.
 
 ### Adding a New Tool
 

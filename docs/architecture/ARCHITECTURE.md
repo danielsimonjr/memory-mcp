@@ -110,17 +110,20 @@ Memory MCP is an enhanced Model Context Protocol (MCP) server that provides pers
 │                               │                              │
 │  ┌────────────────────────────┴───────────────────────────┐ │
 │  │  Layer 3: Storage Layer                                │ │
-│  │  GraphStorage (JSONL, in-memory cache)                 │ │
+│  │  JSONL (default) or SQLite backend, in-memory cache    │ │
 │  └────────────────────────────┬───────────────────────────┘ │
 └───────────────────────────────┼──────────────────────────────┘
                                 │ File System I/O
                     ┌───────────┴───────────┐
-                    │    JSONL Storage      │
+                    │ JSONL (default)       │
                     │ ┌───────────────────┐ │
                     │ │ memory.jsonl      │ │
                     │ │ *-saved-searches  │ │
                     │ │ *-tag-aliases     │ │
                     │ └───────────────────┘ │
+                    │ or SQLite             │
+                    │ (MEMORY_STORAGE_TYPE  │
+                    │  =sqlite)             │
                     └───────────────────────┘
 ```
 
@@ -401,7 +404,7 @@ class GraphStorage {
 ```
 
 **Key Features**:
-- JSONL format (line-delimited JSON)
+- JSONL format (line-delimited JSON) by default; SQLite when `MEMORY_STORAGE_TYPE=sqlite`
 - In-memory caching
 - Atomic writes (write to temp, then rename)
 - Path traversal protection
@@ -491,7 +494,7 @@ interface KnowledgeGraph {
 
 ### 1. Why JSONL Format?
 
-**Decision**: Use line-delimited JSON (JSONL) as the default storage. `MEMORY_STORAGE_TYPE=sqlite` selects the second backend of memoryjs, SQLite through better-sqlite3 (`src/index.ts`).
+**Decision**: Use line-delimited JSON (JSONL) as the default storage. `MEMORY_STORAGE_TYPE=sqlite` selects the second backend of memoryjs, SQLite (`src/index.ts`). memoryjs uses better-sqlite3 and falls back to the built-in `node:sqlite` when the native addon is missing.
 
 **Rationale**:
 - **Simplicity**: Human-readable, standard format
