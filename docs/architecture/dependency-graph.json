@@ -1,159 +1,244 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memory-mcp",
-    "version": "12.10.1",
-    "totalFiles": 5,
-    "totalModules": 2,
-    "totalExports": 12
+    "schemaVersion": "2.0.0",
+    "language": "typescript",
+    "totalFiles": 71,
+    "totalModules": 4,
+    "totalExports": 82
   },
-  "entryPoints": [
-    {
-      "file": "src/index.ts",
-      "type": "main",
-      "description": "MCP Memory Server Entry Point"
-    }
-  ],
   "modules": {
-    "entry": {
-      "src/index.ts": {
-        "description": "MCP Memory Server Entry Point",
+    "tools": {
+      "scripts/build-bundle.mjs": {
         "externalDependencies": [
+          "esbuild"
+        ],
+        "nodeDependencies": [
+          "node:fs"
+        ],
+        "internalDependencies": [],
+        "exports": []
+      },
+      "scripts/check-bundle-content.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "DEFAULTS",
+          "normalizeLineEndings",
+          "firstDifference",
+          "compareBundles"
+        ]
+      },
+      "scripts/check-bundle-version.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:readline",
+          "node:url"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "DEFAULTS",
+          "compareVersions",
+          "entryFromMcpJson",
+          "expandPlaceholders",
+          "readBundleVersion"
+        ]
+      },
+      "scripts/check-pack-list.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "DEFAULTS",
+          "mainEntry",
+          "findPackProblems"
+        ]
+      },
+      "scripts/publish-version-guard.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:fs",
+          "node:url"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "versionFromTag",
+          "assertTagMatchesPackageVersion"
+        ]
+      },
+      "tools/chunking-for-files/chunking-for-files.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "fs",
+          "path"
+        ],
+        "internalDependencies": [],
+        "exports": []
+      },
+      "tools/compress-for-context/compress-for-context.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "fs",
+          "path"
+        ],
+        "internalDependencies": [],
+        "exports": []
+      },
+      "tools/create-dependency-graph/clause-items.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "splitClauseItems"
+        ]
+      },
+      "tools/create-dependency-graph/create-dependency-graph.ts": {
+        "externalDependencies": [
+          "js-yaml"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "path"
+        ],
+        "internalDependencies": [
           {
-            "package": "@danielsimonjr/memoryjs",
+            "file": "tools/create-dependency-graph/clause-items.ts",
             "imports": [
-              "logger",
-              "defaultMemoryPath",
-              "ensureMemoryFilePath",
-              "ManagerContext",
-              "Entity",
-              "Relation",
-              "KnowledgeGraph",
-              "GraphStats",
-              "ValidationReport",
-              "ValidationIssue",
-              "ValidationWarning",
-              "SavedSearch",
-              "TagAlias",
-              "SearchResult",
-              "BooleanQueryNode",
-              "ImportResult",
-              "CompressionResult",
-              "ArtifactEntity",
-              "ArtifactType",
-              "ArtifactFilter",
-              "FreshnessReport",
-              "AuditEntry",
-              "AuditOperation",
-              "RefEntry",
-              "RefIndexStats",
-              "AgentRole",
-              "RoleProfile",
-              "CognitiveLoadMetrics",
-              "AdaptiveReductionResult",
-              "SynthesisResult",
-              "FailureDistillationResult",
-              "DistilledLesson"
-            ]
+              "splitClauseItems"
+            ],
+            "typeOnly": false
           }
+        ],
+        "exports": []
+      },
+      "tools/migrate-from-jsonl-to-sqlite/migrate-from-jsonl-to-sqlite.ts": {
+        "externalDependencies": [
+          "better-sqlite3"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "path"
+        ],
+        "internalDependencies": [],
+        "exports": []
+      },
+      "tools/migrate-from-jsonl-to-sqlite/scripts/rebuild-native.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:module",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [],
+        "exports": []
+      }
+    },
+    "src": {
+      "src/index.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs"
         ],
         "nodeDependencies": [],
         "internalDependencies": [
           {
-            "file": "./server/MCPServer.js",
+            "file": "src/server/MCPServer.ts",
             "imports": [
               "MCPServer"
-            ]
+            ],
+            "typeOnly": false
           }
         ],
         "exports": [
           "defaultMemoryPath",
           "ensureMemoryFilePath",
-          "ManagerContext"
+          "Entity",
+          "Relation",
+          "KnowledgeGraph",
+          "GraphStats",
+          "ValidationReport",
+          "ValidationIssue",
+          "ValidationWarning",
+          "SavedSearch",
+          "TagAlias",
+          "SearchResult",
+          "BooleanQueryNode",
+          "ImportResult",
+          "CompressionResult",
+          "ArtifactEntity",
+          "ArtifactType",
+          "ArtifactFilter",
+          "FreshnessReport",
+          "AuditEntry",
+          "AuditOperation",
+          "RefEntry",
+          "RefIndexStats",
+          "AgentRole",
+          "RoleProfile",
+          "CognitiveLoadMetrics",
+          "AdaptiveReductionResult",
+          "SynthesisResult",
+          "FailureDistillationResult",
+          "DistilledLesson",
+          "ManagerContext",
+          "KnowledgeGraphManager"
         ]
-      }
-    },
-    "server": {
+      },
       "src/server/MCPServer.ts": {
-        "description": "MCP Server",
         "externalDependencies": [
-          {
-            "package": "@modelcontextprotocol/server",
-            "imports": [
-              "Server",
-              "CallToolRequest",
-              "ListToolsResult",
-              "Tool"
-            ]
-          },
-          {
-            "package": "@modelcontextprotocol/server/stdio",
-            "imports": [
-              "serveStdio",
-              "StdioServerHandle"
-            ]
-          },
-          {
-            "package": "@danielsimonjr/memoryjs",
-            "imports": [
-              "logger",
-              "ManagerContext"
-            ]
-          }
+          "@danielsimonjr/memoryjs",
+          "@modelcontextprotocol/server",
+          "@modelcontextprotocol/server/stdio"
         ],
         "nodeDependencies": [
-          {
-            "module": "module",
-            "imports": [
-              "createRequire"
-            ]
-          }
+          "node:module"
         ],
         "internalDependencies": [
           {
-            "file": "./toolDefinitions.js",
+            "file": "src/server/toolDefinitions.ts",
             "imports": [
               "toolDefinitions"
-            ]
+            ],
+            "typeOnly": false
           },
           {
-            "file": "./toolHandlers.js",
+            "file": "src/server/toolHandlers.ts",
             "imports": [
               "handleToolCall"
-            ]
+            ],
+            "typeOnly": false
           }
         ],
         "exports": [
-          "MCPServer"
-        ],
-        "classes": [
           "MCPServer"
         ]
       },
       "src/server/responseCompressor.ts": {
-        "description": "MCP Response Compression Module",
         "externalDependencies": [
-          {
-            "package": "@danielsimonjr/memoryjs",
-            "imports": [
-              "compress",
-              "decompress",
-              "COMPRESSION_CONFIG"
-            ]
-          }
+          "@danielsimonjr/memoryjs"
         ],
         "nodeDependencies": [],
         "internalDependencies": [],
         "exports": [
-          "maybeCompressResponse",
-          "decompressResponse",
-          "isCompressedResponse",
-          "estimateCompressionRatio"
-        ],
-        "interfaces": [
           "CompressedResponse",
-          "ResponseCompressionOptions"
-        ],
-        "functions": [
+          "ResponseCompressionOptions",
           "maybeCompressResponse",
           "decompressResponse",
           "isCompressedResponse",
@@ -161,188 +246,1308 @@
         ]
       },
       "src/server/toolDefinitions.ts": {
-        "description": "MCP Tool Definitions",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [],
         "exports": [
-          "toolDefinitions"
-        ],
-        "interfaces": [
-          "ToolDefinition"
-        ],
-        "constants": [
+          "ToolDefinition",
           "toolDefinitions"
         ]
       },
       "src/server/toolHandlers.ts": {
-        "description": "MCP Tool Handlers",
         "externalDependencies": [
-          {
-            "package": "@danielsimonjr/memoryjs",
-            "imports": [
-              "formatToolResponse",
-              "formatTextResponse",
-              "formatRawResponse",
-              "validateWithSchema",
-              "validateFilePath",
-              "BatchCreateEntitiesSchema",
-              "BatchCreateRelationsSchema",
-              "EntityNamesSchema",
-              "DeleteRelationsSchema",
-              "AddObservationsInputSchema",
-              "DeleteObservationsInputSchema",
-              "ArchiveCriteriaSchema",
-              "SavedSearchInputSchema",
-              "SavedSearchUpdateSchema",
-              "ImportFormatSchema",
-              "ExtendedExportFormatSchema",
-              "MergeStrategySchema",
-              "ExportFilterSchema",
-              "SearchQuerySchema",
-              "HybridSearchManager",
-              "QueryAnalyzer",
-              "QueryPlanner",
-              "ReflectionManager",
-              "ObservationNormalizer",
-              "RefIndex",
-              "FreshnessManager",
-              "ArtifactManager",
-              "CollaborativeSynthesis",
-              "FailureDistillation",
-              "CognitiveLoadAnalyzer",
-              "ConsolidationScheduler",
-              "DreamEngine",
-              "DistillationPipeline",
-              "DefaultDistillationPolicy",
-              "NoOpDistillationPolicy",
-              "computeEntropy",
-              "passesEntropyFilter",
-              "EntropyFilterStage",
-              "getRoleProfile",
-              "listRoleProfiles",
-              "QueryCostEstimator",
-              "ContradictionDetector",
-              "PiiRedactor",
-              "ManagerContext",
-              "AgentRole",
-              "ArtifactFilter",
-              "CollaborativeSynthesisConfig",
-              "FailureDistillationConfig",
-              "AuditFilter",
-              "SalienceContext",
-              "AgentEntity",
-              "DreamEngineConfig",
-              "DreamPhaseConfig",
-              "ForgetOptions",
-              "ConflictInfo",
-              "ConflictStrategy",
-              "DecisionManager",
-              "RankedSearch",
-              "RelationConsolidator",
-              "clearAllSearchCaches",
-              "getAllCacheStats",
-              "GraphStorage",
-              "RecordEventInput",
-              "EventQueryFilter",
-              "EventTimeRange",
-              "WhoDidWhatFilter",
-              "DialogueTurn",
-              "CTCGraphSnapshot"
-            ]
-          },
-          {
-            "package": "zod",
-            "imports": [
-              "z"
-            ]
-          }
+          "@danielsimonjr/memoryjs",
+          "zod"
         ],
         "nodeDependencies": [
-          {
-            "module": "path",
-            "imports": [
-              "path"
-            ]
-          },
-          {
-            "module": "fs",
-            "imports": [
-              "promises"
-            ]
-          },
-          {
-            "module": "perf_hooks",
-            "imports": [
-              "performance"
-            ]
-          }
+          "node:fs",
+          "node:path",
+          "node:perf_hooks"
         ],
         "internalDependencies": [
           {
-            "file": "./responseCompressor.js",
+            "file": "src/server/responseCompressor.ts",
             "imports": [
               "maybeCompressResponse"
-            ]
+            ],
+            "typeOnly": false
           }
         ],
         "exports": [
+          "getActiveProjectScope",
+          "ToolResponse",
+          "ToolHandler",
           "toolHandlers",
-          "getActiveProjectScope",
           "handleToolCall"
-        ],
-        "functions": [
-          "getActiveProjectScope",
-          "handleToolCall"
-        ],
-        "constants": [
-          "toolHandlers"
         ]
+      }
+    },
+    "tests": {
+      "tests/e2e/tools/advanced-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/artifact-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/boolean-flag-validation.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/cognitive-load-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/consolidation-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/decay-salience-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/decision-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/declared-parameters.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/dream-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/engineering-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/entity-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/entropy-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/exclusion-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/freshness-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/governance-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/handler-smoke.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/heuristic-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/maintenance-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/memoryjs-v3-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/multi-agent-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/observability-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/observation-dedup-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/observation-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/procedural-memory-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/project-context-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/project-scope-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/ref-index-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path",
+          "url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/relation-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/role-profile-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/session-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/spell-correction-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/temporal-search-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/tool-affordance-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/file-path.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "path",
+          "url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/index.ts",
+            "imports": [
+              "ensureMemoryFilePath",
+              "defaultMemoryPath"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/integration/mcp-2-protocol.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "@modelcontextprotocol/server",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/integration/server.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/MCPServer.ts",
+            "imports": [
+              "MCPServer"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/knowledge-graph.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "path",
+          "url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/index.ts",
+            "imports": [
+              "KnowledgeGraphManager",
+              "Entity",
+              "Relation"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/api-docs/api-returns.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/check.ts",
+            "imports": [
+              "checkTool",
+              "checkWrapped"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/derive.ts",
+            "imports": [
+              "derive"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/derive.ts",
+            "imports": [
+              "Derivation",
+              "Handler"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "tests/unit/api-docs/doc.ts",
+            "imports": [
+              "parseBlock",
+              "readReturnsBlocks",
+              "readWrappedTools"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/api-docs/check.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "tests/unit/api-docs/conform.ts",
+            "imports": [
+              "combine",
+              "conform"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/conform.ts",
+            "imports": [
+              "Problems"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "tests/unit/api-docs/doc.ts",
+            "imports": [
+              "parseBlock"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/doc.ts",
+            "imports": [
+              "ReturnsBlock"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "tests/unit/api-docs/derive.ts",
+            "imports": [
+              "wrappedTools"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/derive.ts",
+            "imports": [
+              "Handler"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": [
+          "Verdict",
+          "ToolResult",
+          "checkTool",
+          "checkWrapped"
+        ]
+      },
+      "tests/unit/api-docs/conform.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "tests/unit/api-docs/shape.ts",
+            "imports": [
+              "describe"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/shape.ts",
+            "imports": [
+              "Shape"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": [
+          "Problems",
+          "conform",
+          "combine"
+        ]
+      },
+      "tests/unit/api-docs/derive.ts": {
+        "externalDependencies": [
+          "typescript6"
+        ],
+        "nodeDependencies": [
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "tests/unit/api-docs/shape.ts",
+            "imports": [
+              "Prop",
+              "Shape"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": [
+          "SiteKind",
+          "Site",
+          "Handler",
+          "Derivation",
+          "derive",
+          "wrappedTools"
+        ]
+      },
+      "tests/unit/api-docs/doc.ts": {
+        "externalDependencies": [
+          "typescript6"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "tests/unit/api-docs/shape.ts",
+            "imports": [
+              "Prop",
+              "Shape"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": [
+          "ReturnsBlock",
+          "readReturnsBlocks",
+          "readWrappedTools",
+          "ParsedBlock",
+          "parseBlock"
+        ]
+      },
+      "tests/unit/api-docs/shape.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "Shape",
+          "Prop",
+          "describe"
+        ]
+      },
+      "tests/unit/create-dependency-graph-clause-items.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "tools/create-dependency-graph/clause-items.ts",
+            "imports": [
+              "splitClauseItems"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/response-compressor.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/server/responseCompressor.ts",
+            "imports": [
+              "maybeCompressResponse",
+              "decompressResponse",
+              "isCompressedResponse",
+              "estimateCompressionRatio"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/scripts/check-bundle-content.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "scripts/check-bundle-content.mjs",
+            "imports": [
+              "compareBundles",
+              "firstDifference",
+              "normalizeLineEndings"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/scripts/check-bundle-version.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "scripts/check-bundle-version.mjs",
+            "imports": [
+              "compareVersions",
+              "entryFromMcpJson",
+              "expandPlaceholders",
+              "readBundleVersion"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/scripts/check-pack-list.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "scripts/check-pack-list.mjs",
+            "imports": [
+              "findPackProblems",
+              "mainEntry"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/scripts/publish-version-guard.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "scripts/publish-version-guard.mjs",
+            "imports": [
+              "assertTagMatchesPackageVersion",
+              "versionFromTag"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/server/handle-tool-call-unknown-names.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall",
+              "toolHandlers"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/server/tool-definitions.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/server/validate-fact-handler.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/storage-readonly-contract.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/unit/tools-migrate-rebuild-native.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs/promises",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [],
+        "exports": []
+      }
+    },
+    "config": {
+      "vitest.config.ts": {
+        "externalDependencies": [
+          "vitest/config"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": []
       }
     }
   },
-  "dependencyGraph": {
-    "circularDependencies": {
-      "runtime": [],
-      "typeOnly": [],
-      "total": 0,
-      "runtimeCount": 0,
-      "typeOnlyCount": 0
-    },
-    "layers": [
-      {
-        "name": "Entry",
-        "files": [
-          "src/index.ts"
-        ]
-      },
-      {
-        "name": "Server",
-        "files": [
-          "src/server/MCPServer.ts",
-          "src/server/responseCompressor.ts",
-          "src/server/toolDefinitions.ts",
-          "src/server/toolHandlers.ts"
-        ]
-      }
-    ]
-  },
   "statistics": {
-    "totalTypeScriptFiles": 5,
-    "totalModules": 2,
-    "totalLinesOfCode": 7785,
-    "totalExports": 12,
-    "totalClasses": 1,
-    "totalInterfaces": 3,
-    "totalFunctions": 6,
-    "totalTypeGuards": 1,
-    "totalEnums": 0,
-    "totalConstants": 2,
-    "totalReExports": 0,
-    "totalTypeOnlyImports": 0,
+    "totalTypeScriptFiles": 71,
+    "totalSourceFiles": 71,
+    "totalModules": 4,
+    "totalLinesOfCode": 25857,
+    "totalExports": 82,
+    "entryRoots": 2,
+    "reachableFiles": 5,
+    "dormantFiles": 0,
+    "orphanedFiles": 0,
+    "testOnlyFiles": 0,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 0,
-    "unusedFilesCount": 0,
-    "unusedExportsCount": 10
-  }
+    "totalTypeOnlyImports": 7,
+    "noImporterFileCount": 0,
+    "unusedExportsCount": 33,
+    "circularDepsTruncated": false,
+    "runtimeCyclicComponents": 0,
+    "typeOnlyCyclicComponents": 0,
+    "runtimeFilesInCycles": 0,
+    "typeOnlyFilesInCycles": 0,
+    "totalClasses": 1,
+    "totalInterfaces": 10,
+    "totalFunctions": 28,
+    "totalTypeGuards": 1,
+    "totalEnums": 0,
+    "totalConstants": 5,
+    "totalReExports": 0
+  },
+  "reachability": {
+    "roots": [
+      "src/index.ts",
+      "src/server/MCPServer.ts"
+    ],
+    "reachableCount": 5,
+    "dormantCount": 0,
+    "orphaned": [],
+    "testOnly": []
+  },
+  "warnings": []
 }

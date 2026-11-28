@@ -5201,8 +5201,7 @@ An existing name is not an error. The tool `create_entities` skips an entity who
 Generated 2026-10-16 by `repo-tools map`.
 Regenerate the generated reports: `npm run docs:deps` · Check: `repo-tools check . --docs=docs/architecture`
 
-The claims below come from `repo-tools map .`, which reads the whole repository. The generated reports in this directory
-come from `tools/create-dependency-graph`, which reads `src/` and the tests. Their counts differ for that reason.
+The claims below and the generated reports in this directory come from `repo-tools map .`, which reads the whole repository.
 
 | Claim | Value | Source |
 |---|---|---|

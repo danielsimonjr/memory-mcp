@@ -1,0 +1,358 @@
+{
+  "metadata": {
+    "name": "@danielsimonjr/memory-mcp",
+    "version": "12.10.1",
+    "schemaVersion": "2.0.0",
+    "language": "typescript"
+  },
+  "entryPoints": [
+    {
+      "file": "src/index.ts",
+      "type": "main",
+      "description": "MCP Memory Server Entry Point"
+    }
+  ],
+  "modules": {
+    "entry": {
+      "src/index.ts": {
+        "description": "MCP Memory Server Entry Point",
+        "externalDependencies": [
+          {
+            "package": "@danielsimonjr/memoryjs",
+            "imports": [
+              "logger",
+              "defaultMemoryPath",
+              "ensureMemoryFilePath",
+              "ManagerContext",
+              "Entity",
+              "Relation",
+              "KnowledgeGraph",
+              "GraphStats",
+              "ValidationReport",
+              "ValidationIssue",
+              "ValidationWarning",
+              "SavedSearch",
+              "TagAlias",
+              "SearchResult",
+              "BooleanQueryNode",
+              "ImportResult",
+              "CompressionResult",
+              "ArtifactEntity",
+              "ArtifactType",
+              "ArtifactFilter",
+              "FreshnessReport",
+              "AuditEntry",
+              "AuditOperation",
+              "RefEntry",
+              "RefIndexStats",
+              "AgentRole",
+              "RoleProfile",
+              "CognitiveLoadMetrics",
+              "AdaptiveReductionResult",
+              "SynthesisResult",
+              "FailureDistillationResult",
+              "DistilledLesson"
+            ]
+          }
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./server/MCPServer.js",
+            "imports": [
+              "MCPServer"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "defaultMemoryPath",
+          "ensureMemoryFilePath",
+          "Entity",
+          "Relation",
+          "KnowledgeGraph",
+          "GraphStats",
+          "ValidationReport",
+          "ValidationIssue",
+          "ValidationWarning",
+          "SavedSearch",
+          "TagAlias",
+          "SearchResult",
+          "BooleanQueryNode",
+          "ImportResult",
+          "CompressionResult",
+          "ArtifactEntity",
+          "ArtifactType",
+          "ArtifactFilter",
+          "FreshnessReport",
+          "AuditEntry",
+          "AuditOperation",
+          "RefEntry",
+          "RefIndexStats",
+          "AgentRole",
+          "RoleProfile",
+          "CognitiveLoadMetrics",
+          "AdaptiveReductionResult",
+          "SynthesisResult",
+          "FailureDistillationResult",
+          "DistilledLesson",
+          "ManagerContext",
+          "KnowledgeGraphManager"
+        ]
+      }
+    },
+    "server": {
+      "src/server/MCPServer.ts": {
+        "description": "MCP Server",
+        "externalDependencies": [
+          {
+            "package": "@modelcontextprotocol/server",
+            "imports": [
+              "Server",
+              "CallToolRequest",
+              "ListToolsResult",
+              "Tool"
+            ]
+          },
+          {
+            "package": "@modelcontextprotocol/server/stdio",
+            "imports": [
+              "serveStdio",
+              "StdioServerHandle"
+            ]
+          },
+          {
+            "package": "@danielsimonjr/memoryjs",
+            "imports": [
+              "logger",
+              "ManagerContext"
+            ]
+          }
+        ],
+        "nodeDependencies": [
+          {
+            "module": "module",
+            "imports": [
+              "createRequire"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./toolDefinitions.js",
+            "imports": [
+              "toolDefinitions"
+            ]
+          },
+          {
+            "file": "./toolHandlers.js",
+            "imports": [
+              "handleToolCall"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "MCPServer"
+        ],
+        "classes": [
+          "MCPServer"
+        ]
+      },
+      "src/server/responseCompressor.ts": {
+        "description": "MCP Response Compression Module",
+        "externalDependencies": [
+          {
+            "package": "@danielsimonjr/memoryjs",
+            "imports": [
+              "compress",
+              "decompress",
+              "COMPRESSION_CONFIG"
+            ]
+          }
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "maybeCompressResponse",
+          "decompressResponse",
+          "isCompressedResponse",
+          "estimateCompressionRatio"
+        ],
+        "interfaces": [
+          "CompressedResponse",
+          "ResponseCompressionOptions"
+        ],
+        "functions": [
+          "maybeCompressResponse",
+          "decompressResponse",
+          "isCompressedResponse",
+          "estimateCompressionRatio"
+        ]
+      },
+      "src/server/toolDefinitions.ts": {
+        "description": "MCP Tool Definitions",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "toolDefinitions"
+        ],
+        "interfaces": [
+          "ToolDefinition"
+        ],
+        "constants": [
+          "toolDefinitions"
+        ]
+      },
+      "src/server/toolHandlers.ts": {
+        "description": "MCP Tool Handlers",
+        "externalDependencies": [
+          {
+            "package": "@danielsimonjr/memoryjs",
+            "imports": [
+              "formatToolResponse",
+              "formatTextResponse",
+              "formatRawResponse",
+              "validateWithSchema",
+              "validateFilePath",
+              "BatchCreateEntitiesSchema",
+              "BatchCreateRelationsSchema",
+              "EntityNamesSchema",
+              "DeleteRelationsSchema",
+              "AddObservationsInputSchema",
+              "DeleteObservationsInputSchema",
+              "ArchiveCriteriaSchema",
+              "SavedSearchInputSchema",
+              "SavedSearchUpdateSchema",
+              "ImportFormatSchema",
+              "ExtendedExportFormatSchema",
+              "MergeStrategySchema",
+              "ExportFilterSchema",
+              "SearchQuerySchema",
+              "HybridSearchManager",
+              "QueryAnalyzer",
+              "QueryPlanner",
+              "ReflectionManager",
+              "ObservationNormalizer",
+              "RefIndex",
+              "FreshnessManager",
+              "ArtifactManager",
+              "CollaborativeSynthesis",
+              "FailureDistillation",
+              "CognitiveLoadAnalyzer",
+              "ConsolidationScheduler",
+              "DreamEngine",
+              "DistillationPipeline",
+              "DefaultDistillationPolicy",
+              "NoOpDistillationPolicy",
+              "computeEntropy",
+              "passesEntropyFilter",
+              "EntropyFilterStage",
+              "getRoleProfile",
+              "listRoleProfiles",
+              "QueryCostEstimator",
+              "ContradictionDetector",
+              "PiiRedactor",
+              "ManagerContext",
+              "AgentRole",
+              "ArtifactFilter",
+              "CollaborativeSynthesisConfig",
+              "FailureDistillationConfig",
+              "AuditFilter",
+              "SalienceContext",
+              "AgentEntity",
+              "DreamEngineConfig",
+              "DreamPhaseConfig",
+              "ForgetOptions",
+              "ConflictInfo",
+              "ConflictStrategy",
+              "DecisionManager",
+              "RankedSearch",
+              "RelationConsolidator",
+              "clearAllSearchCaches",
+              "getAllCacheStats",
+              "GraphStorage",
+              "RecordEventInput",
+              "EventQueryFilter",
+              "EventTimeRange",
+              "WhoDidWhatFilter",
+              "DialogueTurn",
+              "CTCGraphSnapshot"
+            ]
+          },
+          {
+            "package": "zod",
+            "imports": [
+              "z"
+            ]
+          }
+        ],
+        "nodeDependencies": [
+          {
+            "module": "path",
+            "imports": [
+              "default"
+            ]
+          },
+          {
+            "module": "fs",
+            "imports": [
+              "promises"
+            ]
+          },
+          {
+            "module": "perf_hooks",
+            "imports": [
+              "performance"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./responseCompressor.js",
+            "imports": [
+              "maybeCompressResponse"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "getActiveProjectScope",
+          "toolHandlers",
+          "handleToolCall"
+        ],
+        "functions": [
+          "getActiveProjectScope",
+          "handleToolCall"
+        ],
+        "constants": [
+          "toolHandlers"
+        ]
+      }
+    }
+  },
+  "cyclicComponents": {
+    "runtime": [],
+    "typeOnly": []
+  },
+  "layers": [
+    {
+      "name": "Entry",
+      "files": [
+        "src/index.ts"
+      ]
+    },
+    {
+      "name": "Server",
+      "files": [
+        "src/server/MCPServer.ts",
+        "src/server/responseCompressor.ts",
+        "src/server/toolDefinitions.ts",
+        "src/server/toolHandlers.ts"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`bun run docs:deps` runs `repo-tools map .` instead of `tools/create-dependency-graph`.** Two generators wrote
+  the reports in `docs/architecture`, and their counts could differ. Now one generator writes the reports and the claims.
+  The exact devDependency `@danielsimonjr/repo-tools` (2.8.0) in `package.json` is the one version pin. The
+  `architecture-docs claims` CI job reads that pin, so the generator and the check use the same version (the job was
+  pinned to 2.3.0). `tools:install` and `tools:build` no longer install or build the old tool. The regenerated
+  reports add `FILE_INVENTORY.md`, `duplicate-symbols.md` and five JSON files. The directory
+  `tools/create-dependency-graph` stays until `docs/architecture/ARCHITECTURE.md` no longer names it.
+
 ### Added
 
 - **`bun run check:bundle-content` compares the committed bundle with a fresh build.** The plugin runs

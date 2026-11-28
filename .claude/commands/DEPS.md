@@ -13,7 +13,7 @@ Generate a dependency graph for a TypeScript project and provide analysis.
 1. Run the dependency graph tool:
 
 ```bash
-C:\mcp-servers\memory-mcp\tools\create-dependency-graph\create-dependency-graph.exe $ARGUMENTS
+bunx repo-tools map $ARGUMENTS
 ```
 
 2. After generation, locate and read the output files:

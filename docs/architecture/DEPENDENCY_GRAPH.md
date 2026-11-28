@@ -1,10 +1,10 @@
 <!-- repo-map:no-verification -->
-<!-- GENERATED FILE -- do not edit by hand. Edit the generator at
-     tools/create-dependency-graph/create-dependency-graph.ts, then run
-     `npm run docs:deps`. Hand edits are lost on the next run. -->
+<!-- GENERATED FILE -- do not edit by hand.
+     Regenerate with `repo-tools map`. -->
 
 # @danielsimonjr/memory-mcp - Dependency Graph
 
+**Version**: 12.10.1
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -13,15 +13,17 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Entry Dependencies](#entry-dependencies)
-3. [Server Dependencies](#server-dependencies)
-4. [Dependency Matrix](#dependency-matrix)
-5. [Circular Dependency Analysis](#circular-dependency-analysis)
-6. [Visual Dependency Graph](#visual-dependency-graph)
-7. [Summary Statistics](#summary-statistics)
+2. [Package Dependencies](#package-dependencies)
+3. [Entry Dependencies](#entry-dependencies)
+4. [Server Dependencies](#server-dependencies)
+5. [Dependency Matrix](#dependency-matrix)
+6. [Circular Dependency Analysis](#circular-dependency-analysis)
+7. [Visual Dependency Graph](#visual-dependency-graph)
+8. [Summary Statistics](#summary-statistics)
 
 ---
 
+<a id="overview"></a>
 ## Overview
 
 The codebase is organized into the following modules:
@@ -30,6 +32,8 @@ The codebase is organized into the following modules:
 - **server**: 4 files
 
 ---
+
+<a id="entry-dependencies"></a>
 
 ## Entry Dependencies
 
@@ -48,6 +52,8 @@ The codebase is organized into the following modules:
 **Exports:**
 
 ---
+
+<a id="server-dependencies"></a>
 
 ## Server Dependencies
 
@@ -108,7 +114,7 @@ The codebase is organized into the following modules:
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `path` | `path` |
+| `path` | `default` |
 | `fs` | `promises` |
 | `perf_hooks` | `performance` |
 
@@ -118,30 +124,34 @@ The codebase is organized into the following modules:
 | `./responseCompressor.js` | `maybeCompressResponse` | Import |
 
 **Exports:**
+- Types: `ToolResponse`, `ToolHandler`
 - Functions: `getActiveProjectScope`, `handleToolCall`
 - Constants: `toolHandlers`
 
 ---
 
+<a id="dependency-matrix"></a>
 ## Dependency Matrix
 
 ### File Import/Export Matrix
 
 | File | Imports From | Exports To |
 |------|--------------|------------|
-| `index` | 1 files | 0 files |
-| `MCPServer` | 2 files | 1 files |
-| `responseCompressor` | 0 files | 1 files |
-| `toolDefinitions` | 0 files | 1 files |
-| `toolHandlers` | 1 files | 1 files |
+| `src/server/MCPServer` | 2 files | 1 file |
+| `src/server/toolHandlers` | 1 file | 1 file |
+| `src/index` | 1 file | 0 files |
+| `src/server/responseCompressor` | 0 files | 1 file |
+| `src/server/toolDefinitions` | 0 files | 1 file |
 
 ---
 
+<a id="circular-dependency-analysis"></a>
 ## Circular Dependency Analysis
 
 **No circular dependencies detected.**
 ---
 
+<a id="visual-dependency-graph"></a>
 ## Visual Dependency Graph
 
 ```mermaid
@@ -165,23 +175,26 @@ graph TD
 
 ---
 
+<a id="summary-statistics"></a>
 ## Summary Statistics
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 5 |
-| Total Modules | 2 |
-| Total Lines of Code | 7785 |
-| Total Exports | 12 |
+| Total Source Files | 71 |
+| Subsystems | 2 |
+| Total Lines of Code | 25857 |
+| Total Exports | 82 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
-| Total Interfaces | 3 |
-| Total Functions | 6 |
+| Total Interfaces | 10 |
+| Total Functions | 28 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
-| Type-only Imports | 0 |
-| Runtime Circular Deps | 0 |
-| Type-only Circular Deps | 0 |
+| Type-only Imports | 7 |
+| Runtime Cyclic Components | 0 |
+| Type-only Cyclic Components | 0 |
+| Files in Runtime Cycles | 0 |
+| Files in Type-only Cycles | 0 |
 
 ---
 

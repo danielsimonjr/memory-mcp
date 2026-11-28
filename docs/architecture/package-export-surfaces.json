@@ -1,0 +1,41 @@
+{
+  "surfaces": {
+    "entry": [
+      "AdaptiveReductionResult",
+      "AgentRole",
+      "ArtifactEntity",
+      "ArtifactFilter",
+      "ArtifactType",
+      "AuditEntry",
+      "AuditOperation",
+      "BooleanQueryNode",
+      "CognitiveLoadMetrics",
+      "CompressionResult",
+      "DistilledLesson",
+      "Entity",
+      "FailureDistillationResult",
+      "FreshnessReport",
+      "GraphStats",
+      "ImportResult",
+      "KnowledgeGraph",
+      "KnowledgeGraphManager",
+      "ManagerContext",
+      "RefEntry",
+      "RefIndexStats",
+      "Relation",
+      "RoleProfile",
+      "SavedSearch",
+      "SearchResult",
+      "SynthesisResult",
+      "TagAlias",
+      "ValidationIssue",
+      "ValidationReport",
+      "ValidationWarning",
+      "defaultMemoryPath",
+      "ensureMemoryFilePath"
+    ],
+    "server": [
+      "MCPServer"
+    ]
+  }
+}

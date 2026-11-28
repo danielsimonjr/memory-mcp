@@ -1,10 +1,8 @@
 <!-- repo-map:no-verification -->
-<!-- GENERATED FILE -- do not edit by hand. Edit the generator at
-     tools/create-dependency-graph/create-dependency-graph.ts, then run
-     `npm run docs:deps`. Hand edits are lost on the next run. -->
+<!-- GENERATED FILE -- do not edit by hand.
+     Regenerate with `repo-tools map`. -->
 
 # Test Coverage Analysis
-
 
 ## Summary
 
@@ -14,16 +12,15 @@
 | Total Test Files | 49 |
 | Source Files with Tests | 5 |
 | Source Files without Tests | 0 |
-| Coverage | 100.0% |
-
+| Coverage (raw, direct-import) | **100.0%** |
 ---
 
-## Source Files Without Test Coverage
+## Source Files Not Imported By A Test
 
-**All source files have test coverage!** 🎉
+**Every source file is imported by a test file.** 🎉
 ---
 
-## Source Files With Test Coverage
+## Source Files Imported By A Test
 
 | Source File | Test Files |
 |-------------|------------|

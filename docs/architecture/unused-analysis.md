@@ -1,40 +1,63 @@
 <!-- repo-map:no-verification -->
-<!-- GENERATED FILE -- do not edit by hand. Edit the generator at
-     tools/create-dependency-graph/create-dependency-graph.ts, then run
-     `npm run docs:deps`. Hand edits are lost on the next run. -->
+<!-- GENERATED FILE -- do not edit by hand.
+     Regenerate with `repo-tools map`. -->
 
 # Unused Files and Exports Analysis
 
 ## Summary
 
-- **Potentially unused files**: 0
-- **Potentially unused exports**: 10
+- **Files with no in-repo importer**: 0
+- **Dormant files**: 0
+  - **Orphaned (reachable from nothing)**: 0
+  - **Test-only (only a test reaches them)**: 0
+- **Potentially unused exports**: 33
+  - **Unreferenced anywhere**: 0
+  - **Referenced in their own module**: 33
+  - **Not classified**: 0
 
-## Potentially Unused Files
+## Caveats
 
-These files are not imported by any other file in the codebase:
+- A literal relative `import(...)` is a graph edge. A runtime call is a namespace use (`*`), so the exports of that file count as used. A type-position `import(...).Name` counts only `Name`, and `typeof import(...)` counts none. A dynamic import built from a variable or a template, and other runtime loads (e.g. `new Worker(path)`), are still invisible -- a file or export reached ONLY through one of those is reported as no-importer/unreferenced even though it may be live.
+- `noImporterFiles` is NOT a deletion-candidate list. A file with zero in-repo importers is expected, not suspicious, for: a standalone script invoked directly (e.g. a smoketest run via `node script.mjs`, never `import`ed by anything), or a build/lint config file loaded by its own tool rather than by source code (e.g. `eslint.config.mjs`, read by eslint itself). Cross-check against package.json scripts / tool configs before treating any entry here as dead.
+- Only NAMED exports are analysed (`FileNode.exports` carries named exports only) -- `export default` usage is not checked here.
+- The split of exports into `referencedInModule` and `unreferencedAnywhere` is a TEXT-LEVEL heuristic. The analysis counts whole-identifier occurrences in the source of the defining file, minus the declaration site itself. The count is not an AST reference count. The analysis can over-count a name that also appears in a string literal or comment. When the source text cannot be read (no `RepoGraph.root_path`, or the file is missing), the export lands in `unclassifiedExports`. The analysis does not guess a bucket for it.
+- `unreferencedAnywhereNotes`'s dynamic-import check (`_dynamic_import_referrers`) only sees `import(...)` calls with a LITERAL string specifier. A dynamic import built from a variable or template literal (e.g. `import(`./cmds/${name}.js`)`, a command-dispatcher pattern) is invisible to it -- 'found none' in a note means no LITERAL match was found, NOT that nothing imports the file.
 
+## Dormant files: orphaned
 
-## Potentially Unused Exports
+Source files that no root and no test reaches. Verify each one before you delete it.
 
-These exports are not imported by any other file in the codebase:
+_None._
 
-### `src/server/responseCompressor.ts`
+## Dormant files: test-only
 
-- `decompressResponse` (function)
-- `isCompressedResponse` (function)
-- `estimateCompressionRatio` (function)
-- `CompressedResponse` (interface)
-- `ResponseCompressionOptions` (interface)
+Source files that only a test reaches. They ship nothing, but a test uses them.
 
-### `src/server/toolDefinitions.ts`
+_None._
 
-- `ToolDefinition` (interface)
+## Files with no in-repo importer
 
-### `src/server/toolHandlers.ts`
+No file of this repository imports these files. Do not use the list as a deletion list.
 
-- `getActiveProjectScope` (function)
-- `ToolResponse` (type)
-- `ToolHandler` (type)
-- `toolHandlers` (constant)
+_None._
 
+## Exports unreferenced anywhere
+
+No other file imports these names, and their own module does not use them.
+
+_None._
+
+## Exports referenced in their own module
+
+No other file imports these names, but their own module uses them.
+
+- `src/index.ts`: `AdaptiveReductionResult`, `AgentRole`, `ArtifactEntity`, `ArtifactFilter`, `ArtifactType`, `AuditEntry`, `AuditOperation`, `BooleanQueryNode`, `CognitiveLoadMetrics`, `CompressionResult`, `DistilledLesson`, `FailureDistillationResult`, `FreshnessReport`, `GraphStats`, `ImportResult`, `KnowledgeGraph`, `ManagerContext`, `RefEntry`, `RefIndexStats`, `RoleProfile`, `SavedSearch`, `SearchResult`, `SynthesisResult`, `TagAlias`, `ValidationIssue`, `ValidationReport`, `ValidationWarning`
+- `src/server/responseCompressor.ts`: `CompressedResponse`, `ResponseCompressionOptions`
+- `src/server/toolDefinitions.ts`: `ToolDefinition`
+- `src/server/toolHandlers.ts`: `ToolHandler`, `ToolResponse`, `getActiveProjectScope`
+
+## Exports not classified
+
+The analysis could not read the source of these names.
+
+_None._

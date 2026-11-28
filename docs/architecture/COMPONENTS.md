@@ -348,7 +348,7 @@ This document states no memoryjs version. The range is in `package.json`, and `b
 ```
 
 Every file also imports from `@danielsimonjr/memoryjs`, except `toolDefinitions.ts`, which has no imports.
-The command `npm run docs:deps` writes the full import graph to [DEPENDENCY_GRAPH.md](DEPENDENCY_GRAPH.md). Its generator is `tools/create-dependency-graph`.
+The command `npm run docs:deps` writes the full import graph to [DEPENDENCY_GRAPH.md](DEPENDENCY_GRAPH.md). Its generator is `repo-tools map`, pinned to an exact version in `package.json`.
 
 ---
 
@@ -357,14 +357,13 @@ The command `npm run docs:deps` writes the full import graph to [DEPENDENCY_GRAP
 Generated 2026-10-16 by `repo-tools map`.
 Regenerate the generated reports: `npm run docs:deps` · Check: `repo-tools check . --docs=docs/architecture`
 
-The claims below come from `repo-tools map .`, which reads the whole repository. The generated reports in this directory
-come from `tools/create-dependency-graph`, which reads `src/` and the tests. Their counts differ for that reason.
+The claims below and the generated reports in this directory come from `repo-tools map .`, which reads the whole repository.
 
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 71 | repo-tools map (whole repository) |
 | totalExports | 82 | repo-tools map (whole repository) |
-| entryRoots | 10 | repo-tools map (whole repository) |
+| entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 5 | repo-tools map (whole repository) |
 | orphanedFiles | 0 | repo-tools map (whole repository) |
 | noImporterFileCount | 0 | repo-tools map (whole repository) |

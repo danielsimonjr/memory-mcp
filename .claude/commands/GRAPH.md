@@ -6,14 +6,14 @@ argument-hint: "[project-path]"
 
 # Create Dependency Graph
 
-Run the `create-dependency-graph` tool to generate a dependency graph for a TypeScript project.
+Run `repo-tools map` to generate a dependency graph for a TypeScript project.
 
 ## Instructions
 
 1. Run the dependency graph tool on the specified project path (or current directory if not specified):
 
 ```bash
-C:\mcp-servers\memory-mcp\tools\create-dependency-graph\create-dependency-graph.exe $ARGUMENTS
+bunx repo-tools map $ARGUMENTS
 ```
 
 2. If no arguments provided, run on the current working directory.
