@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- **ARCHITECTURE.md holds no phase tags and states the SQLite backend.** The tags `η.4.4`, `η.5.5.c`, `η.6.1`, `3B.4` to `3B.7`, `η.5.4` and `η.6.3` are removed; the feature names stay. The design decision on JSONL listed SQLite as a rejected alternative, but `src/index.ts` selects SQLite when
+  `MEMORY_STORAGE_TYPE=sqlite`. The section now states JSONL as the default and SQLite as the second backend; memoryjs uses better-sqlite3 and falls back to `node:sqlite` when the addon is missing. The context diagram and the storage feature list show both backends. The same tags are removed from `OVERVIEW.md` and `CLAUDE.md`.
+
 ### Added
 
 - **`bun run check:bundle-content` compares the committed bundle with a fresh build.** The plugin runs
