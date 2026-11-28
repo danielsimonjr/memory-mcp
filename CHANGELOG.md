@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`bun run docs:deps` runs `repo-tools map .` instead of `tools/create-dependency-graph`.** Two generators wrote
+  the reports in `docs/architecture`, and their counts could differ. Now one generator writes the reports and the claims.
+  The Verification note in `ARCHITECTURE.md` now names `repo-tools map .` as the source of the reports. The CI pin guard
+  accepts only an exact `x.y.z` or `x.y.z-pre` version (a range such as `2.8.0 - 9.9.9` failed open before). The
+  `/deps` and `/graph` commands run `bunx @danielsimonjr/repo-tools`, not the unrelated unscoped `repo-tools` package.
+  The exact devDependency `@danielsimonjr/repo-tools` (2.8.0) in `package.json` is the one version pin. The
+  `architecture-docs claims` CI job reads that pin, so the generator and the check use the same version (the job was
+  pinned to 2.3.0). `tools:install` and `tools:build` no longer install or build the old tool. The regenerated
+  reports add `FILE_INVENTORY.md`, `duplicate-symbols.md` and five JSON files. The directory
+  `tools/create-dependency-graph` stays until `docs/architecture/ARCHITECTURE.md` no longer names it.
+- **`.claude/settings.local.json` is no longer tracked, and `.gitignore` lists it.** The file holds per-machine
+  permission grants, so it does not belong in the repository. `git rm --cached` removed it from the index; the file
+  stays on disk in each existing checkout.
+
 ### Documentation
 
 - **ARCHITECTURE.md holds no phase tags and states the SQLite backend.** The tags `η.4.4`, `η.5.5.c`, `η.6.1`, `3B.4` to `3B.7`, `η.5.4` and `η.6.3` are removed; the feature names stay. The design decision on JSONL listed SQLite as a rejected alternative, but `src/index.ts` selects SQLite when

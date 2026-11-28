@@ -172,15 +172,14 @@ Set `MEMORY_FILE_PATH` environment variable to customize storage location.
 Generated 2026-10-16 by `repo-tools map`.
 Regenerate the generated reports: `npm run docs:deps` · Check: `repo-tools check . --docs=docs/architecture`
 
-The claims below come from `repo-tools map .`, which reads the whole repository. The generated reports in this directory
-come from `tools/create-dependency-graph`, which reads `src/` and the tests. Their counts differ for that reason.
+The claims below and the generated reports in this directory come from `repo-tools map .`, which reads the whole repository.
 
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 71 | repo-tools map (whole repository) |
 | totalLinesOfCode | 25857 | repo-tools map (whole repository) |
 | totalExports | 82 | repo-tools map (whole repository) |
-| entryRoots | 10 | repo-tools map (whole repository) |
+| entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 5 | repo-tools map (whole repository) |
 | orphanedFiles | 0 | repo-tools map (whole repository) |
 | noImporterFileCount | 0 | repo-tools map (whole repository) |

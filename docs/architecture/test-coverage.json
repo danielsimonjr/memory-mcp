@@ -4,7 +4,18 @@
     "totalTestFiles": 49,
     "testedCount": 5,
     "untestedCount": 0,
-    "coveragePercent": "100.0"
+    "coveragePercent": "100.0",
+    "effectiveCoverage": {
+      "policyLoaded": false,
+      "activeFiles": 5,
+      "testedActive": 5,
+      "activeUntested": 0,
+      "excludedTotal": 0,
+      "percent": "100.0",
+      "breakdown": {
+        "active_untested": 0
+      }
+    }
   },
   "untestedFiles": [],
   "testedFiles": [
@@ -215,5 +226,6 @@
       "src/server/toolHandlers.ts"
     ],
     "tests/unit/tools-migrate-rebuild-native.test.ts": []
-  }
+  },
+  "classifiedUntested": []
 }

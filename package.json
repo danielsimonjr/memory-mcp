@@ -59,9 +59,9 @@
     "check:pack": "node scripts/check-pack-list.mjs",
     "check:bundle": "node scripts/check-bundle-version.mjs --env MEMORY_STORAGE_TYPE=jsonl --env MEMORY_FILE_PATH=@TMP@/memory.jsonl",
     "check:bundle-content": "node scripts/check-bundle-content.mjs",
-    "docs:deps": "npx tsx tools/create-dependency-graph/create-dependency-graph.ts --include-tests",
-    "tools:install": "cd tools/chunking-for-files && npm install && cd ../compress-for-context && npm install && cd ../create-dependency-graph && npm install && cd ../migrate-from-jsonl-to-sqlite && npm install",
-    "tools:build": "cd tools/chunking-for-files && npm run build && cd ../compress-for-context && npm run build && cd ../create-dependency-graph && npm run build && cd ../migrate-from-jsonl-to-sqlite && npm run build"
+    "docs:deps": "repo-tools map .",
+    "tools:install": "cd tools/chunking-for-files && npm install && cd ../compress-for-context && npm install && cd ../migrate-from-jsonl-to-sqlite && npm install",
+    "tools:build": "cd tools/chunking-for-files && npm run build && cd ../compress-for-context && npm run build && cd ../migrate-from-jsonl-to-sqlite && npm run build"
   },
   "dependencies": {
     "@danielsimonjr/memoryjs": "^4.2.0",
@@ -72,6 +72,7 @@
     "better-sqlite3": "^13.0.3"
   },
   "devDependencies": {
+    "@danielsimonjr/repo-tools": "2.8.0",
     "@types/node": "^26",
     "@vitest/coverage-v8": "^5.0.5",
     "esbuild": "^0.28.2",
