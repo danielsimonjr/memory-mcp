@@ -176,8 +176,8 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 69 | repo-tools map (whole repository) |
-| totalLinesOfCode | 24334 | repo-tools map (whole repository) |
+| totalSourceFiles | 70 | repo-tools map (whole repository) |
+| totalLinesOfCode | 24468 | repo-tools map (whole repository) |
 | totalExports | 81 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 5 | repo-tools map (whole repository) |
