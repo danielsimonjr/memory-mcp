@@ -62,7 +62,7 @@ export const toolDefinitions: ToolDefinition[] = [
               },
               ttl: {
                 type: 'number',
-                description: 'Freshness — seconds until entity is considered stale',
+                description: 'Freshness — time to live in milliseconds. The entity expires at createdAt plus ttl',
               },
               confidence: {
                 type: 'number',

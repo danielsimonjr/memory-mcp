@@ -180,17 +180,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 69 |
+| Total Source Files | 71 |
 | Subsystems | 2 |
-| Total Lines of Code | 24334 |
-| Total Exports | 81 |
+| Total Lines of Code | 24729 |
+| Total Exports | 88 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
 | Total Interfaces | 10 |
-| Total Functions | 27 |
+| Total Functions | 31 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
-| Type-only Imports | 8 |
+| Type-only Imports | 9 |
 | Runtime Cyclic Components | 0 |
 | Type-only Cyclic Components | 0 |
 | Files in Runtime Cycles | 0 |

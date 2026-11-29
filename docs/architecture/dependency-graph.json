@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 69,
+    "totalFiles": 71,
     "totalModules": 4,
-    "totalExports": 81
+    "totalExports": 88
   },
   "modules": {
     "tools": {
@@ -1160,6 +1160,54 @@
         ],
         "exports": []
       },
+      "tests/unit/api-docs/api-types.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/types.ts",
+            "imports": [
+              "COMMON_TYPES",
+              "deriveLibraryTypes",
+              "keyMapOfBlock",
+              "readCommonTypeBlock",
+              "readCommonTypesSection"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/types.ts",
+            "imports": [
+              "CommonTypeName",
+              "KeyMap"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/api-docs/check.ts": {
         "externalDependencies": [],
         "nodeDependencies": [],
@@ -1297,6 +1345,24 @@
           "Shape",
           "Prop",
           "describe"
+        ]
+      },
+      "tests/unit/api-docs/types.ts": {
+        "externalDependencies": [
+          "typescript6"
+        ],
+        "nodeDependencies": [
+          "node:path"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "COMMON_TYPES",
+          "CommonTypeName",
+          "KeyMap",
+          "readCommonTypeBlock",
+          "readCommonTypesSection",
+          "keyMapOfBlock",
+          "deriveLibraryTypes"
         ]
       },
       "tests/unit/response-compressor.test.ts": {
@@ -1512,11 +1578,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 69,
-    "totalSourceFiles": 69,
+    "totalTypeScriptFiles": 71,
+    "totalSourceFiles": 71,
     "totalModules": 4,
-    "totalLinesOfCode": 24334,
-    "totalExports": 81,
+    "totalLinesOfCode": 24729,
+    "totalExports": 88,
     "entryRoots": 2,
     "reachableFiles": 5,
     "dormantFiles": 0,
@@ -1524,7 +1590,7 @@
     "testOnlyFiles": 0,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 0,
-    "totalTypeOnlyImports": 8,
+    "totalTypeOnlyImports": 9,
     "noImporterFileCount": 0,
     "unusedExportsCount": 33,
     "circularDepsTruncated": false,
@@ -1534,10 +1600,10 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 1,
     "totalInterfaces": 10,
-    "totalFunctions": 27,
+    "totalFunctions": 31,
     "totalTypeGuards": 1,
     "totalEnums": 0,
-    "totalConstants": 5,
+    "totalConstants": 6,
     "totalReExports": 0
   },
   "reachability": {

@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 69
+**Total files**: 71
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 2 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 54 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 56 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 9 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **69** | |
+| **Total** | **71** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 5 |
-| `tests` | 54 |
+| `tests` | 56 |
 | `tools` | 9 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 64 |
+| `(root)` | 66 |
 | `@danielsimonjr/memory-mcp` | 5 |
 
 ## All files
@@ -94,11 +94,13 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/knowledge-graph.test.ts` | (root) | tests | test | 399 |
 | `tests/unit/api-docs/api-examples.test.ts` | (root) | tests | test | 287 |
 | `tests/unit/api-docs/api-returns.test.ts` | (root) | tests | test | 184 |
+| `tests/unit/api-docs/api-types.test.ts` | (root) | tests | test | 217 |
 | `tests/unit/api-docs/check.ts` | (root) | tests | test | 50 |
 | `tests/unit/api-docs/conform.ts` | (root) | tests | test | 103 |
 | `tests/unit/api-docs/derive.ts` | (root) | tests | test | 207 |
 | `tests/unit/api-docs/doc.ts` | (root) | tests | test | 127 |
 | `tests/unit/api-docs/shape.ts` | (root) | tests | test | 55 |
+| `tests/unit/api-docs/types.ts` | (root) | tests | test | 178 |
 | `tests/unit/response-compressor.test.ts` | (root) | tests | test | 186 |
 | `tests/unit/scripts/check-bundle-content.test.ts` | (root) | tests | test | 116 |
 | `tests/unit/scripts/check-bundle-version.test.ts` | (root) | tests | test | 191 |

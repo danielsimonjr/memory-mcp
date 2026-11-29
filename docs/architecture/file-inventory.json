@@ -1,11 +1,11 @@
 {
-  "totalFiles": 69,
+  "totalFiles": 71,
   "byDisposition": {
     "reachable": 3,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 54,
+    "test": 56,
     "tool": 9,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 9,
     "src": 5,
-    "tests": 54,
+    "tests": 56,
     "config": 1
   },
   "byPackage": {
-    "(root)": 64,
+    "(root)": 66,
     "@danielsimonjr/memory-mcp": 5
   },
   "files": [
@@ -366,6 +366,13 @@
       "loc": 184
     },
     {
+      "file": "tests/unit/api-docs/api-types.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 217
+    },
+    {
       "file": "tests/unit/api-docs/check.ts",
       "package": "(root)",
       "area": "tests",
@@ -399,6 +406,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 55
+    },
+    {
+      "file": "tests/unit/api-docs/types.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 178
     },
     {
       "file": "tests/unit/response-compressor.test.ts",
