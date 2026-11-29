@@ -2,7 +2,7 @@ metadata:
   name: '@danielsimonjr/memory-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 69
+  totalFiles: 70
   totalModules: 4
   totalExports: 81
 modules:
@@ -887,6 +887,18 @@ modules:
         - Shape
         - Prop
         - describe
+    tests/unit/mcp-json.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - node:child_process
+        - node:fs
+        - node:os
+        - node:path
+        - node:readline
+        - node:url
+      internalDependencies: []
+      exports: []
     tests/unit/response-compressor.test.ts:
       externalDependencies:
         - vitest
@@ -1031,10 +1043,10 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 69
-  totalSourceFiles: 69
+  totalTypeScriptFiles: 70
+  totalSourceFiles: 70
   totalModules: 4
-  totalLinesOfCode: 24334
+  totalLinesOfCode: 24468
   totalExports: 81
   entryRoots: 2
   reachableFiles: 5

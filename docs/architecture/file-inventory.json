@@ -1,11 +1,11 @@
 {
-  "totalFiles": 69,
+  "totalFiles": 70,
   "byDisposition": {
     "reachable": 3,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 54,
+    "test": 55,
     "tool": 9,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 9,
     "src": 5,
-    "tests": 54,
+    "tests": 55,
     "config": 1
   },
   "byPackage": {
-    "(root)": 64,
+    "(root)": 65,
     "@danielsimonjr/memory-mcp": 5
   },
   "files": [
@@ -399,6 +399,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 55
+    },
+    {
+      "file": "tests/unit/mcp-json.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 134
     },
     {
       "file": "tests/unit/response-compressor.test.ts",
