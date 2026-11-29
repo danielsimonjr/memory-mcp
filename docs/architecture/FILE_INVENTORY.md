@@ -94,7 +94,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/knowledge-graph.test.ts` | (root) | tests | test | 399 |
 | `tests/unit/api-docs/api-examples.test.ts` | (root) | tests | test | 287 |
 | `tests/unit/api-docs/api-returns.test.ts` | (root) | tests | test | 184 |
-| `tests/unit/api-docs/api-types.test.ts` | (root) | tests | test | 207 |
+| `tests/unit/api-docs/api-types.test.ts` | (root) | tests | test | 217 |
 | `tests/unit/api-docs/check.ts` | (root) | tests | test | 50 |
 | `tests/unit/api-docs/conform.ts` | (root) | tests | test | 103 |
 | `tests/unit/api-docs/derive.ts` | (root) | tests | test | 207 |

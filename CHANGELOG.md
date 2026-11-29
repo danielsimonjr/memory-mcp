@@ -66,6 +66,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The `ttl` description of `create_entities` says milliseconds.** The inputSchema said "seconds until entity is
+  considered stale", and the API.md table of `create_entities (extended)` said seconds. The library computes
+  `expiresAt` as `createdAt` plus `ttl` in milliseconds, so a client that sent `3600` for one hour got an entity
+  that expired after 3.6 seconds. `tests/unit/api-docs/api-types.test.ts` checks the description and the table.
+
 - **`check:pack` no longer deletes the orphan files it reports.** Some npm versions run the `prepare` script
   during `npm pack`, even with `--ignore-scripts`. `prepare` removes `dist/`, so the check could delete the
   stale build file it was meant to report. Under `npm run` and `npm exec`, an npm 10 on the PATH did this, and

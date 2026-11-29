@@ -805,6 +805,10 @@ modules:
         - node:path
         - node:url
       internalDependencies:
+        - file: src/server/toolDefinitions.ts
+          imports:
+            - toolDefinitions
+          typeOnly: false
         - file: src/server/toolHandlers.ts
           imports:
             - handleToolCall
@@ -1076,7 +1080,7 @@ statistics:
   totalTypeScriptFiles: 71
   totalSourceFiles: 71
   totalModules: 4
-  totalLinesOfCode: 24719
+  totalLinesOfCode: 24729
   totalExports: 88
   entryRoots: 2
   reachableFiles: 5

@@ -21,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ManagerContext } from '@danielsimonjr/memoryjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { toolDefinitions } from '../../../src/server/toolDefinitions.js';
 import { handleToolCall } from '../../../src/server/toolHandlers.js';
 import { COMMON_TYPES, deriveLibraryTypes, keyMapOfBlock, readCommonTypeBlock, readCommonTypesSection } from './types.js';
 import type { CommonTypeName, KeyMap } from './types.js';
@@ -176,6 +177,15 @@ describe('real handlers', () => {
     for (const key of COMPUTED) expect(annotated, key).toHaveProperty(key);
     expect(Object.keys(annotated).filter((k) => !bare(documented('Entity')).includes(k))).toEqual([]);
     expect(Date.parse(annotated.expiresAt as string) - Date.parse(annotated.createdAt as string)).toBe(entityInput.ttl);
+  });
+
+  it('the inputSchema and API.md give ttl in milliseconds, as the library computes it', () => {
+    const create = toolDefinitions.find((t) => t.name === 'create_entities');
+    const items = (create?.inputSchema.properties as Record<string, { items: { properties: Record<string, { description: string }> } }>).entities.items;
+    const ttl = items.properties.ttl.description;
+    expect(ttl).toMatch(/milliseconds/);
+    expect(ttl).not.toMatch(/seconds until/);
+    expect(markdown).not.toMatch(/`ttl\?: number` \| seconds/);
   });
 
   it('read_graph returns every key that create_relations accepted, and these keys are the Relation keys', async () => {

@@ -176,7 +176,7 @@ Keys of `Entity` by source:
 - `create_entities` declares these keys in its inputSchema: `name`, `entityType`, `observations`, `tags`, `importance`, `parentId`, `ttl`, `confidence`, `projectId`, `validFrom`, `validUntil` and `observationMeta`. The inputSchema declares `content`, `validFrom`, `validUntil` and `recordedAt` for each `observationMeta` entry.
 - `create_entities` also accepts and stores as sent: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName`, `rootEntityName`, and `sourceRef` in an `observationMeta` entry. The inputSchema does not declare them. They are system fields, and a client normally omits them.
 - `freshnessScore` and `expiresAt` are computed. `create_entities` rejects them with `Error: Invalid entities data`. No tool stores them. `check_freshness` returns them in the `annotated` entity.
-- `ttl` is in milliseconds. The library computes `expiresAt` as `createdAt` plus `ttl`. The inputSchema text of `ttl` says seconds, and the library does not use seconds.
+- `ttl` is in milliseconds. The library computes `expiresAt` as `createdAt` plus `ttl`.
 - With the SQLite backend, `create_entities` fails when `parentId` names an entity that does not exist (`FOREIGN KEY constraint failed`). The JSONL backend stores any value.
 
 ### Relation
@@ -217,8 +217,6 @@ Keys of `Relation` by source:
 ```
 
 `RelationProperties` has 8 keys in the library type. `create_relations` stores only `bidirectional`, `validFrom` and `validUntil`. The library type has the other five keys. `create_relations` does not store them.
-
----
 
 ---
 
@@ -3299,7 +3297,7 @@ Predict downstream effects of an action by walking the causal subgraph. Delegate
 
 | Field | Type | Notes |
 |---|---|---|
-| `ttl?: number` | seconds | Freshness: seconds until the entity is considered stale |
+| `ttl?: number` | milliseconds | Freshness: time to live. The entity expires at `createdAt` plus `ttl` |
 | `confidence?: number` | 0–1 | Freshness: belief strength |
 | `projectId?: string` | string | Project scope identifier |
 | `validFrom?: string` | ISO 8601 | Bitemporal validity: the entity is valid from this instant |

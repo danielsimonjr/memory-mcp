@@ -370,7 +370,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 207
+      "loc": 217
     },
     {
       "file": "tests/unit/api-docs/check.ts",

@@ -42,6 +42,7 @@
       "tests/integration/server.test.ts",
       "tests/unit/api-docs/api-examples.test.ts",
       "tests/unit/api-docs/api-returns.test.ts",
+      "tests/unit/api-docs/api-types.test.ts",
       "tests/unit/server/handle-tool-call-unknown-names.test.ts",
       "tests/unit/server/tool-definitions.test.ts"
     ],
@@ -212,6 +213,7 @@
       "src/server/toolDefinitions.ts"
     ],
     "tests/unit/api-docs/api-types.test.ts": [
+      "src/server/toolDefinitions.ts",
       "src/server/toolHandlers.ts"
     ],
     "tests/unit/response-compressor.test.ts": [

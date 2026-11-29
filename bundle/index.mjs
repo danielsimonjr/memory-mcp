@@ -98993,7 +98993,7 @@ var toolDefinitions = [
               },
               ttl: {
                 type: "number",
-                description: "Freshness \u2014 seconds until entity is considered stale"
+                description: "Freshness \u2014 time to live in milliseconds. The entity expires at createdAt plus ttl"
               },
               confidence: {
                 type: "number",
