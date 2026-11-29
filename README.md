@@ -473,7 +473,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 #### Memory Versioning (2 tools)
 | Tool | Description |
 |------|-------------|
-| `get_entity_versions` | Retrieve all versions of a versioned entity by name |
+| `get_entity_versions` | Get the latest version of an entity (use `get_version_chain` for the whole chain) |
 | `get_version_chain` | Get the full version chain from root to latest for an entity |
 
 #### Semantic Forget (1 tool)
