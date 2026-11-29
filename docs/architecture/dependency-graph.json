@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 68,
+    "totalFiles": 69,
     "totalModules": 4,
     "totalExports": 81
   },
@@ -1064,6 +1064,50 @@
         ],
         "exports": []
       },
+      "tests/unit/api-docs/api-examples.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/doc.ts",
+            "imports": [
+              "parseBlock",
+              "readReturnsBlocks"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/doc.ts",
+            "imports": [
+              "ReturnsBlock"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/api-docs/api-returns.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -1468,10 +1512,10 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 68,
-    "totalSourceFiles": 68,
+    "totalTypeScriptFiles": 69,
+    "totalSourceFiles": 69,
     "totalModules": 4,
-    "totalLinesOfCode": 24047,
+    "totalLinesOfCode": 24334,
     "totalExports": 81,
     "entryRoots": 2,
     "reachableFiles": 5,
@@ -1480,7 +1524,7 @@
     "testOnlyFiles": 0,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 0,
-    "totalTypeOnlyImports": 7,
+    "totalTypeOnlyImports": 8,
     "noImporterFileCount": 0,
     "unusedExportsCount": 33,
     "circularDepsTruncated": false,

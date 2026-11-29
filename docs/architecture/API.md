@@ -295,7 +295,7 @@ Relation[]
 **Notes:**
 - Maximum 1000 relations per batch
 - Duplicate relations filtered out
-- Deferred integrity: entities don't need to exist
+- Both entities of a relation must exist. When one does not, the tool returns `Error: Relations reference non-existent entities` and creates no relation
 - Automatic timestamp generation
 - The validator also accepts `createdAt`, `lastModified` and `properties`, which the inputSchema does not declare. The tool stores `createdAt` and `lastModified` as sent. It accepts `properties`, and the stored relation shows an empty `properties` object.
 
@@ -308,6 +308,8 @@ Relation[]
   ]
 }
 ```
+
+The entities Alice, Bob and Project_X must exist before the call.
 
 ---
 
@@ -1090,7 +1092,7 @@ Orchestrates query analysis, planning, and reflection-based iterative refinement
 
 **Example Response:**
 
-The graph has the entities Alice, Bob and Machine Learning Initiative. The response shows the first result only.
+The graph has the entities Alice, Bob and Machine Learning Initiative. The response has three results. The block shows the first result only, and `resultCount` is 3.
 
 ```json
 {
@@ -1138,8 +1140,7 @@ The graph has the entities Alice, Bob and Machine Learning Initiative. The respo
       "observations": [
         "A project about machine learning"
       ]
-    },
-    ...
+    }
   ]
 }
 ```
@@ -1717,8 +1718,9 @@ Resolve a tag alias to its canonical form.
 {
   "tag": "js"
 }
-// Returns: { "resolvedTag": "javascript", "wasAlias": true }
 ```
+
+With the alias `js` of the tag `javascript`, the response is `{ "tag": "js", "resolved": "javascript" }`. A tag that is not an alias resolves to itself.
 
 ---
 
@@ -2442,7 +2444,7 @@ Import entities and relations from external data.
 ```json
 {
   "format": "json",
-  "data": "{\"entities\":[...],\"relations\":[...]}",
+  "data": "{\"entities\":[{\"name\":\"Carol\",\"entityType\":\"person\",\"observations\":[]}],\"relations\":[]}",
   "mergeStrategy": "merge",
   "dryRun": true
 }
