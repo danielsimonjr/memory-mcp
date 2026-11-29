@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 71,
+    "totalFiles": 68,
     "totalModules": 4,
-    "totalExports": 82
+    "totalExports": 81
   },
   "modules": {
     "tools": {
@@ -99,33 +99,6 @@
           "path"
         ],
         "internalDependencies": [],
-        "exports": []
-      },
-      "tools/create-dependency-graph/clause-items.ts": {
-        "externalDependencies": [],
-        "nodeDependencies": [],
-        "internalDependencies": [],
-        "exports": [
-          "splitClauseItems"
-        ]
-      },
-      "tools/create-dependency-graph/create-dependency-graph.ts": {
-        "externalDependencies": [
-          "js-yaml"
-        ],
-        "nodeDependencies": [
-          "fs",
-          "path"
-        ],
-        "internalDependencies": [
-          {
-            "file": "tools/create-dependency-graph/clause-items.ts",
-            "imports": [
-              "splitClauseItems"
-            ],
-            "typeOnly": false
-          }
-        ],
         "exports": []
       },
       "tools/migrate-from-jsonl-to-sqlite/migrate-from-jsonl-to-sqlite.ts": {
@@ -1282,22 +1255,6 @@
           "describe"
         ]
       },
-      "tests/unit/create-dependency-graph-clause-items.test.ts": {
-        "externalDependencies": [
-          "vitest"
-        ],
-        "nodeDependencies": [],
-        "internalDependencies": [
-          {
-            "file": "tools/create-dependency-graph/clause-items.ts",
-            "imports": [
-              "splitClauseItems"
-            ],
-            "typeOnly": false
-          }
-        ],
-        "exports": []
-      },
       "tests/unit/response-compressor.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -1511,11 +1468,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 71,
-    "totalSourceFiles": 71,
+    "totalTypeScriptFiles": 68,
+    "totalSourceFiles": 68,
     "totalModules": 4,
-    "totalLinesOfCode": 25857,
-    "totalExports": 82,
+    "totalLinesOfCode": 24047,
+    "totalExports": 81,
     "entryRoots": 2,
     "reachableFiles": 5,
     "dormantFiles": 0,
@@ -1533,7 +1490,7 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 1,
     "totalInterfaces": 10,
-    "totalFunctions": 28,
+    "totalFunctions": 27,
     "totalTypeGuards": 1,
     "totalEnums": 0,
     "totalConstants": 5,

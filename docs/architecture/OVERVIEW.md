@@ -100,7 +100,7 @@ The other top-level folders hold no engine code:
 | Folder | Holds |
 |---|---|
 | `tests/` | The test suite |
-| `tools/` | Four helper programs: chunking, context compression, the dependency graph, and the migration from JSONL to SQLite |
+| `tools/` | Three helper programs: chunking, context compression, and the migration from JSONL to SQLite |
 | `scripts/` | The bundle build, the bundle version check, the pack list check and the publish version guard |
 | `bundle/` | The committed plugin bundle `index.mjs` |
 | `skills/` | The `memory` skill |
@@ -176,9 +176,9 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 71 | repo-tools map (whole repository) |
-| totalLinesOfCode | 25857 | repo-tools map (whole repository) |
-| totalExports | 82 | repo-tools map (whole repository) |
+| totalSourceFiles | 68 | repo-tools map (whole repository) |
+| totalLinesOfCode | 24047 | repo-tools map (whole repository) |
+| totalExports | 81 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 5 | repo-tools map (whole repository) |
 | orphanedFiles | 0 | repo-tools map (whole repository) |

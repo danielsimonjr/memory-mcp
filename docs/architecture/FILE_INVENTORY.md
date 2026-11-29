@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 71
+**Total files**: 68
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 2 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 54 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
-| `tool` | 11 | A file in a `tools/` or `scripts/` folder outside `src/`. |
+| `test` | 53 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `tool` | 9 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **71** | |
+| **Total** | **68** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 5 |
-| `tests` | 54 |
-| `tools` | 11 |
+| `tests` | 53 |
+| `tools` | 9 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 66 |
+| `(root)` | 63 |
 | `@danielsimonjr/memory-mcp` | 5 |
 
 ## All files
@@ -98,7 +98,6 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/api-docs/derive.ts` | (root) | tests | test | 207 |
 | `tests/unit/api-docs/doc.ts` | (root) | tests | test | 127 |
 | `tests/unit/api-docs/shape.ts` | (root) | tests | test | 55 |
-| `tests/unit/create-dependency-graph-clause-items.test.ts` | (root) | tests | test | 45 |
 | `tests/unit/response-compressor.test.ts` | (root) | tests | test | 186 |
 | `tests/unit/scripts/check-bundle-content.test.ts` | (root) | tests | test | 116 |
 | `tests/unit/scripts/check-bundle-version.test.ts` | (root) | tests | test | 191 |
@@ -111,8 +110,6 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/tools-migrate-rebuild-native.test.ts` | (root) | tests | test | 49 |
 | `tools/chunking-for-files/chunking-for-files.ts` | (root) | tools | tool | 1254 |
 | `tools/compress-for-context/compress-for-context.ts` | (root) | tools | tool | 1460 |
-| `tools/create-dependency-graph/clause-items.ts` | (root) | tools | tool | 22 |
-| `tools/create-dependency-graph/create-dependency-graph.ts` | (root) | tools | tool | 1743 |
 | `tools/migrate-from-jsonl-to-sqlite/migrate-from-jsonl-to-sqlite.ts` | (root) | tools | tool | 724 |
 | `tools/migrate-from-jsonl-to-sqlite/scripts/rebuild-native.mjs` | (root) | tools | tool | 120 |
 | `vitest.config.ts` | (root) | config | config | 45 |

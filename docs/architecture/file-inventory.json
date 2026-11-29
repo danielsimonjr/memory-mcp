@@ -1,24 +1,24 @@
 {
-  "totalFiles": 71,
+  "totalFiles": 68,
   "byDisposition": {
     "reachable": 3,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 54,
-    "tool": 11,
+    "test": 53,
+    "tool": 9,
     "config": 1,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 11,
+    "tools": 9,
     "src": 5,
-    "tests": 54,
+    "tests": 53,
     "config": 1
   },
   "byPackage": {
-    "(root)": 66,
+    "(root)": 63,
     "@danielsimonjr/memory-mcp": 5
   },
   "files": [
@@ -394,13 +394,6 @@
       "loc": 55
     },
     {
-      "file": "tests/unit/create-dependency-graph-clause-items.test.ts",
-      "package": "(root)",
-      "area": "tests",
-      "disposition": "test",
-      "loc": 45
-    },
-    {
       "file": "tests/unit/response-compressor.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -483,20 +476,6 @@
       "area": "tools",
       "disposition": "tool",
       "loc": 1460
-    },
-    {
-      "file": "tools/create-dependency-graph/clause-items.ts",
-      "package": "(root)",
-      "area": "tools",
-      "disposition": "tool",
-      "loc": 22
-    },
-    {
-      "file": "tools/create-dependency-graph/create-dependency-graph.ts",
-      "package": "(root)",
-      "area": "tools",
-      "disposition": "tool",
-      "loc": 1743
     },
     {
       "file": "tools/migrate-from-jsonl-to-sqlite/migrate-from-jsonl-to-sqlite.ts",

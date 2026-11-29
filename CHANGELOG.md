@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pinned to 2.3.0). `tools:install` and `tools:build` no longer install or build the old tool. The regenerated
   reports add `FILE_INVENTORY.md`, `duplicate-symbols.md` and five JSON files. The directory
   `tools/create-dependency-graph` stays until `docs/architecture/ARCHITECTURE.md` no longer names it.
+- **The old dependency-graph tool `tools/create-dependency-graph` and its test `tests/unit/create-dependency-graph-clause-items.test.ts` are removed.**
+  `repo-tools map .` writes the reports, and no script, workflow or document calls the old tool. `CLAUDE.md`, `README.md`
+  and `docs/architecture/OVERVIEW.md` no longer list it. The regenerated reports drop its files.
 - **`.claude/settings.local.json` is no longer tracked, and `.gitignore` lists it.** The file holds per-machine
   permission grants, so it does not belong in the repository. `git rm --cached` removed it from the index; the file
   stays on disk in each existing checkout.
