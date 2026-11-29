@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`docs/guides/TASKSCHEDULER_INTEGRATION.md` moves to memoryjs.** The guide describes the progress and
+  cancellation API of `@danielsimonjr/memoryjs`, and no tool of this server uses that API. The file here is
+  now a two-line pointer to `docs/guides/TASKSCHEDULER_INTEGRATION.md` in the memoryjs repository.
 - **`bun run docs:deps` runs `repo-tools map .` instead of `tools/create-dependency-graph`.** Two generators wrote
   the reports in `docs/architecture`, and their counts could differ. Now one generator writes the reports and the claims.
   The Verification note in `ARCHITECTURE.md` now names `repo-tools map .` as the source of the reports. The CI pin guard
