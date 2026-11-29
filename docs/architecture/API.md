@@ -5310,7 +5310,7 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 81 | repo-tools map (whole repository) |
+| totalExports | 88 | repo-tools map (whole repository) |
 | unusedExportsCount | 33 | repo-tools map (whole repository) |
 
 **`unusedExportsCount` is not a deletion list.** The count covers exports that have no importer inside this repository.

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 5,
-    "totalTestFiles": 49,
+    "totalTestFiles": 50,
     "testedCount": 5,
     "untestedCount": 0,
     "coveragePercent": "100.0",
@@ -82,6 +82,7 @@
       "tests/integration/mcp-2-protocol.test.ts",
       "tests/integration/server.test.ts",
       "tests/unit/api-docs/api-examples.test.ts",
+      "tests/unit/api-docs/api-types.test.ts",
       "tests/unit/server/handle-tool-call-unknown-names.test.ts",
       "tests/unit/server/validate-fact-handler.test.ts",
       "tests/unit/storage-readonly-contract.test.ts"
@@ -209,6 +210,9 @@
     ],
     "tests/unit/api-docs/api-returns.test.ts": [
       "src/server/toolDefinitions.ts"
+    ],
+    "tests/unit/api-docs/api-types.test.ts": [
+      "src/server/toolHandlers.ts"
     ],
     "tests/unit/response-compressor.test.ts": [
       "src/server/responseCompressor.ts"
