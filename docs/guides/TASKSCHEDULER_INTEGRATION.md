@@ -1,10 +1,10 @@
 # TaskScheduler Integration Guide
 
-**Phase 9B**: This guide documents how to integrate the TaskScheduler's progress tracking and cancellation support with long-running operations in the Memory MCP server.
+This guide describes the progress and cancellation API of the `@danielsimonjr/memoryjs` library. The library owns this API. No tool of this server passes a progress callback or an `AbortSignal`, and the five source files of this repository do not use the API. The guide is for readers who call the library directly or add an operation to it. The import paths of the form `../utils/index.js` and `../types/index.js` in the examples are paths inside the memoryjs repository.
 
 ## Overview
 
-Phase 9B introduces unified progress tracking and cancellation support across all long-running operations in the Memory MCP server. This enables:
+The library has one progress tracking and cancellation interface for its long-running operations. The interface enables:
 
 - **Progress Reporting**: Real-time feedback on operation progress (0-100%)
 - **Cancellation**: Ability to abort long-running operations via `AbortSignal`

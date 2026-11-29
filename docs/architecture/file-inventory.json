@@ -1,11 +1,11 @@
 {
-  "totalFiles": 68,
+  "totalFiles": 69,
   "byDisposition": {
     "reachable": 3,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 53,
+    "test": 54,
     "tool": 9,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 9,
     "src": 5,
-    "tests": 53,
+    "tests": 54,
     "config": 1
   },
   "byPackage": {
-    "(root)": 63,
+    "(root)": 64,
     "@danielsimonjr/memory-mcp": 5
   },
   "files": [
@@ -350,6 +350,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 399
+    },
+    {
+      "file": "tests/unit/api-docs/api-examples.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 287
     },
     {
       "file": "tests/unit/api-docs/api-returns.test.ts",
