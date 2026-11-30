@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **OVERVIEW.md and ARCHITECTURE.md state that their `Entity` and `Relation` blocks show a subset of the keys.** Both
+  files link to Common Types in API.md, which lists every key.
 - **`docs/guides/TASKSCHEDULER_INTEGRATION.md` moves to memoryjs.** The guide describes the progress and
   cancellation API of `@danielsimonjr/memoryjs`, and no tool of this server uses that API. The file here is
   now a two-line pointer to `docs/guides/TASKSCHEDULER_INTEGRATION.md` in the memoryjs repository.
