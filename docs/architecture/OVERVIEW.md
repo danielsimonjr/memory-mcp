@@ -57,6 +57,9 @@ Memory MCP is an **enhanced Model Context Protocol (MCP) server** that provides 
 ## Data Model
 
 ### Entity (Graph Node)
+
+The blocks in this section show a subset of the keys. `Entity` has 24 keys and `Relation` has 9 keys. [API.md, Common Types](./API.md#common-types) lists every key.
+
 ```typescript
 interface Entity {
   name: string;           // Unique identifier
