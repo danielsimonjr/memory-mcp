@@ -17,8 +17,8 @@
     "targets": ["node22-win-x64"]
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@yao-pkg/pkg": "^6.25.0",
+    "@types/node": "^26.6.11",
+    "@yao-pkg/pkg": "^6.26.1",
     "typescript": "^7.0.2"
   },
   "engines": {
