@@ -38,7 +38,7 @@ bun run tools:build   # Build all standalone tools
 
 ## Architecture Overview
 
-This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **241 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 5 TypeScript source files — all core graph logic lives in memoryjs (currently `^4.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 241. Latest: v12.10.1 (plugin) — memoryjs `^4.2.0`. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`.
+This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **242 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^5.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. Latest: v12.10.1 (plugin); the dependency now moves to memoryjs `^5.2.0`. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`.
 
 **npm:** `@danielsimonjr/memory-mcp` | **Core lib:** `@danielsimonjr/memoryjs` (versions in package.json)
 
@@ -55,27 +55,28 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 └──────────────────────────┘        └──────────────────────────────────┘
 ```
 
-### Source Files (src/) — 5 files total
+### Source Files (src/) — 6 files total
 
 | File | Role |
 |------|------|
 | `index.ts` | Entry point. Creates `ManagerContext`, starts `MCPServer`. Re-exports types from memoryjs for backward compatibility. |
 | `server/MCPServer.ts` | Creates MCP `Server`, registers `ListToolsRequest` and `CallToolRequest` handlers. Uses stdio transport. |
-| `server/toolDefinitions.ts` | Array of 241 tool schemas (name, description, inputSchema). Organized by category with comment headers. |
+| `server/toolDefinitions.ts` | Array of 242 tool schemas (name, description, inputSchema). Organized by category with comment headers. |
 | `server/toolHandlers.ts` | Handler registry (`Record<string, ToolHandler>`). Each handler validates args with Zod schemas from memoryjs, calls the appropriate manager method, and returns formatted responses. Large-response tools are wrapped with `withCompression()`. |
 | `server/responseCompressor.ts` | Auto-compresses responses >256KB with brotli + base64 encoding. Uses `compress`/`decompress` from memoryjs. |
+| `server/validation.ts` | `validateWithSchema` for zod and memoryjs schemas. memoryjs 5 no longer accepts a zod schema in its own validator. |
 
 ### Key Patterns
 
 - **ESM module**: `"type": "module"` in package.json. All local imports use `.js` extensions (e.g., `'./server/MCPServer.js'`).
 - **Handler dispatch**: `handleToolCall(name, args, ctx)` looks up handler in `toolHandlers` registry, calls it with `(ctx, args)`.
-- **Validation**: Handlers use `validateWithSchema(value, zodSchema, errorMsg)` imported from memoryjs. Ad-hoc validation uses `z` from zod directly.
+- **Validation**: Handlers use `validateWithSchema(value, schema, errorMsg)` from `server/validation.ts` (raises memoryjs `ValidationError`). Ad-hoc validation uses `z` from zod directly.
 - **Response formatting**: Three helpers from memoryjs — `formatToolResponse(data)` (JSON-stringified), `formatTextResponse(msg)` (plain text), `formatRawResponse(text)` (raw string).
 - **Compression wrapper**: `withCompression(async () => handler())` wraps the seven tools that can return large payloads (read_graph, search_nodes, get_subtree, open_nodes, synthesize_collaborative_context, search_cross_agent, get_visible_memories). Responses >256KB get brotli-compressed.
 - **Lazy managers**: `ManagerContext` instantiates managers on first access. Available accessors: `ctx.entityManager`, `ctx.relationManager`, `ctx.observationManager`, `ctx.searchManager`, `ctx.tagManager`, `ctx.hierarchyManager`, `ctx.analyticsManager`, `ctx.compressionManager`, `ctx.archiveManager`, `ctx.ioManager`, `ctx.graphTraversal`, `ctx.semanticSearch`, `ctx.rankedSearch`, `ctx.storage` (direct GraphStorage). memoryjs v3 additions: `ctx.hybridSearchManager`, `ctx.governanceManager` (with public `.auditLog`), `ctx.graphRankPrior`, `ctx.eventManager`, `ctx.reflectionManager`, `ctx.reconstructiveMemory()` (method — cached facade), and `ctx.close()` for releasing storage handles on shutdown.
 - **Backward compat**: `index.ts` re-exports `ManagerContext` as `KnowledgeGraphManager` alias, plus core types.
 
-### Tool Categories (241 tools across 65 categories)
+### Tool Categories (242 tools across 65 categories)
 
 | Category | Count | Key Purpose |
 |----------|-------|-------------|
@@ -127,7 +128,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 | **Entity Bitemporal** | **5** | Time-travel queries: invalidate entities/observations, entity_as_of, observations_as_of, entity_timeline (Phase 15) |
 | **Optimistic Concurrency** | **1** | `update_entity` with `expectedVersion` → `VersionConflictError` on stale (Phase 15) |
 | **RBAC** | **4** | Role-based access control: assign/revoke/check/list reader/writer/admin/owner permissions (Phase 15) |
-| **Procedural Memory** | **5** | Executable how-to sequences with EWMA-refined success rate (Phase 15) |
+| **Procedural Memory** | **6** | Executable how-to sequences with EWMA-refined success rate (Phase 15) |
 | **Active Retrieval** | **1** | Iterative query rewriting until coverage threshold met (Phase 15) |
 | **Causal Reasoning** | **4** | Chain discovery, counterfactual queries, cycle detection (Phase 15) |
 | **World Model** | **3** | Graph snapshots, fact validation, outcome prediction (Phase 15) |
@@ -227,7 +228,7 @@ Publish the legacy name `@danielsimonjr/enhanced-memory-mcp` the same way. Unpac
 
 ## Gotchas
 
-- **memoryjs is a published dep** (v12.2.3+): `@danielsimonjr/memoryjs` resolves from npm at `^4.2.0`. For active dual-repo dev (editing memoryjs alongside memory-mcp), temporarily switch to `file:C:/Users/danie/Dropbox/Github/memoryjs` in package.json so changes are picked up on `npm install` without a publish — but **bump back to a registry version before `npm publish`**. The `release: bump @danielsimonjr/memoryjs file: → ^x.y.z (publishable)` commits in `git log` exist for exactly this swap. While in `file:` mode, `npm install` will fail on any machine without that local path.
+- **memoryjs is a published dep** (v12.2.3+): `@danielsimonjr/memoryjs` resolves from npm at `^5.2.0`. For active dual-repo dev (editing memoryjs alongside memory-mcp), temporarily switch to `file:C:/Users/danie/Dropbox/Github/memoryjs` in package.json so changes are picked up on `npm install` without a publish — but **bump back to a registry version before `npm publish`**. The `release: bump @danielsimonjr/memoryjs file: → ^x.y.z (publishable)` commits in `git log` exist for exactly this swap. While in `file:` mode, `npm install` will fail on any machine without that local path.
 - **Data files are gitignored**: `*.jsonl` and `memory.db` are in `.gitignore` — test runs create/modify these in the project root but they won't appear in `git status`.
 - **Error handling in dispatch**: `handleToolCall` catches exceptions from handlers and returns them as MCP-formatted error responses (not thrown). Check MCP response `isError` field when debugging.
 - **TypeScript target**: ES2022 with Node16 module resolution. The `prepare` script runs `npm run build`. That script removes `dist/` and then runs `tsc`, so `dist/` never holds output of a deleted source file.

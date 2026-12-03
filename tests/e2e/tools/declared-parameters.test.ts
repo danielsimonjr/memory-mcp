@@ -149,18 +149,15 @@ describe('saved searches with entityType', () => {
     return list.map((e) => e.name).sort();
   };
 
-  // The library stores entityType with the saved search. `executeSavedSearch` passes the query, the
-  // tags and the two importance limits to the search, and never reads entityType. The filter
-  // therefore has no effect when the search runs. A parameter that does nothing is not declared: a
-  // declaration invites a client to rely on it. The handlers keep accepting and storing it. These
-  // cases fail when the library starts to apply it: the declarations and API.md must then change.
-  it('neither save_search nor update_saved_search declares entityType in its inputSchema', () => {
+  // The library applies the stored entityType when `executeSavedSearch` runs (memoryjs 5.2.0), so both
+  // inputSchemas declare it.
+  it('save_search and update_saved_search declare entityType in their inputSchemas', () => {
     const schema = (name: string) => toolDefinitions.find(t => t.name === name)?.inputSchema as { properties?: Record<string, { properties?: Record<string, unknown> }> };
     const save = schema('save_search').properties;
     const updates = schema('update_saved_search').properties?.updates?.properties;
-    expect(Object.keys(save ?? {})).not.toContain('entityType');
+    expect(Object.keys(save ?? {})).toContain('entityType');
     expect(updates).toBeDefined();
-    expect(Object.keys(updates ?? {})).not.toContain('entityType');
+    expect(Object.keys(updates ?? {})).toContain('entityType');
   });
 
   it('control: execute_saved_search applies the query', async () => {
@@ -168,19 +165,19 @@ describe('saved searches with entityType', () => {
     expect(names(parseResponse(await call('execute_saved_search', { name: 'holders' })))).toEqual(['Teapot']);
   });
 
-  it('save_search stores entityType and execute_saved_search does not apply it', async () => {
+  it('save_search stores entityType and execute_saved_search applies it', async () => {
     const saved = await call('save_search', { name: 'tea people', query: 'tea', entityType: 'person' });
     expect(saved.isError).toBeUndefined();
     expect(parseResponse(saved).entityType).toBe('person');
-    expect(names(parseResponse(await call('execute_saved_search', { name: 'tea people' })))).toEqual(['Alice', 'Teapot']);
+    expect(names(parseResponse(await call('execute_saved_search', { name: 'tea people' })))).toEqual(['Alice']);
   });
 
-  it('update_saved_search changes the stored entityType and execute_saved_search does not apply it', async () => {
+  it('update_saved_search changes the stored entityType and execute_saved_search applies it', async () => {
     await call('save_search', { name: 'tea', query: 'tea' });
     const updated = await call('update_saved_search', { name: 'tea', updates: { entityType: 'object' } });
     expect(updated.isError).toBeUndefined();
     expect(parseResponse(updated).entityType).toBe('object');
-    expect(names(parseResponse(await call('execute_saved_search', { name: 'tea' })))).toEqual(['Alice', 'Teapot']);
+    expect(names(parseResponse(await call('execute_saved_search', { name: 'tea' })))).toEqual(['Teapot']);
   });
 
   it('update_saved_search rejects a key that is not one of its six', async () => {

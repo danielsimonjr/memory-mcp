@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/memory-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 72
+  totalFiles: 74
   totalModules: 4
-  totalExports: 88
+  totalExports: 90
 modules:
   tools:
     scripts/build-bundle.mjs:
@@ -196,12 +196,24 @@ modules:
           imports:
             - maybeCompressResponse
           typeOnly: false
+        - file: src/server/validation.ts
+          imports:
+            - validateWithSchema
+          typeOnly: false
       exports:
         - getActiveProjectScope
         - ToolResponse
         - ToolHandler
         - toolHandlers
         - handleToolCall
+    src/server/validation.ts:
+      externalDependencies:
+        - '@danielsimonjr/memoryjs'
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - SchemaLike
+        - validateWithSchema
   tests:
     tests/e2e/tools/advanced-tools.test.ts:
       externalDependencies:
@@ -1051,6 +1063,18 @@ modules:
             - handleToolCall
           typeOnly: false
       exports: []
+    tests/unit/server/validation.test.ts:
+      externalDependencies:
+        - '@danielsimonjr/memoryjs'
+        - vitest
+        - zod
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/server/validation.ts
+          imports:
+            - validateWithSchema
+          typeOnly: false
+      exports: []
     tests/unit/storage-readonly-contract.test.ts:
       externalDependencies:
         - '@danielsimonjr/memoryjs'
@@ -1083,13 +1107,13 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 72
-  totalSourceFiles: 72
+  totalTypeScriptFiles: 74
+  totalSourceFiles: 74
   totalModules: 4
-  totalLinesOfCode: 24736
-  totalExports: 88
+  totalLinesOfCode: 24860
+  totalExports: 90
   entryRoots: 2
-  reachableFiles: 5
+  reachableFiles: 6
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
@@ -1097,15 +1121,15 @@ statistics:
   typeOnlyCircularDeps: 0
   totalTypeOnlyImports: 9
   noImporterFileCount: 0
-  unusedExportsCount: 33
+  unusedExportsCount: 34
   circularDepsTruncated: false
   runtimeCyclicComponents: 0
   typeOnlyCyclicComponents: 0
   runtimeFilesInCycles: 0
   typeOnlyFilesInCycles: 0
   totalClasses: 1
-  totalInterfaces: 10
-  totalFunctions: 31
+  totalInterfaces: 11
+  totalFunctions: 32
   totalTypeGuards: 1
   totalEnums: 0
   totalConstants: 6
@@ -1114,7 +1138,7 @@ reachability:
   roots:
     - src/index.ts
     - src/server/MCPServer.ts
-  reachableCount: 5
+  reachableCount: 6
   dormantCount: 0
   orphaned: []
   testOnly: []

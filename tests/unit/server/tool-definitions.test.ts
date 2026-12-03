@@ -82,18 +82,16 @@ describe('toolDefinitions contract', () => {
       expect(tool('session_start').description).toMatch(/metadata/);
     });
 
-    it('add_procedure says that the stored procedure reports its id as its name', () => {
-      expect(text(props('add_procedure').name.description)).toMatch(/^Accepted/);
-      expect(text(props('add_procedure').name.description)).toMatch(/id as its name/);
+    it('add_procedure says that the name is stored and that the id stands in for an absent name', () => {
+      expect(text(props('add_procedure').name.description)).toMatch(/^Display name/);
+      expect(text(props('add_procedure').name.description)).toMatch(/id when the name is absent/);
     });
 
     describe('saved searches', () => {
-      // The handlers also accept `entityType` and store it, but a saved search does not apply it
-      // when it runs. It stays out of both declarations (see declared-parameters.test.ts), so a
-      // client has no reason to rely on it.
-      it('update_saved_search declares the five keys that a running search applies', () => {
+      // A running saved search applies all six keys (see declared-parameters.test.ts).
+      it('update_saved_search declares the six keys that a running search applies', () => {
         const updates = props('update_saved_search').updates as Schema;
-        expect(Object.keys(updates.properties ?? {}).sort()).toEqual(['description', 'maxImportance', 'minImportance', 'query', 'tags']);
+        expect(Object.keys(updates.properties ?? {}).sort()).toEqual(['description', 'entityType', 'maxImportance', 'minImportance', 'query', 'tags']);
       });
     });
 
