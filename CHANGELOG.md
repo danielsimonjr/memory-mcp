@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.0.0] - 2026-12-03
+
 ### Security
 
 - **Dev dependency `shx` removed; `clean` uses `scripts/clean.mjs`.** `shx` pulled in `cross-spawn` 6.0.6 through `shelljs` and `execa` (critical advisory GHSA-ghv9-86vm-4v8m). The bundle is unchanged.
