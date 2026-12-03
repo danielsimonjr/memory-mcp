@@ -17,11 +17,11 @@ High-level introduction to Memory MCP covering:
 - Quick architecture diagram
 - Data model (Entity, Relation)
 - Directory structure
-- Tool categories (241 total across 65 categories)
+- Tool categories (242 total across 65 categories)
 - Performance characteristics
 
 ### [API Reference](./architecture/API.md)
-Complete API documentation for all 241 tools provided by the Enhanced Memory MCP server, including:
+Complete API documentation for all 242 tools provided by the Enhanced Memory MCP server, including:
 - Entity, relation, observation operations
 - Search variants (basic, ranked, boolean, fuzzy, hybrid, semantic, smart, active retrieval)
 - Hierarchy management

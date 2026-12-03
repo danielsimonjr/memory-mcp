@@ -14,6 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Dependency `@danielsimonjr/memoryjs` moves from `^4.2.0` to `^5.2.0`.** memoryjs 5 needs Node 22.16.0 or later,
+  has no runtime dependencies, and uses `node:sqlite` in place of `better-sqlite3`. `engines.node` is now
+  `>=22.16.0`, the `better-sqlite3` override and bundle external are removed, and the bundle target is `node22`.
+  memoryjs 5 validates with its own schema library and no longer accepts a `zod` schema in `validateWithSchema`.
+  `src/server/validation.ts` holds a validator with the same messages and error type (`ValidationError`) for the
+  schemas that the handlers build with `zod` and for the schemas that memoryjs exports.
+- **`save_search` and `update_saved_search` declare `entityType` in their inputSchemas.** memoryjs 5.2.0 applies the
+  stored `entityType` when `execute_saved_search` runs. API.md and the tests state the new behaviour.
+- **`add_procedure` documents that `name` is stored.** memoryjs 4.6.0 stores the procedure name; `get_procedure`
+  returns the id only when no name was given.
+- **API.md Common Types follow memoryjs 5.2.0.** `Entity` has 25 keys: the new `causedByFailureId`, and `meta` in each
+  `observationMeta` entry.
 - **OVERVIEW.md and ARCHITECTURE.md state that their `Entity` and `Relation` blocks show a subset of the keys.** Both
   files link to Common Types in API.md, which lists every key.
 - **`docs/guides/TASKSCHEDULER_INTEGRATION.md` moves to memoryjs.** The guide describes the progress and
@@ -48,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`delete_procedure` tool (242 tools).** Deletes a procedure by id with its steps, fallbacks, name entity and
+  relations (`ProcedureManager.deleteProcedure`, memoryjs 5.2.0). Returns `{ id, deleted }`.
 - **`tests/unit/api-docs/api-types.test.ts` compares the Common Types blocks of API.md with the library types.** The test reads `Entity`, `Relation` and `RelationProperties` from `@danielsimonjr/memoryjs` with the TypeScript checker, and fails on a changed key, optional mark, leaf type or literal. It also creates an entity and a relation with every accepted key through the real handlers and compares the keys that come back with the documented keys. Five controls show that a changed block fails.
 
 - **`tests/unit/api-docs/api-examples.test.ts` checks each `**Example:**` block of API.md.** Each block is the arguments of a call. For each block, the test checks that the keys exist in the `inputSchema` of the tool (nothing else checks this, because no layer validates arguments), and it calls the real handler on its own seeded graph. A response with `isError`, or a result with a non-empty `errors` list, fails the test. The keys of a JSON result are compared with the Returns block, and so are the keys of each `**Example Response:**` block. `semantic_search` and `find_similar_entities` are skipped, because they need an embedding provider. `export_graph` is excluded from the key comparison, because its Returns block shows two of its three forms. The Returns gate of #234 compares types; this test runs the calls. Before the fixes above, the test failed on the blocks of `resolve_tag`, `smart_search` and `import_graph`.

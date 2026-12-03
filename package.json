@@ -1,11 +1,11 @@
 {
   "name": "@danielsimonjr/memory-mcp",
   "version": "12.10.1",
-  "description": "Enhanced MCP memory server with hierarchies, compression, archiving, graph algorithms, semantic search, temporal KG, RBAC, bitemporal validity, OCC, procedural memory, causal reasoning, world model, do_not_remember exclusions, decision rationale, project context, heuristic guidelines, tool affordance + observer, observation dedup, spell correction, event memory, reconstructive memory, relation consolidation, agent reflection, and 241 advanced tools",
+  "description": "Enhanced MCP memory server with hierarchies, compression, archiving, graph algorithms, semantic search, temporal KG, RBAC, bitemporal validity, OCC, procedural memory, causal reasoning, world model, do_not_remember exclusions, decision rationale, project context, heuristic guidelines, tool affordance + observer, observation dedup, spell correction, event memory, reconstructive memory, relation consolidation, agent reflection, and 242 advanced tools",
   "license": "MIT",
   "packageManager": "bun@1.4.2",
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.16.0",
     "bun": ">=1.4.2"
   },
   "author": "Daniel Simon Jr. (https://github.com/danielsimonjr)",
@@ -64,12 +64,9 @@
     "tools:build": "cd tools/chunking-for-files && npm run build && cd ../compress-for-context && npm run build && cd ../migrate-from-jsonl-to-sqlite && npm run build"
   },
   "dependencies": {
-    "@danielsimonjr/memoryjs": "^4.2.0",
+    "@danielsimonjr/memoryjs": "^5.2.0",
     "@modelcontextprotocol/server": "^2.0.0",
     "zod": "^4.6.5"
-  },
-  "overrides": {
-    "better-sqlite3": "^13.0.3"
   },
   "devDependencies": {
     "@danielsimonjr/repo-tools": "2.8.0",

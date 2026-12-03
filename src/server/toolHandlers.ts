@@ -13,7 +13,6 @@ import {
   formatToolResponse,
   formatTextResponse,
   formatRawResponse,
-  validateWithSchema,
   validateFilePath,
   BatchCreateEntitiesSchema,
   BatchCreateRelationsSchema,
@@ -83,6 +82,7 @@ import { promises as fs } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { z } from 'zod';
 import { maybeCompressResponse } from './responseCompressor.js';
+import { validateWithSchema } from './validation.js';
 
 // ==================== SINGLETON INFRASTRUCTURE ====================
 // WeakMap-based singletons keyed on ManagerContext to avoid re-instantiation per request.
@@ -2398,6 +2398,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
       return { content: [{ type: 'text', text: `Procedure '${id}' not found` }], isError: true };
     }
     return formatToolResponse(procedure);
+  },
+
+  delete_procedure: async (ctx, args) => {
+    const id = validateWithSchema(args.id, z.string().min(1), 'Invalid id');
+    const deleted = await ctx.procedureManager.deleteProcedure(id);
+    return formatToolResponse({ id, deleted });
   },
 
   match_procedure: async (ctx, args) => {

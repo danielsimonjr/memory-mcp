@@ -11,8 +11,7 @@
 //             "Dynamic require of X is not supported" and the server dies on
 //             startup. The banner re-creates require/__filename/__dirname.
 //
-//   external  better-sqlite3 is a native .node addon and cannot be bundled.
-//             The rest are optional heavy deps memoryjs loads lazily.
+//   external  Optional native or heavy deps that memoryjs loads lazily.
 //
 // Run: node scripts/build-bundle.mjs
 import { build } from 'esbuild';
@@ -39,14 +38,13 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  target: 'node20',
+  target: 'node22',
   outfile: process.env.BUNDLE_OUT ?? 'bundle/index.mjs',
   // No shebang here: esbuild already preserves the one on src/index.ts. Adding a second
   // puts it on line 2, where it is a syntax error rather than a comment.
   banner: { js: BANNER },
   define: { __PKG_VERSION__: JSON.stringify(PKG_VERSION) },
   external: [
-    'better-sqlite3',
     'fsevents',
     'sharp',
     'onnxruntime-node',

@@ -1,14 +1,14 @@
 {
   "metadata": {
-    "totalSourceFiles": 5,
-    "totalTestFiles": 50,
-    "testedCount": 5,
+    "totalSourceFiles": 6,
+    "totalTestFiles": 51,
+    "testedCount": 6,
     "untestedCount": 0,
     "coveragePercent": "100.0",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 5,
-      "testedActive": 5,
+      "activeFiles": 6,
+      "testedActive": 6,
       "activeUntested": 0,
       "excludedTotal": 0,
       "percent": "100.0",
@@ -23,7 +23,8 @@
     "src/server/MCPServer.ts",
     "src/server/responseCompressor.ts",
     "src/server/toolDefinitions.ts",
-    "src/server/toolHandlers.ts"
+    "src/server/toolHandlers.ts",
+    "src/server/validation.ts"
   ],
   "coverageMap": {
     "src/index.ts": [
@@ -87,6 +88,9 @@
       "tests/unit/server/handle-tool-call-unknown-names.test.ts",
       "tests/unit/server/validate-fact-handler.test.ts",
       "tests/unit/storage-readonly-contract.test.ts"
+    ],
+    "src/server/validation.ts": [
+      "tests/unit/server/validation.test.ts"
     ]
   },
   "testToSourceMap": {
@@ -232,6 +236,9 @@
     ],
     "tests/unit/server/validate-fact-handler.test.ts": [
       "src/server/toolHandlers.ts"
+    ],
+    "tests/unit/server/validation.test.ts": [
+      "src/server/validation.ts"
     ],
     "tests/unit/storage-readonly-contract.test.ts": [
       "src/server/toolHandlers.ts"
