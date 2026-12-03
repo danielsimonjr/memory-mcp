@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Dev dependency `shx` removed; `clean` uses `scripts/clean.mjs`.** `shx` pulled in `cross-spawn` 6.0.6 through `shelljs` and `execa` (critical advisory GHSA-ghv9-86vm-4v8m). The bundle is unchanged.
+- **`tar` pinned to `^8.0.0` in the three `tools/*` packages.** The parent `@yao-pkg/pkg` 6.26.1 is the latest release and still asks for `tar` 7. The override clears three high advisories in each lockfile.
+
 ### Changed
 
 - **OVERVIEW.md and ARCHITECTURE.md state that their `Entity` and `Relation` blocks show a subset of the keys.** Both
