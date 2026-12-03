@@ -55,7 +55,7 @@
     "test": "vitest run --coverage",
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters --strict",
     "typecheck:tests": "tsc -p tsconfig.test.json --noUnusedLocals --noUnusedParameters --strict",
-    "clean": "shx rm -rf dist",
+    "clean": "node scripts/clean.mjs dist",
     "check:pack": "node scripts/check-pack-list.mjs",
     "check:bundle": "node scripts/check-bundle-version.mjs --env MEMORY_STORAGE_TYPE=jsonl --env MEMORY_FILE_PATH=@TMP@/memory.jsonl",
     "check:bundle-content": "node scripts/check-bundle-content.mjs",
@@ -76,7 +76,6 @@
     "@types/node": "^26",
     "@vitest/coverage-v8": "^5.0.5",
     "esbuild": "^0.28.2",
-    "shx": "^0.4.0",
     "typescript": "^7.0.2",
     "typescript6": "npm:typescript@6.0.3",
     "vitest": "^5.0.5"
