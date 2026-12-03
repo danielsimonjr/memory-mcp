@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 71
+**Total files**: 72
 
 ## Disposition counts
 
@@ -19,11 +19,11 @@ This report lists each source file that the map census finds, with a disposition
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
 | `test` | 56 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
-| `tool` | 9 | A file in a `tools/` or `scripts/` folder outside `src/`. |
+| `tool` | 10 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **71** | |
+| **Total** | **72** | |
 
 ## Per-area counts
 
@@ -32,13 +32,13 @@ This report lists each source file that the map census finds, with a disposition
 | `config` | 1 |
 | `src` | 5 |
 | `tests` | 56 |
-| `tools` | 9 |
+| `tools` | 10 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 66 |
+| `(root)` | 67 |
 | `@danielsimonjr/memory-mcp` | 5 |
 
 ## All files
@@ -49,6 +49,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/check-bundle-content.mjs` | (root) | tools | tool | 172 |
 | `scripts/check-bundle-version.mjs` | (root) | tools | tool | 230 |
 | `scripts/check-pack-list.mjs` | (root) | tools | tool | 197 |
+| `scripts/clean.mjs` | (root) | tools | tool | 7 |
 | `scripts/publish-version-guard.mjs` | (root) | tools | tool | 73 |
 | `src/index.ts` | @danielsimonjr/memory-mcp | src | build-entry | 131 |
 | `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 89 |

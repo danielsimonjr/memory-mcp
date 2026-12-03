@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 71,
+    "totalFiles": 72,
     "totalModules": 4,
     "totalExports": 88
   },
@@ -70,6 +70,14 @@
           "mainEntry",
           "findPackProblems"
         ]
+      },
+      "scripts/clean.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:fs"
+        ],
+        "internalDependencies": [],
+        "exports": []
       },
       "scripts/publish-version-guard.mjs": {
         "externalDependencies": [],
@@ -1578,10 +1586,10 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 71,
-    "totalSourceFiles": 71,
+    "totalTypeScriptFiles": 72,
+    "totalSourceFiles": 72,
     "totalModules": 4,
-    "totalLinesOfCode": 24729,
+    "totalLinesOfCode": 24736,
     "totalExports": 88,
     "entryRoots": 2,
     "reachableFiles": 5,

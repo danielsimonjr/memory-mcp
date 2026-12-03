@@ -1,24 +1,24 @@
 {
-  "totalFiles": 71,
+  "totalFiles": 72,
   "byDisposition": {
     "reachable": 3,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
     "test": 56,
-    "tool": 9,
+    "tool": 10,
     "config": 1,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 9,
+    "tools": 10,
     "src": 5,
     "tests": 56,
     "config": 1
   },
   "byPackage": {
-    "(root)": 66,
+    "(root)": 67,
     "@danielsimonjr/memory-mcp": 5
   },
   "files": [
@@ -49,6 +49,13 @@
       "area": "tools",
       "disposition": "tool",
       "loc": 197
+    },
+    {
+      "file": "scripts/clean.mjs",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 7
     },
     {
       "file": "scripts/publish-version-guard.mjs",
