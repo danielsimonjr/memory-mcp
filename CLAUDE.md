@@ -241,7 +241,7 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
    bun run docs:deps
    ```
 
-5. Find each place that still holds the previous version. Each match must be a dependency version or a history entry.
+5. Find each place that still holds the previous version. Read each match. Change a match that states the version of this package.
 
    ```bash
    git grep -n "W.Y.Z" -- . ':!bun.lock' ':!sbom.json' ':!CHANGELOG.md' ':!bundle'
