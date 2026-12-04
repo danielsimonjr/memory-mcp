@@ -219,7 +219,7 @@ Publish both names for every release. The legacy tarball is the primary tarball 
 ### Protection of a local publish
 
 - `bun run check:release vX.Y.Z [--name <package-name>]...` fails when the tag does not equal the `package.json` version. It also fails when a name already has that version on the registry, or when the registry does not answer. Without `--name`, it checks the name in `package.json`. The check runs in step 11.
-- `bun run release:gate` runs `check:bundle`, `check:bundle-content`, `typecheck`, `typecheck:tests`, `build`, `check:pack` and `test`. The script `prepublishOnly` runs the same gate, so `npm publish` in a folder runs it too. `npm publish` of a tarball runs no script, so step 12 runs the gate by hand.
+- `bun run release:gate` runs `check:bundle`, `check:bundle-content`, `typecheck`, `typecheck:tests`, `build`, `test` and `check:pack`. The last check reads the folder that `npm pack` packs, so it runs after the tests. The script `prepublishOnly` runs the same gate, so `npm publish` in a folder runs it too. `npm publish` of a tarball runs no script, so step 12 runs the gate by hand.
 
 ### Release procedure
 

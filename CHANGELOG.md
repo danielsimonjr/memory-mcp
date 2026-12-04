@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`bun run check:release`, `bun run release:gate` and `prepublishOnly`.** `check:release` runs the guard.
   `release:gate` runs `check:bundle`, `check:bundle-content`, `typecheck`, `typecheck:tests`, `build`,
-  `check:pack` and `test`. `prepublishOnly` runs the gate, so a bare `npm publish` in a folder cannot skip it.
+  `test` and `check:pack`. The pack check runs last, because `npm pack` packs `dist/` as the tests leave it. `prepublishOnly` runs the gate, so a bare `npm publish` in a folder cannot skip it.
   Before, only the removed workflow ran these checks before a publish.
 
 ## [13.0.0] - 2026-12-03
