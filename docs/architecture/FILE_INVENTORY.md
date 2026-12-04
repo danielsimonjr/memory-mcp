@@ -50,7 +50,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/check-bundle-version.mjs` | (root) | tools | tool | 230 |
 | `scripts/check-pack-list.mjs` | (root) | tools | tool | 197 |
 | `scripts/clean.mjs` | (root) | tools | tool | 7 |
-| `scripts/publish-version-guard.mjs` | (root) | tools | tool | 73 |
+| `scripts/publish-version-guard.mjs` | (root) | tools | tool | 207 |
 | `src/index.ts` | @danielsimonjr/memory-mcp | src | build-entry | 131 |
 | `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 89 |
 | `src/server/responseCompressor.ts` | @danielsimonjr/memory-mcp | src | reachable | 183 |
@@ -107,7 +107,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/scripts/check-bundle-content.test.ts` | (root) | tests | test | 116 |
 | `tests/unit/scripts/check-bundle-version.test.ts` | (root) | tests | test | 191 |
 | `tests/unit/scripts/check-pack-list.test.ts` | (root) | tests | test | 188 |
-| `tests/unit/scripts/publish-version-guard.test.ts` | (root) | tests | test | 34 |
+| `tests/unit/scripts/publish-version-guard.test.ts` | (root) | tests | test | 187 |
 | `tests/unit/server/handle-tool-call-unknown-names.test.ts` | (root) | tests | test | 82 |
 | `tests/unit/server/tool-definitions.test.ts` | (root) | tests | test | 166 |
 | `tests/unit/server/validate-fact-handler.test.ts` | (root) | tests | test | 106 |

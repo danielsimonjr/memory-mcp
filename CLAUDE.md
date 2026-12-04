@@ -15,6 +15,8 @@ bun run clean         # Remove dist/ directory
 bun run check:pack    # Fail when the npm tarball holds a build file that has no source
 bun run check:bundle  # Fail when the committed bundle reports a version that differs from package.json
 bun run check:bundle-content  # Fail when the committed bundle differs from a fresh build (run bun install first)
+bun run check:release vX.Y.Z  # Before a publish: fail when the tag differs from package.json or the registry holds the version (see Publishing to npm)
+bun run release:gate  # The gate that a local publish runs (see Publishing to npm)
 
 # Run a single test file
 bunx vitest run tests/e2e/tools/entity-tools.test.ts
@@ -169,7 +171,7 @@ New categories (v1.8.0/v1.9.0/Phase 14/Phase 15/Phase 16/v12.3.2/v12.5.0, bold a
 
 ## Test Structure
 
-49 test files, 1077 tests, ~85% statement coverage (verified via `coverage/coverage-summary.json`: statements 85.71%, lines 87.01%, functions 85.84%, branches 70.84%). Core graph tests — and the bulk of coverage — live in the memoryjs package.
+51 test files, 1242 tests, ~86% statement coverage (verified via `coverage/coverage-summary.json`: statements 85.93%, lines 87.23%, functions 86.01%, branches 73.14%). Core graph tests — and the bulk of coverage — live in the memoryjs package.
 
 Tests are organized in three tiers:
 - **Unit** (`tests/unit/`): Isolated module tests (e.g., response compressor). The API.md Returns gate (`tests/unit/api-docs/`) compares each Returns block of `docs/architecture/API.md` with the return type of the handler.
@@ -203,28 +205,133 @@ The `tools/` directory has standalone utilities (each with own `package.json`, b
 
 ## Publishing to npm
 
-A pushed `v*` tag runs `.github/workflows/publish.yml`. The workflow publishes both package names with provenance. The workflow needs the repository secret `NPM`: a granular npm token with read and write access and Bypass 2FA. Without the secret, the first step fails and nothing is published.
+The maintainer publishes the package from the maintainer's own machine. No workflow publishes it, the repository holds no npm token, and a pushed tag runs no workflow. This section is the only release procedure. Other documents point here.
 
-Release steps:
+A local publish has no provenance attestation. For a release published this way, `npm view <name>@X.Y.Z dist.attestations` returns nothing.
 
-1. Change the version in `package.json`, `.claude-plugin/plugin.json` and the CHANGELOG heading. Update the other files that name the version (`CLAUDE.md` and the reports under `docs/architecture`).
-2. Build the plugin bundle after the version change: `node scripts/build-bundle.mjs`. Build it in a clean clone after `bun install --frozen-lockfile`. Commit `bundle/index.mjs`.
-3. Merge the release pull request. Push the tag `vX.Y.Z` on the merge commit.
-4. Read the registry back for both names: `npm view <name>@X.Y.Z dist.integrity dist.fileCount`. Install the package in an empty folder and start it.
+The same tree ships under two names at the same version:
 
-Three checks run in CI and before every publish. `bun run check:pack` fails when the tarball holds a file that is not package metadata and has no source. `bun run check:bundle` fails when the bundle that `.mcp.json` starts reports a version that differs from `package.json`. `bun run check:bundle-content` builds the bundle again and fails when it differs from the committed `bundle/index.mjs`. It runs after `bun install --frozen-lockfile`. A dependency update also changes the bundle, so rebuild the bundle in the same pull request.
+- `@danielsimonjr/memory-mcp`: the `name` in `package.json`.
+- `@danielsimonjr/enhanced-memory-mcp`: the legacy name.
 
-When the secret is missing, publish by hand from a fresh clone:
+Publish both names for every release. The legacy tarball is the primary tarball with one change: the `name` field. `TODO.md` holds the open decision about the legacy name.
 
-```bash
-git clone https://github.com/danielsimonjr/memory-mcp.git release && cd release
-git checkout vX.Y.Z                    # the release commit
-bun install --frozen-lockfile && bun run build && bun run check:pack
-npm pack --ignore-scripts
-npm publish ./danielsimonjr-memory-mcp-X.Y.Z.tgz --ignore-scripts --access public
-```
+### Protection of a local publish
 
-Publish the legacy name `@danielsimonjr/enhanced-memory-mcp` the same way. Unpack the tarball in a scratch folder. Change only `name` with `npm pkg set name=@danielsimonjr/enhanced-memory-mcp`. Run `npm pack --ignore-scripts` there and publish that tarball. A local publish has no provenance attestation. Never publish from a working copy. The flag `--ignore-scripts` skips `prepare`, so `dist/` keeps old output, and the copy can hold uncommitted source. Compare `dist.integrity` in the registry with the sha512 of the tarball that you published.
+- `bun run check:release vX.Y.Z [--name <package-name>]...` fails when the tag does not equal the `package.json` version. It also fails when a name already has that version on the registry, or when the registry does not answer. Without `--name`, it checks the name in `package.json`. The check runs in step 11.
+- `bun run release:gate` runs `check:bundle`, `check:bundle-content`, `typecheck`, `typecheck:tests`, `build`, `check:pack` and `test`. The script `prepublishOnly` runs the same gate, so `npm publish` in a folder runs it too. `npm publish` of a tarball runs no script, so step 12 runs the gate by hand.
+
+### Release procedure
+
+Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in each command.
+
+1. Create the release branch from `main`.
+
+   ```bash
+   git fetch origin && git switch -c release/vX.Y.Z origin/main
+   bun install --frozen-lockfile
+   ```
+
+2. Choose the new version with semantic versioning. Change the version in `package.json` and in `.claude-plugin/plugin.json`. Change the sentence "Latest: vX.Y.Z" in the Architecture Overview of this file. Change `description` in `package.json` when the tool surface changes.
+3. In `CHANGELOG.md`, change the heading `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`. Add an empty `## [Unreleased]` heading above it.
+4. Build the plugin bundle and the architecture reports. The reports hold the version.
+
+   ```bash
+   node scripts/build-bundle.mjs
+   bun run docs:deps
+   ```
+
+5. Find each place that still holds the previous version. Each match must be a dependency version or a history entry.
+
+   ```bash
+   git grep -n "W.Y.Z" -- . ':!bun.lock' ':!sbom.json' ':!CHANGELOG.md' ':!bundle'
+   ```
+
+6. Run the gate. Stop when it fails.
+
+   ```bash
+   bun run release:gate
+   ```
+
+7. Commit the changes. Push the branch. Open the release pull request.
+8. Wait for the four required checks (`ci` on Ubuntu and Windows, Node 22.x and 24.x). Merge the pull request.
+9. Tag the merge commit and push the tag. The command `git log -1 --oneline` must show the release commit before you tag.
+
+   ```bash
+   git switch main && git pull --ff-only
+   git log -1 --oneline
+   git tag -a vX.Y.Z -m "release: vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+10. Clone the repository again at the tag. Never publish from a working copy: it can hold uncommitted source and old `dist/` output.
+
+    ```bash
+    cd .. && git clone https://github.com/danielsimonjr/memory-mcp.git release && cd release
+    git checkout vX.Y.Z
+    git status --porcelain
+    bun install --frozen-lockfile
+    ```
+
+    The command `git status --porcelain` must print nothing.
+
+11. Check the tag and both names.
+
+    ```bash
+    bun run check:release vX.Y.Z --name @danielsimonjr/memory-mcp --name @danielsimonjr/enhanced-memory-mcp
+    ```
+
+    After a partial publish, pass only the name that is missing.
+
+12. Run the gate, pack the tarball and publish the primary name. Sign in to npm with an account that can publish the scope.
+
+    ```bash
+    bun run release:gate
+    npm pack --ignore-scripts
+    npm publish ./danielsimonjr-memory-mcp-X.Y.Z.tgz --ignore-scripts --access public
+    ```
+
+13. Publish the legacy name. Unpack the primary tarball, change only `name`, pack again and publish.
+
+    ```bash
+    mkdir ../legacy && tar -xzf danielsimonjr-memory-mcp-X.Y.Z.tgz -C ../legacy && cd ../legacy/package
+    npm pkg set name=@danielsimonjr/enhanced-memory-mcp
+    npm pack --ignore-scripts
+    npm publish ./danielsimonjr-enhanced-memory-mcp-X.Y.Z.tgz --ignore-scripts --access public
+    cd ../../release
+    ```
+
+14. Read the registry back for both names. Each command must print the version `X.Y.Z`.
+
+    ```bash
+    npm view @danielsimonjr/memory-mcp@X.Y.Z version dist.integrity dist.fileCount
+    npm view @danielsimonjr/enhanced-memory-mcp@X.Y.Z version dist.integrity dist.fileCount
+    ```
+
+15. Compare each `dist.integrity` with the sha512 of the tarball that you published.
+
+    ```bash
+    node -e "const c=require('node:crypto'),f=require('node:fs');for(const p of process.argv.slice(1))console.log(p,'sha512-'+c.createHash('sha512').update(f.readFileSync(p)).digest('base64'))" ./danielsimonjr-memory-mcp-X.Y.Z.tgz ../legacy/package/danielsimonjr-enhanced-memory-mcp-X.Y.Z.tgz
+    ```
+
+16. Install each published package in an empty folder that has its own `package.json`. Start it once. Each reply must hold `"version":"X.Y.Z"` in `serverInfo`.
+
+    ```bash
+    for name in @danielsimonjr/memory-mcp @danielsimonjr/enhanced-memory-mcp; do
+      dir=../verify-$(basename "$name") && mkdir "$dir" && (cd "$dir" && npm init -y && npm install "$name@X.Y.Z" &&
+        printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"verify","version":"0"}}}' |
+        MEMORY_FILE_PATH=./memory.jsonl node "node_modules/$name/dist/index.js")
+    done
+    ```
+
+17. Create the GitHub release. The notes are the `[X.Y.Z]` section of `CHANGELOG.md`.
+
+    ```bash
+    awk '/^## \[X.Y.Z\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > ../release-notes.md
+    gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes-file ../release-notes.md
+    ```
+
+A dependency update also changes the bundle. Rebuild the bundle in the same pull request (`node scripts/build-bundle.mjs`).
 
 ## Gotchas
 
