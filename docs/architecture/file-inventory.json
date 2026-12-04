@@ -62,7 +62,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 73
+      "loc": 207
     },
     {
       "file": "src/index.ts",
@@ -461,7 +461,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 34
+      "loc": 187
     },
     {
       "file": "tests/unit/server/handle-tool-call-unknown-names.test.ts",

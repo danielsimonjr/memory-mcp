@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **`.github/workflows/publish.yml` is removed.** The package is published from the maintainer's own machine,
+  and the repository holds no `NPM` secret, so the workflow could only fail in its first step. It failed on
+  `v12.9.1`, `v12.10.0` and `v13.0.0` and left a red mark on each release. The workflow held the only
+  `id-token: write` permission that existed for publishing (`npm publish --provenance`). The `id-token: write`
+  permission of `claude.yml` stays: the Claude Code action uses it. Every check that the workflow ran after the
+  secret check also runs in `typescript.yml` on the merge commit that carries the tag: `check:bundle`,
+  `check:bundle-content`, `typecheck`, `build`, `check:pack` and the tests. A pushed tag now runs no workflow.
+  A local publish has no provenance attestation.
+
+### Changed
+
+- **The release procedure is one section: "Publishing to npm" in `CLAUDE.md`.** It has 17 numbered steps with the
+  exact commands: release pull request, merge, tag, a fresh clone at the tag, the guard, the gate, `npm publish`
+  for `@danielsimonjr/memory-mcp`, the second publish for the legacy name `@danielsimonjr/enhanced-memory-mcp`
+  (the same tarball with only `name` changed), the registry read-back for both names, an install in an empty
+  folder, and the GitHub release. `docs/development/WORKFLOW.md` points to it and keeps no second copy.
+- **`scripts/publish-version-guard.mjs` also asks the registry.** Before, it compared the tag with `package.json`
+  and the workflow did the registry lookup in shell. Now the script does both. It takes `--name <package-name>`
+  once for each name to check (default: the name in `package.json`), refuses a name that already holds the
+  version, and refuses when `npm view` fails with anything but E404. A wrong tag stops the guard before any
+  registry call. The tests in `tests/unit/scripts/publish-version-guard.test.ts` inject the lookup, so none of
+  them reaches the network.
+
+### Added
+
+- **`bun run check:release`, `bun run release:gate` and `prepublishOnly`.** `check:release` runs the guard.
+  `release:gate` runs `check:bundle`, `check:bundle-content`, `typecheck`, `typecheck:tests`, `build`,
+  `test` and `check:pack`. The pack check runs last, because `npm pack` packs `dist/` as the tests leave it. `prepublishOnly` runs the gate, so a bare `npm publish` in a folder cannot skip it.
+  Before, only the removed workflow ran these checks before a publish.
+
 ## [13.0.0] - 2026-12-03
 
 ### Security

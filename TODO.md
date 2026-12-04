@@ -5,6 +5,14 @@ holds only what is still outstanding.
 
 ## Open
 
+- [x] **The publish workflow could only fail: it is removed, and the package is published from the
+      maintainer's own machine.** `.github/workflows/publish.yml` ran on every pushed `v*` tag and
+      stopped in its first step, because the repository holds no `NPM` secret. It was red on `v12.9.1`,
+      `v12.10.0` and `v13.0.0`. A local publish is guarded by `bun run check:release` (tag equals
+      `package.json` version, no name holds the version yet), `bun run release:gate` and
+      `prepublishOnly`. The one release procedure is the section "Publishing to npm" in `CLAUDE.md`.
+      A local publish has no provenance attestation.
+
 - [x] **`multi-agent-tools.test.ts` teardown races the manager — `main` went RED on a
       DOCS-ONLY commit.** Run 34119539526, leg `ci (ubuntu-latest, 22.x)`:
       `ENOTEMPTY: directory not empty, rmdir '/tmp/multi-agent-tools-O4eK3p'`. 36 of 37 files

@@ -59,6 +59,9 @@
     "check:pack": "node scripts/check-pack-list.mjs",
     "check:bundle": "node scripts/check-bundle-version.mjs --env MEMORY_STORAGE_TYPE=jsonl --env MEMORY_FILE_PATH=@TMP@/memory.jsonl",
     "check:bundle-content": "node scripts/check-bundle-content.mjs",
+    "check:release": "node scripts/publish-version-guard.mjs",
+    "release:gate": "npm run check:bundle && npm run check:bundle-content && npm run typecheck && npm run typecheck:tests && npm run build && npm run test && npm run check:pack",
+    "prepublishOnly": "npm run release:gate",
     "docs:deps": "repo-tools map .",
     "tools:install": "cd tools/chunking-for-files && npm install && cd ../compress-for-context && npm install && cd ../migrate-from-jsonl-to-sqlite && npm install",
     "tools:build": "cd tools/chunking-for-files && npm run build && cd ../compress-for-context && npm run build && cd ../migrate-from-jsonl-to-sqlite && npm run build"

@@ -50,7 +50,7 @@ jobs:
         with:
           bun-version: '1.4.2'
       # The plugin runs the committed bundle, not dist/. A bundle that nobody rebuilt keeps its old version.
-      # This step runs before the install, like the same step in publish.yml, so the bundle must start without node_modules.
+      # This step runs before the install, so the bundle must start without node_modules.
       - name: Committed bundle reports the version of package.json
         run: bun run check:bundle
       - name: Install dependencies
