@@ -36,10 +36,8 @@ jobs:
         # locally on Windows); CI was Linux-only, so it never tested the OS the
         # server actually ships on.
         os: [ubuntu-latest, windows-latest]
-        # Node 20 reached EOL 2026-04 and, critically, better-sqlite3 (pulled in via
-        # @danielsimonjr/memoryjs) ships NO Windows prebuild for its ABI — so `bun install --frozen-lockfile
-        # cannot even install on windows+node20 (it falls back to node-gyp and fails).
-        # Supporting a runtime the package cannot install on is not support.
+        # Node 20 reached EOL 2026-04, and memoryjs 5 needs Node 22.16.0 or later (its SQLite
+        # backend uses node:sqlite). Both 22.x and 24.x resolve to a release that has it.
         node-version: ['22.x', '24.x']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,7 +50,7 @@ jobs:
         with:
           bun-version: '1.4.2'
       # The plugin runs the committed bundle, not dist/. A bundle that nobody rebuilt keeps its old version.
-      # This step runs before the install, like the same step in publish.yml, so the bundle must start without node_modules.
+      # This step runs before the install, so the bundle must start without node_modules.
       - name: Committed bundle reports the version of package.json
         run: bun run check:bundle
       - name: Install dependencies

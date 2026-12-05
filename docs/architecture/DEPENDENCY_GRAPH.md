@@ -4,7 +4,7 @@
 
 # @danielsimonjr/memory-mcp - Dependency Graph
 
-**Version**: 12.10.1
+**Version**: 13.0.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -29,7 +29,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **entry**: 1 file
-- **server**: 4 files
+- **server**: 5 files
 
 ---
 
@@ -108,7 +108,7 @@ The codebase is organized into the following modules:
 **External Dependencies:**
 | Package | Import |
 |---------|--------|
-| `@danielsimonjr/memoryjs` | `formatToolResponse, formatTextResponse, formatRawResponse, validateWithSchema, validateFilePath, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, DeleteRelationsSchema, AddObservationsInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, SearchQuerySchema, HybridSearchManager, QueryAnalyzer, QueryPlanner, ReflectionManager, ObservationNormalizer, RefIndex, FreshnessManager, ArtifactManager, CollaborativeSynthesis, FailureDistillation, CognitiveLoadAnalyzer, ConsolidationScheduler, DreamEngine, DistillationPipeline, DefaultDistillationPolicy, NoOpDistillationPolicy, computeEntropy, passesEntropyFilter, EntropyFilterStage, getRoleProfile, listRoleProfiles, QueryCostEstimator, ContradictionDetector, PiiRedactor, ManagerContext, AgentRole, ArtifactFilter, CollaborativeSynthesisConfig, FailureDistillationConfig, AuditFilter, SalienceContext, AgentEntity, DreamEngineConfig, DreamPhaseConfig, ForgetOptions, ConflictInfo, ConflictStrategy, DecisionManager, RankedSearch, RelationConsolidator, clearAllSearchCaches, getAllCacheStats, GraphStorage, RecordEventInput, EventQueryFilter, EventTimeRange, WhoDidWhatFilter, DialogueTurn, CTCGraphSnapshot` |
+| `@danielsimonjr/memoryjs` | `formatToolResponse, formatTextResponse, formatRawResponse, validateFilePath, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, DeleteRelationsSchema, AddObservationsInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, SearchQuerySchema, HybridSearchManager, QueryAnalyzer, QueryPlanner, ReflectionManager, ObservationNormalizer, RefIndex, FreshnessManager, ArtifactManager, CollaborativeSynthesis, FailureDistillation, CognitiveLoadAnalyzer, ConsolidationScheduler, DreamEngine, DistillationPipeline, DefaultDistillationPolicy, NoOpDistillationPolicy, computeEntropy, passesEntropyFilter, EntropyFilterStage, getRoleProfile, listRoleProfiles, QueryCostEstimator, ContradictionDetector, PiiRedactor, ManagerContext, AgentRole, ArtifactFilter, CollaborativeSynthesisConfig, FailureDistillationConfig, AuditFilter, SalienceContext, AgentEntity, DreamEngineConfig, DreamPhaseConfig, ForgetOptions, ConflictInfo, ConflictStrategy, DecisionManager, RankedSearch, RelationConsolidator, clearAllSearchCaches, getAllCacheStats, GraphStorage, RecordEventInput, EventQueryFilter, EventTimeRange, WhoDidWhatFilter, DialogueTurn, CTCGraphSnapshot` |
 | `zod` | `z` |
 
 **Node.js Built-in Dependencies:**
@@ -122,11 +122,25 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./responseCompressor.js` | `maybeCompressResponse` | Import |
+| `./validation.js` | `validateWithSchema` | Import |
 
 **Exports:**
 - Types: `ToolResponse`, `ToolHandler`
 - Functions: `getActiveProjectScope`, `handleToolCall`
 - Constants: `toolHandlers`
+
+---
+
+### `src/server/validation.ts` - Argument validation for tool handlers.
+
+**External Dependencies:**
+| Package | Import |
+|---------|--------|
+| `@danielsimonjr/memoryjs` | `ValidationError` |
+
+**Exports:**
+- Interfaces: `SchemaLike`
+- Functions: `validateWithSchema`
 
 ---
 
@@ -138,10 +152,11 @@ The codebase is organized into the following modules:
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/server/MCPServer` | 2 files | 1 file |
-| `src/server/toolHandlers` | 1 file | 1 file |
+| `src/server/toolHandlers` | 2 files | 1 file |
 | `src/index` | 1 file | 0 files |
 | `src/server/responseCompressor` | 0 files | 1 file |
 | `src/server/toolDefinitions` | 0 files | 1 file |
+| `src/server/validation` | 0 files | 1 file |
 
 ---
 
@@ -165,12 +180,14 @@ graph TD
         N2[responseCompressor]
         N3[toolDefinitions]
         N4[toolHandlers]
+        N5[validation]
     end
 
     N0 --> N1
     N1 --> N3
     N1 --> N4
     N4 --> N2
+    N4 --> N5
 ```
 
 ---
@@ -180,14 +197,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 71 |
+| Total Source Files | 74 |
 | Subsystems | 2 |
-| Total Lines of Code | 24729 |
-| Total Exports | 88 |
+| Total Lines of Code | 25147 |
+| Total Exports | 94 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
-| Total Interfaces | 10 |
-| Total Functions | 31 |
+| Total Interfaces | 11 |
+| Total Functions | 36 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
 | Type-only Imports | 9 |
@@ -198,4 +215,4 @@ graph TD
 
 ---
 
-*Version*: 12.10.1
+*Version*: 13.0.0

@@ -26,15 +26,18 @@
     ]
   },
   "dependencies": {
-    "better-sqlite3": "^13.1.1"
+    "better-sqlite3": "^13.2.0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26",
-    "@yao-pkg/pkg": "^6.25.0",
+    "@yao-pkg/pkg": "^6.26.1",
     "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "overrides": {
+    "tar": "^8.0.0"
   }
 }

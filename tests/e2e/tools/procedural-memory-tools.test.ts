@@ -7,8 +7,8 @@
  * input. The handler validates the arguments with the shape that the inputSchema declares (plus
  * `successRate` and `executionCount`, which the library accepts and a restore can supply).
  *
- * The library does not store `name`: `get_procedure` returns the id as the name. These tests do
- * not assert the name of a stored procedure.
+ * The library stores `name` (memoryjs 4.6.0): `get_procedure` returns it, and returns the id when the
+ * name is absent. `delete_procedure` removes a procedure with its steps and its name companion.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -84,10 +84,17 @@ describe('add_procedure argument validation E2E', () => {
     const got = (await handleToolCall('get_procedure', { id: 'deploy' }, manager)) as ToolResult;
     expect(got.isError).toBeUndefined();
     const procedure = parseResponse(got);
+    expect(procedure.name).toBe('Deploy the site');
     expect(procedure.description).toBe('Push the build');
     expect(procedure.triggers).toEqual(['deploy', 'release']);
     expect(procedure.steps.map((s: { action: string }) => s.action)).toEqual(['build', 'push']);
     expect(procedure.steps[0].parameters).toEqual({ target: 'prod' });
+  });
+
+  it('returns the id as the name when no name was given', async () => {
+    await handleToolCall('add_procedure', { id: 'plain', steps: [step] }, manager);
+    const procedure = parseResponse((await handleToolCall('get_procedure', { id: 'plain' }, manager)) as ToolResult);
+    expect(procedure.name).toBe('plain');
   });
 
   it('generates an id when the id is absent', async () => {
@@ -115,5 +122,38 @@ describe('add_procedure argument validation E2E', () => {
     const result = (await handleToolCall('add_procedure', { id: 'extra', steps: [step], bogus: 1 }, manager)) as ToolResult;
     expect(result.isError).toBeUndefined();
     expect(parseResponse(result)).not.toHaveProperty('bogus');
+  });
+});
+
+describe('delete_procedure E2E', () => {
+  it('deletes a procedure with its step and name entities and reports deleted: true', async () => {
+    await handleToolCall('add_procedure', { id: 'gone', name: 'Gone soon', steps: [step, { ...step, order: 2 }] }, manager);
+    await handleToolCall('add_procedure', { id: 'kept', steps: [step] }, manager);
+    expect(await entityCount()).toBeGreaterThan(2);
+
+    const result = (await handleToolCall('delete_procedure', { id: 'gone' }, manager)) as ToolResult;
+    expect(result.isError).toBeUndefined();
+    expect(parseResponse(result)).toEqual({ id: 'gone', deleted: true });
+
+    const got = (await handleToolCall('get_procedure', { id: 'gone' }, manager)) as ToolResult;
+    expect(got.isError).toBe(true);
+    const graph = parseResponse((await handleToolCall('read_graph', {}, manager)) as ToolResult);
+    const names = graph.entities.map((e: { name: string }) => e.name) as string[];
+    expect(names.filter((n) => n.startsWith('gone'))).toEqual([]);
+    expect(names.some((n) => n.startsWith('kept'))).toBe(true);
+  });
+
+  it('reports deleted: false for an unknown id', async () => {
+    const result = (await handleToolCall('delete_procedure', { id: 'nope' }, manager)) as ToolResult;
+    expect(result.isError).toBeUndefined();
+    expect(parseResponse(result)).toEqual({ id: 'nope', deleted: false });
+  });
+
+  it('rejects a missing or empty id', async () => {
+    for (const args of [{}, { id: '' }, { id: 7 }]) {
+      const result = (await handleToolCall('delete_procedure', args, manager)) as ToolResult;
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('Invalid id');
+    }
   });
 });

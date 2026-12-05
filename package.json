@@ -1,11 +1,11 @@
 {
   "name": "@danielsimonjr/memory-mcp",
-  "version": "12.10.1",
-  "description": "Enhanced MCP memory server with hierarchies, compression, archiving, graph algorithms, semantic search, temporal KG, RBAC, bitemporal validity, OCC, procedural memory, causal reasoning, world model, do_not_remember exclusions, decision rationale, project context, heuristic guidelines, tool affordance + observer, observation dedup, spell correction, event memory, reconstructive memory, relation consolidation, agent reflection, and 241 advanced tools",
+  "version": "13.0.0",
+  "description": "Enhanced MCP memory server with hierarchies, compression, archiving, graph algorithms, semantic search, temporal KG, RBAC, bitemporal validity, OCC, procedural memory, causal reasoning, world model, do_not_remember exclusions, decision rationale, project context, heuristic guidelines, tool affordance + observer, observation dedup, spell correction, event memory, reconstructive memory, relation consolidation, agent reflection, and 242 advanced tools",
   "license": "MIT",
   "packageManager": "bun@1.4.2",
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.16.0",
     "bun": ">=1.4.2"
   },
   "author": "Daniel Simon Jr. (https://github.com/danielsimonjr)",
@@ -55,28 +55,27 @@
     "test": "vitest run --coverage",
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters --strict",
     "typecheck:tests": "tsc -p tsconfig.test.json --noUnusedLocals --noUnusedParameters --strict",
-    "clean": "shx rm -rf dist",
+    "clean": "node scripts/clean.mjs dist",
     "check:pack": "node scripts/check-pack-list.mjs",
     "check:bundle": "node scripts/check-bundle-version.mjs --env MEMORY_STORAGE_TYPE=jsonl --env MEMORY_FILE_PATH=@TMP@/memory.jsonl",
     "check:bundle-content": "node scripts/check-bundle-content.mjs",
+    "check:release": "node scripts/publish-version-guard.mjs",
+    "release:gate": "npm run check:bundle && npm run check:bundle-content && npm run typecheck && npm run typecheck:tests && npm run build && npm run test && npm run check:pack",
+    "prepublishOnly": "npm run release:gate",
     "docs:deps": "repo-tools map .",
     "tools:install": "cd tools/chunking-for-files && npm install && cd ../compress-for-context && npm install && cd ../migrate-from-jsonl-to-sqlite && npm install",
     "tools:build": "cd tools/chunking-for-files && npm run build && cd ../compress-for-context && npm run build && cd ../migrate-from-jsonl-to-sqlite && npm run build"
   },
   "dependencies": {
-    "@danielsimonjr/memoryjs": "^4.2.0",
+    "@danielsimonjr/memoryjs": "^5.2.0",
     "@modelcontextprotocol/server": "^2.0.0",
     "zod": "^4.6.5"
-  },
-  "overrides": {
-    "better-sqlite3": "^13.0.3"
   },
   "devDependencies": {
     "@danielsimonjr/repo-tools": "2.8.0",
     "@types/node": "^26",
     "@vitest/coverage-v8": "^5.0.5",
     "esbuild": "^0.28.2",
-    "shx": "^0.4.0",
     "typescript": "^7.0.2",
     "typescript6": "npm:typescript@6.0.3",
     "vitest": "^5.0.5"

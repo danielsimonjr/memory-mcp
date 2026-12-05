@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memory-mcp",
-    "version": "12.10.1",
+    "version": "13.0.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -216,7 +216,6 @@
               "formatToolResponse",
               "formatTextResponse",
               "formatRawResponse",
-              "validateWithSchema",
               "validateFilePath",
               "BatchCreateEntitiesSchema",
               "BatchCreateRelationsSchema",
@@ -316,6 +315,12 @@
             "imports": [
               "maybeCompressResponse"
             ]
+          },
+          {
+            "file": "./validation.js",
+            "imports": [
+              "validateWithSchema"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -330,6 +335,29 @@
         ],
         "constants": [
           "toolHandlers"
+        ]
+      },
+      "src/server/validation.ts": {
+        "description": "Argument validation for tool handlers.",
+        "externalDependencies": [
+          {
+            "package": "@danielsimonjr/memoryjs",
+            "imports": [
+              "ValidationError"
+            ]
+          }
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "validateWithSchema"
+        ],
+        "interfaces": [
+          "SchemaLike"
+        ],
+        "functions": [
+          "validateWithSchema"
         ]
       }
     }
@@ -351,7 +379,8 @@
         "src/server/MCPServer.ts",
         "src/server/responseCompressor.ts",
         "src/server/toolDefinitions.ts",
-        "src/server/toolHandlers.ts"
+        "src/server/toolHandlers.ts",
+        "src/server/validation.ts"
       ]
     }
   ]

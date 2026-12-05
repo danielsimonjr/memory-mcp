@@ -126,7 +126,7 @@ Any other value of `MEMORY_STORAGE_TYPE` selects JSONL.
 
 ## Data Model
 
-The graph types come from memoryjs. The core fields are:
+The graph types come from memoryjs. The block below shows a subset of the keys. [API.md, Common Types](API.md#common-types) lists every key of `Entity` (24 keys) and `Relation` (9 keys).
 
 ```typescript
 interface Entity {
@@ -312,7 +312,7 @@ which reads the whole repository.
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 71 | repo-tools map (whole repository) |
+| totalSourceFiles | 74 | repo-tools map (whole repository) |
 | runtimeCircularDeps | 0 | repo-tools map (whole repository) |
 | typeOnlyCircularDeps | 0 | repo-tools map (whole repository) |
 

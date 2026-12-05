@@ -2,7 +2,7 @@
  * MCP Tool Definitions
  *
  * Extracted from MCPServer.ts to reduce file size and improve maintainability.
- * Contains all 241 tool schemas for the Knowledge Graph MCP Server.
+ * Contains all 242 tool schemas for the Knowledge Graph MCP Server.
  *
  * @module server/toolDefinitions
  */
@@ -654,6 +654,7 @@ export const toolDefinitions: ToolDefinition[] = [
         minImportance: { type: 'number', description: 'Optional minimum importance' },
         maxImportance: { type: 'number', description: 'Optional maximum importance' },
         description: { type: 'string', description: 'Optional description of the search' },
+        entityType: { type: 'string', description: 'Optional entity type filter, applied when the search runs' },
       },
       required: ['name', 'query'],
       additionalProperties: false,
@@ -708,6 +709,7 @@ export const toolDefinitions: ToolDefinition[] = [
             tags: { type: 'array', items: { type: 'string' }, description: 'Tags filter' },
             minImportance: { type: 'number', description: 'Minimum importance' },
             maxImportance: { type: 'number', description: 'Maximum importance' },
+            entityType: { type: 'string', description: 'Entity type filter, applied when the search runs' },
           },
         },
       },
@@ -2538,7 +2540,7 @@ export const toolDefinitions: ToolDefinition[] = [
       type: 'object',
       properties: {
         id: { type: 'string', description: 'Optional stable id; auto-generated if omitted' },
-        name: { type: 'string', description: 'Accepted and echoed in this response; the stored procedure reports its id as its name' },
+        name: { type: 'string', description: 'Display name of the procedure; get_procedure returns the id when the name is absent' },
         description: { type: 'string' },
         steps: {
           type: 'array',
@@ -2564,6 +2566,16 @@ export const toolDefinitions: ToolDefinition[] = [
   {
     name: 'get_procedure',
     description: 'Load a procedure by id.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'delete_procedure',
+    description: 'Delete a procedure by id, with its steps, fallbacks, name and their relations. Returns deleted: false when no procedure has the id.',
     inputSchema: {
       type: 'object',
       properties: { id: { type: 'string' } },
