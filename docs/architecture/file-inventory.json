@@ -1,25 +1,25 @@
 {
-  "totalFiles": 70,
+  "totalFiles": 75,
   "byDisposition": {
-    "reachable": 3,
+    "reachable": 4,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 55,
-    "tool": 9,
+    "test": 58,
+    "tool": 10,
     "config": 1,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 9,
-    "src": 5,
-    "tests": 55,
+    "tools": 10,
+    "src": 6,
+    "tests": 58,
     "config": 1
   },
   "byPackage": {
-    "(root)": 65,
-    "@danielsimonjr/memory-mcp": 5
+    "(root)": 69,
+    "@danielsimonjr/memory-mcp": 6
   },
   "files": [
     {
@@ -27,7 +27,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 56
+      "loc": 54
     },
     {
       "file": "scripts/check-bundle-content.mjs",
@@ -51,11 +51,18 @@
       "loc": 197
     },
     {
+      "file": "scripts/clean.mjs",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 7
+    },
+    {
       "file": "scripts/publish-version-guard.mjs",
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 73
+      "loc": 207
     },
     {
       "file": "src/index.ts",
@@ -83,14 +90,21 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3711
+      "loc": 3723
     },
     {
       "file": "src/server/toolHandlers.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3666
+      "loc": 3672
+    },
+    {
+      "file": "src/server/validation.ts",
+      "package": "@danielsimonjr/memory-mcp",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 44
     },
     {
       "file": "tests/e2e/tools/advanced-tools.test.ts",
@@ -146,7 +160,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 237
+      "loc": 234
     },
     {
       "file": "tests/e2e/tools/dream-tools.test.ts",
@@ -258,7 +272,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 119
+      "loc": 159
     },
     {
       "file": "tests/e2e/tools/project-context-tools.test.ts",
@@ -366,6 +380,13 @@
       "loc": 184
     },
     {
+      "file": "tests/unit/api-docs/api-types.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 219
+    },
+    {
       "file": "tests/unit/api-docs/check.ts",
       "package": "(root)",
       "area": "tests",
@@ -399,6 +420,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 55
+    },
+    {
+      "file": "tests/unit/api-docs/types.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 178
     },
     {
       "file": "tests/unit/mcp-json.test.ts",
@@ -440,7 +468,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 34
+      "loc": 187
     },
     {
       "file": "tests/unit/server/handle-tool-call-unknown-names.test.ts",
@@ -454,7 +482,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 168
+      "loc": 166
     },
     {
       "file": "tests/unit/server/validate-fact-handler.test.ts",
@@ -462,6 +490,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 106
+    },
+    {
+      "file": "tests/unit/server/validation.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 27
     },
     {
       "file": "tests/unit/storage-readonly-contract.test.ts",

@@ -10,7 +10,7 @@ Memory MCP is an **enhanced Model Context Protocol (MCP) server** that provides 
 |---------|-------------|
 | **Knowledge Graph** | Store entities and relations in a flexible graph structure |
 | **Persistent Memory** | Data persists across sessions in JSONL files (default) or a SQLite database |
-| **241 Tools** | Comprehensive API for graph operations |
+| **242 Tools** | Comprehensive API for graph operations |
 | **Hierarchical Nesting** | Parent-child relationships for tree organization |
 | **Advanced Search** | Basic, TF-IDF ranked, boolean, fuzzy, intelligent hybrid, semantic, active retrieval |
 | **Duplicate Detection** | Intelligent compression with similarity scoring |
@@ -57,6 +57,9 @@ Memory MCP is an **enhanced Model Context Protocol (MCP) server** that provides 
 ## Data Model
 
 ### Entity (Graph Node)
+
+The blocks in this section show a subset of the keys. `Entity` has 24 keys and `Relation` has 9 keys. [API.md, Common Types](./API.md#common-types) lists every key.
+
 ```typescript
 interface Entity {
   name: string;           // Unique identifier
@@ -111,7 +114,7 @@ The other top-level folders hold no engine code:
 
 ## Tool Categories
 
-The server has 241 tools. [API.md](./API.md) groups the tools into categories. The Table of Contents of API.md gives the number of tools in each category. API.md has one section for each tool.
+The server has 242 tools. [API.md](./API.md) groups the tools into categories. The Table of Contents of API.md gives the number of tools in each category. API.md has one section for each tool.
 
 ## Key Design Principles
 
@@ -176,11 +179,11 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 70 | repo-tools map (whole repository) |
-| totalLinesOfCode | 24468 | repo-tools map (whole repository) |
-| totalExports | 81 | repo-tools map (whole repository) |
+| totalSourceFiles | 75 | repo-tools map (whole repository) |
+| totalLinesOfCode | 25281 | repo-tools map (whole repository) |
+| totalExports | 94 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
-| reachableFiles | 5 | repo-tools map (whole repository) |
+| reachableFiles | 6 | repo-tools map (whole repository) |
 | orphanedFiles | 0 | repo-tools map (whole repository) |
 | noImporterFileCount | 0 | repo-tools map (whole repository) |
 

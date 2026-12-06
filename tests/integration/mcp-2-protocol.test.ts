@@ -100,7 +100,7 @@ describe('MCP 2026-07-28 protocol', () => {
     expect(response.status).toBe(200);
     const payload = await response.json();
     expect(payload.error).toBeUndefined();
-    expect(payload.result.tools).toHaveLength(241);
+    expect(payload.result.tools).toHaveLength(242);
   });
 
   it('serves tools/call over the modern protocol envelope', async () => {

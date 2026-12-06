@@ -1,14 +1,14 @@
 {
   "metadata": {
-    "totalSourceFiles": 5,
-    "totalTestFiles": 50,
-    "testedCount": 5,
+    "totalSourceFiles": 6,
+    "totalTestFiles": 52,
+    "testedCount": 6,
     "untestedCount": 0,
     "coveragePercent": "100.0",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 5,
-      "testedActive": 5,
+      "activeFiles": 6,
+      "testedActive": 6,
       "activeUntested": 0,
       "excludedTotal": 0,
       "percent": "100.0",
@@ -23,7 +23,8 @@
     "src/server/MCPServer.ts",
     "src/server/responseCompressor.ts",
     "src/server/toolDefinitions.ts",
-    "src/server/toolHandlers.ts"
+    "src/server/toolHandlers.ts",
+    "src/server/validation.ts"
   ],
   "coverageMap": {
     "src/index.ts": [
@@ -42,6 +43,7 @@
       "tests/integration/server.test.ts",
       "tests/unit/api-docs/api-examples.test.ts",
       "tests/unit/api-docs/api-returns.test.ts",
+      "tests/unit/api-docs/api-types.test.ts",
       "tests/unit/server/handle-tool-call-unknown-names.test.ts",
       "tests/unit/server/tool-definitions.test.ts"
     ],
@@ -82,9 +84,13 @@
       "tests/integration/mcp-2-protocol.test.ts",
       "tests/integration/server.test.ts",
       "tests/unit/api-docs/api-examples.test.ts",
+      "tests/unit/api-docs/api-types.test.ts",
       "tests/unit/server/handle-tool-call-unknown-names.test.ts",
       "tests/unit/server/validate-fact-handler.test.ts",
       "tests/unit/storage-readonly-contract.test.ts"
+    ],
+    "src/server/validation.ts": [
+      "tests/unit/server/validation.test.ts"
     ]
   },
   "testToSourceMap": {
@@ -210,6 +216,10 @@
     "tests/unit/api-docs/api-returns.test.ts": [
       "src/server/toolDefinitions.ts"
     ],
+    "tests/unit/api-docs/api-types.test.ts": [
+      "src/server/toolDefinitions.ts",
+      "src/server/toolHandlers.ts"
+    ],
     "tests/unit/mcp-json.test.ts": [],
     "tests/unit/response-compressor.test.ts": [
       "src/server/responseCompressor.ts"
@@ -227,6 +237,9 @@
     ],
     "tests/unit/server/validate-fact-handler.test.ts": [
       "src/server/toolHandlers.ts"
+    ],
+    "tests/unit/server/validation.test.ts": [
+      "src/server/validation.ts"
     ],
     "tests/unit/storage-readonly-contract.test.ts": [
       "src/server/toolHandlers.ts"

@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 70,
+    "totalFiles": 75,
     "totalModules": 4,
-    "totalExports": 81
+    "totalExports": 94
   },
   "modules": {
     "tools": {
@@ -71,16 +71,29 @@
           "findPackProblems"
         ]
       },
+      "scripts/clean.mjs": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:fs"
+        ],
+        "internalDependencies": [],
+        "exports": []
+      },
       "scripts/publish-version-guard.mjs": {
         "externalDependencies": [],
         "nodeDependencies": [
+          "node:child_process",
           "node:fs",
           "node:url"
         ],
         "internalDependencies": [],
         "exports": [
           "versionFromTag",
-          "assertTagMatchesPackageVersion"
+          "assertTagMatchesPackageVersion",
+          "classifyRegistryLookup",
+          "checkRegistry",
+          "parseArgs",
+          "runGuard"
         ]
       },
       "tools/chunking-for-files/chunking-for-files.ts": {
@@ -244,6 +257,13 @@
               "maybeCompressResponse"
             ],
             "typeOnly": false
+          },
+          {
+            "file": "src/server/validation.ts",
+            "imports": [
+              "validateWithSchema"
+            ],
+            "typeOnly": false
           }
         ],
         "exports": [
@@ -252,6 +272,17 @@
           "ToolHandler",
           "toolHandlers",
           "handleToolCall"
+        ]
+      },
+      "src/server/validation.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "SchemaLike",
+          "validateWithSchema"
         ]
       }
     },
@@ -1160,6 +1191,54 @@
         ],
         "exports": []
       },
+      "tests/unit/api-docs/api-types.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/types.ts",
+            "imports": [
+              "COMMON_TYPES",
+              "deriveLibraryTypes",
+              "keyMapOfBlock",
+              "readCommonTypeBlock",
+              "readCommonTypesSection"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/unit/api-docs/types.ts",
+            "imports": [
+              "CommonTypeName",
+              "KeyMap"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/api-docs/check.ts": {
         "externalDependencies": [],
         "nodeDependencies": [],
@@ -1299,6 +1378,24 @@
           "describe"
         ]
       },
+      "tests/unit/api-docs/types.ts": {
+        "externalDependencies": [
+          "typescript6"
+        ],
+        "nodeDependencies": [
+          "node:path"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "COMMON_TYPES",
+          "CommonTypeName",
+          "KeyMap",
+          "readCommonTypeBlock",
+          "readCommonTypesSection",
+          "keyMapOfBlock",
+          "deriveLibraryTypes"
+        ]
+      },
       "tests/unit/mcp-json.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -1415,6 +1512,10 @@
             "file": "scripts/publish-version-guard.mjs",
             "imports": [
               "assertTagMatchesPackageVersion",
+              "checkRegistry",
+              "classifyRegistryLookup",
+              "parseArgs",
+              "runGuard",
               "versionFromTag"
             ],
             "typeOnly": false
@@ -1480,6 +1581,24 @@
         ],
         "exports": []
       },
+      "tests/unit/server/validation.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest",
+          "zod"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/server/validation.ts",
+            "imports": [
+              "validateWithSchema"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/storage-readonly-contract.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -1527,32 +1646,32 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 70,
-    "totalSourceFiles": 70,
+    "totalTypeScriptFiles": 75,
+    "totalSourceFiles": 75,
     "totalModules": 4,
-    "totalLinesOfCode": 24468,
-    "totalExports": 81,
+    "totalLinesOfCode": 25281,
+    "totalExports": 94,
     "entryRoots": 2,
-    "reachableFiles": 5,
+    "reachableFiles": 6,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 0,
-    "totalTypeOnlyImports": 8,
+    "totalTypeOnlyImports": 9,
     "noImporterFileCount": 0,
-    "unusedExportsCount": 33,
+    "unusedExportsCount": 34,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 0,
     "typeOnlyCyclicComponents": 0,
     "runtimeFilesInCycles": 0,
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 1,
-    "totalInterfaces": 10,
-    "totalFunctions": 27,
+    "totalInterfaces": 11,
+    "totalFunctions": 36,
     "totalTypeGuards": 1,
     "totalEnums": 0,
-    "totalConstants": 5,
+    "totalConstants": 6,
     "totalReExports": 0
   },
   "reachability": {
@@ -1560,7 +1679,7 @@
       "src/index.ts",
       "src/server/MCPServer.ts"
     ],
-    "reachableCount": 5,
+    "reachableCount": 6,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []

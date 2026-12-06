@@ -1,13 +1,13 @@
 # Memory MCP - API Reference
 
 
-Complete reference for all 241 MCP tools of the Memory MCP server. Each tool has one section, in the order of the table of contents. A section states the Parameters of the tool. Many sections also show a Returns block and an Example. Three tools have an extended section in "Extended Tools": `export_graph`, `create_entities` and `set_memory_visibility`.
+Complete reference for all 242 MCP tools of the Memory MCP server. Each tool has one section, in the order of the table of contents. A section states the Parameters of the tool. Many sections also show a Returns block and an Example. Three tools have an extended section in "Extended Tools": `export_graph`, `create_entities` and `set_memory_visibility`.
 
 ---
 
 ## Table of Contents
 
-The section [Response Format](#response-format) comes before the categories. The section describes the response forms and the compression envelope that all tools share.
+The sections [Response Format](#response-format) and [Common Types](#common-types) come before the categories. Response Format describes the response forms and the compression envelope that all tools share. Common Types defines `Entity`, `Relation` and `RelationProperties`.
 
 1. [Entity Operations](#entity-operations) (4 tools)
 2. [Relation Operations](#relation-operations) (2 tools)
@@ -33,7 +33,7 @@ The section [Response Format](#response-format) comes before the categories. The
 22. [Entity Bitemporal Validity](#entity-bitemporal-validity) (5 tools)
 23. [Optimistic Concurrency Control](#optimistic-concurrency-control) (1 tool)
 24. [RBAC](#rbac) (4 tools)
-25. [Procedural Memory](#procedural-memory) (5 tools)
+25. [Procedural Memory](#procedural-memory) (6 tools)
 26. [Active Retrieval](#active-retrieval) (1 tool)
 27. [Causal Reasoning](#causal-reasoning) (4 tools)
 28. [World Model](#world-model) (3 tools)
@@ -87,7 +87,7 @@ Every tool returns one content item of type `text`. The text has one of the form
 
 Most tools return JSON. The server writes the JSON with 2-space indentation. The Returns block shows the JSON value.
 
-`Entity` and `Relation` are types of the memoryjs library. A Returns block writes each name and does not expand it. [OVERVIEW.md](OVERVIEW.md#data-model) shows the main fields of both types. Both types have more fields than that file shows.
+`Entity` and `Relation` are types of the memoryjs library. A Returns block writes each name and does not expand it. [Common Types](#common-types) lists every key of both types.
 
 ### Plain text
 
@@ -128,6 +128,98 @@ To decode an envelope, follow these steps:
 
 `export_graph` has its own `compress` parameter. The `export_graph` response does not use this envelope. See [export_graph](#export_graph).
 
+## Common Types
+
+`Entity`, `Relation` and `RelationProperties` are types of the memoryjs library (version 5.2.0). A Returns block writes the names `Entity` and `Relation` and does not expand them. This section lists every key of each type. `Entity` has 25 keys. `Relation` has 9 keys. `RelationProperties` has 8 keys. A test compares each block with the library type, and compares the keys with the real handlers (`tests/unit/api-docs/api-types.test.ts`).
+
+A tool omits a key that has no value. A client must treat each key with `?` as optional.
+
+### Entity
+
+```typescript
+{
+  name: string;                  // Unique name. The primary key of an entity
+  entityType: string;            // Category, for example "person"
+  observations: string[];        // Facts about the entity
+  id?: string;                   // Opaque identifier. The server assigns a UUID at creation
+  createdAt?: string;            // ISO 8601. The server sets it at creation
+  lastModified?: string;         // ISO 8601. The server sets it on each change
+  tags?: string[];               // Lowercase tags
+  importance?: number;           // 0 (low) to 10 (high)
+  parentId?: string;             // Name of the parent entity
+  ttl?: number;                  // Time to live in milliseconds
+  confidence?: number;           // Belief strength, 0 to 1
+  freshnessScore?: number;       // Computed, 0 to 1. Never stored
+  expiresAt?: string;            // Computed, ISO 8601. Never stored
+  projectId?: string;            // Project scope. No value means global
+  version?: number;              // Version number in the version chain. Starts at 1
+  parentEntityName?: string;     // Name of the previous version
+  rootEntityName?: string;       // Name of the first version in the chain
+  isLatest?: boolean;            // True for the newest version in the chain
+  supersededBy?: string;         // Name of the entity that replaced this one
+  causedByFailureId?: string;    // Id of the failure record that caused this version. No value on older entities
+  contentHash?: string;          // SHA-256 of the content, 64 characters
+  lifecycleStatus?: 'draft' | 'published' | 'archived';  // No value means published
+  validFrom?: string;            // ISO 8601. The entity is valid from this instant
+  validUntil?: string;           // ISO 8601. The entity is valid until this instant
+  observationMeta?: Array<{      // Time data for single observations
+    content: string;             // The text of the observation that the entry describes
+    validFrom?: string;          // ISO 8601
+    validUntil?: string;         // ISO 8601
+    recordedAt?: string;         // ISO 8601. When the fact was recorded
+    sourceRef?: string;          // Identifier of the ingest chunk that produced the observation
+    meta?: Record<string, string[]>;  // Open provenance keys, for example "source". Values keep their order
+  }>;
+}
+```
+
+Keys of `Entity` by source:
+
+- `create_entities` declares these keys in its inputSchema: `name`, `entityType`, `observations`, `tags`, `importance`, `parentId`, `ttl`, `confidence`, `projectId`, `validFrom`, `validUntil` and `observationMeta`. The inputSchema declares `content`, `validFrom`, `validUntil` and `recordedAt` for each `observationMeta` entry.
+- `create_entities` also accepts and stores as sent: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName`, `rootEntityName`, `causedByFailureId`, and `sourceRef` and `meta` in an `observationMeta` entry. The inputSchema does not declare them. They are system fields, and a client normally omits them.
+- `freshnessScore` and `expiresAt` are computed. `create_entities` rejects them with `Error: Invalid entities data`. No tool stores them. `check_freshness` returns them in the `annotated` entity.
+- `ttl` is in milliseconds. The library computes `expiresAt` as `createdAt` plus `ttl`.
+- With the SQLite backend, `create_entities` fails when `parentId` names an entity that does not exist (`FOREIGN KEY constraint failed`). The JSONL backend stores any value.
+
+### Relation
+
+```typescript
+{
+  from: string;                  // Name of the source entity
+  to: string;                    // Name of the target entity
+  relationType: string;          // Type of the relation, in active voice, for example "works_at"
+  createdAt?: string;            // ISO 8601. The server sets it at creation
+  lastModified?: string;         // ISO 8601. The server sets it at creation
+  weight?: number;               // Strength of the relation, 0 to 1
+  confidence?: number;           // Confidence in the relation, 0 to 1
+  properties?: RelationProperties;  // Typed properties. See RelationProperties
+  metadata?: Record<string, unknown>;  // Free-form data
+}
+```
+
+Keys of `Relation` by source:
+
+- `create_relations` declares `from`, `to`, `relationType`, `weight`, `confidence` and `metadata` in its inputSchema.
+- `create_relations` also accepts `createdAt`, `lastModified` and `properties`. The inputSchema does not declare them. The tool stores `createdAt` and `lastModified` as sent.
+- `create_relations` stores only `bidirectional`, `validFrom` and `validUntil` of `properties`. It drops each other key without an error, and the stored `properties` object then lacks that key. `invalidate_relation` sets `validUntil`.
+
+### RelationProperties
+
+```typescript
+{
+  bidirectional?: boolean;       // True when A to B implies B to A
+  validFrom?: string;            // ISO 8601. The relation is valid from this instant
+  validUntil?: string;           // ISO 8601. The relation is valid until this instant
+  source?: string;               // Where the relation came from
+  method?: 'observed' | 'inferred' | 'declared' | 'imported';  // How the relation was established
+  confirmationCount?: number;    // Number of confirmations
+  contradictionCount?: number;   // Number of contradictions
+  custom?: Record<string, unknown>;  // Domain-specific values
+}
+```
+
+`RelationProperties` has 8 keys in the library type. `create_relations` stores only `bidirectional`, `validFrom` and `validUntil`. The library type has the other five keys. `create_relations` does not store them.
+
 ---
 
 ## Entity Operations
@@ -146,6 +238,17 @@ Create one or more entities in the knowledge graph.
     tags?: string[];           // Optional tags (normalized to lowercase)
     importance?: number;       // Optional priority (0-10, integer)
     parentId?: string;         // Optional parent entity name
+    ttl?: number;              // Optional time to live in milliseconds
+    confidence?: number;       // Optional belief strength, 0 to 1
+    projectId?: string;        // Optional project scope
+    validFrom?: string;        // Optional ISO 8601 start of validity
+    validUntil?: string;       // Optional ISO 8601 end of validity
+    observationMeta?: Array<{  // Optional time data for single observations
+      content: string;         // Text of the observation that the entry describes
+      validFrom?: string;
+      validUntil?: string;
+      recordedAt?: string;     // ISO 8601, when the fact was recorded
+    }>;
   }>
 }
 ```
@@ -179,7 +282,7 @@ Entity[]
 
 **Keys that the tool accepts and the inputSchema does not declare:**
 
-The validator also accepts these keys on each entity: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash` (exactly 64 characters), `parentEntityName` and `rootEntityName`. The tool stores each one as sent. They are system fields, and a client normally omits them.
+The validator also accepts these keys on each entity: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash` (exactly 64 characters), `parentEntityName` and `rootEntityName`. The tool stores each one as sent. They are system fields, and a client normally omits them. [Common Types](#common-types) defines every key of `Entity`.
 
 ---
 
@@ -297,7 +400,7 @@ Relation[]
 - Duplicate relations filtered out
 - Both entities of a relation must exist. When one does not, the tool returns `Error: Relations reference non-existent entities` and creates no relation
 - Automatic timestamp generation
-- The validator also accepts `createdAt`, `lastModified` and `properties`, which the inputSchema does not declare. The tool stores `createdAt` and `lastModified` as sent. It accepts `properties`, and the stored relation shows an empty `properties` object.
+- The validator also accepts `createdAt`, `lastModified` and `properties`, which the inputSchema does not declare. The tool stores `createdAt` and `lastModified` as sent. It accepts `properties` and stores only `bidirectional`, `validFrom` and `validUntil` of it. [Common Types](#common-types) defines every key of `Relation`.
 
 **Example:**
 ```json
@@ -1281,11 +1384,11 @@ Save a search query for later reuse.
   tags?: string[];          // Tag filter
   minImportance?: number;   // Integer, 0 to 10
   maxImportance?: number;   // Integer, 0 to 10
-  entityType?: string;      // Stored with the saved search; not applied when the saved search runs
+  entityType?: string;      // Entity type filter. The saved search applies it when it runs
 }
 ```
 
-The inputSchema does not declare `entityType`. The handler accepts it, and the library stores it and returns it. A saved search does not apply it when it runs. `execute_saved_search` passes the query, the tags and the two importance limits to the search. `execute_saved_search` does not read `entityType`.
+`execute_saved_search` passes the query, the tags, the two importance limits and `entityType` to the search.
 
 **Returns:**
 ```typescript
@@ -1401,12 +1504,12 @@ Update an existing saved search.
     tags?: string[];
     minImportance?: number;    // Integer, 0 to 10
     maxImportance?: number;    // Integer, 0 to 10
-    entityType?: string;       // Stored with the saved search; not applied when the saved search runs
+    entityType?: string;       // Entity type filter. The saved search applies it when it runs
   };
 }
 ```
 
-The inputSchema of `updates` declares `query`, `description`, `tags`, `minImportance` and `maxImportance`. The handler also accepts `entityType`, as `save_search` does. The library stores it, and a saved search does not apply it when it runs.
+The inputSchema of `updates` declares `query`, `description`, `tags`, `minImportance`, `maxImportance` and `entityType`.
 
 **Returns:**
 ```typescript
@@ -2474,7 +2577,7 @@ List the distinct project IDs of the entities in the graph.
 
 ### get_entity_versions
 
-Get the latest version of an entity. When newer versions supersede the entity, the tool returns the most recent version.
+Get the latest version of an entity. When newer versions supersede the entity, the tool returns the most recent version. The tool returns one `Entity`, not a list. Use [get_version_chain](#get_version_chain) to read every version.
 
 **Parameters:**
 ```typescript
@@ -2941,7 +3044,7 @@ Falls back to `defaultRole=reader` for agents with no assignments.
 
 ## Procedural Memory
 
-5 tools for executable how-to sequences distinct from semantic facts and episodic events. Steps are 1-indexed with optional fallback chains. Auto-generates id when omitted.
+6 tools for executable how-to sequences distinct from semantic facts and episodic events. Steps are 1-indexed with optional fallback chains. Auto-generates id when omitted.
 
 ### add_procedure
 
@@ -2950,7 +3053,7 @@ Falls back to `defaultRole=reader` for agents with no assignments.
   name: 'add_procedure',
   arguments: {
     id?: string;            // auto-generated if omitted
-    name?: string;          // echoed in this response; the stored procedure reports its id as its name
+    name?: string;          // display name; get_procedure returns the id when the name is absent
     description?: string;
     steps: Array<{
       order: number;        // 1-indexed
@@ -2972,6 +3075,16 @@ The handler validates these arguments before it calls the library. A value of th
 
 ```typescript
 { name: 'get_procedure', arguments: { id: string } }
+```
+
+### delete_procedure
+
+Delete a procedure by id. The library removes the procedure, its steps and fallbacks, its name entity and all their relations. A `procedure` entity deleted with `delete_entities` leaves the step and name entities behind.
+
+```typescript
+{ name: 'delete_procedure', arguments: { id: string } }
+
+// Returns: { id: string, deleted: boolean }  // deleted is false when no procedure has the id
 ```
 
 ### match_procedure
@@ -3196,7 +3309,7 @@ Predict downstream effects of an action by walking the causal subgraph. Delegate
 
 | Field | Type | Notes |
 |---|---|---|
-| `ttl?: number` | seconds | Freshness: seconds until the entity is considered stale |
+| `ttl?: number` | milliseconds | Freshness: time to live. The entity expires at `createdAt` plus `ttl` |
 | `confidence?: number` | 0–1 | Freshness: belief strength |
 | `projectId?: string` | string | Project scope identifier |
 | `validFrom?: string` | ISO 8601 | Bitemporal validity: the entity is valid from this instant |
@@ -5196,7 +5309,7 @@ An existing name is not an error. The tool `create_entities` skips an entity who
 
 ---
 
-**Total Tools**: 241
+**Total Tools**: 242
 
 ## Verification
 
@@ -5207,8 +5320,8 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 81 | repo-tools map (whole repository) |
-| unusedExportsCount | 33 | repo-tools map (whole repository) |
+| totalExports | 94 | repo-tools map (whole repository) |
+| unusedExportsCount | 34 | repo-tools map (whole repository) |
 
 **`unusedExportsCount` is not a deletion list.** The count covers exports that have no importer inside this repository.
 This package is an MCP server. Protocol dispatch calls the tool handlers, so an import-graph analysis reads them as unused.

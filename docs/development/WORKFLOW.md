@@ -89,16 +89,9 @@ No PR flow required for solo work; PRs are welcome for external contributions pe
 
 ## Release Workflow
 
-1. Verify `bun run typecheck && SKIP_BENCHMARKS=1 bun run test` clean.
-2. Decide bump (patch / minor / major) per semver.
-3. Update `package.json` `version` and `description` (if surface meaningfully changed).
-4. Rename `## [Unreleased]` → `## [X.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md`.
-5. Atomic `release: vX.Y.Z` commit covering only `package.json` + `CHANGELOG.md` (and any auto-doc regenerations).
-6. Annotated tag: `git tag -a vX.Y.Z -m "release: vX.Y.Z — <summary>"`.
-7. Push: `git push origin main && git push origin --tags`.
-8. (Optional) `npm publish --access public`.
+The release procedure is in [CLAUDE.md](../../CLAUDE.md), section "Publishing to npm". The maintainer publishes from the maintainer's own machine. No workflow publishes the package.
 
-> **Memoryjs-style `/RELEASE` slash command** is available in the memoryjs repo. memory-mcp has no equivalent slash command yet — release steps run manually per the above checklist.
+> **Memoryjs-style `/RELEASE` slash command** is available in the memoryjs repo. memory-mcp has no equivalent slash command yet — follow the procedure in CLAUDE.md.
 
 ## Quick Commands
 

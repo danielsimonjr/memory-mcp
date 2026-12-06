@@ -10,9 +10,9 @@
 - **Dormant files**: 0
   - **Orphaned (reachable from nothing)**: 0
   - **Test-only (only a test reaches them)**: 0
-- **Potentially unused exports**: 33
+- **Potentially unused exports**: 34
   - **Unreferenced anywhere**: 0
-  - **Referenced in their own module**: 33
+  - **Referenced in their own module**: 34
   - **Not classified**: 0
 
 ## Caveats
@@ -55,6 +55,7 @@ No other file imports these names, but their own module uses them.
 - `src/server/responseCompressor.ts`: `CompressedResponse`, `ResponseCompressionOptions`
 - `src/server/toolDefinitions.ts`: `ToolDefinition`
 - `src/server/toolHandlers.ts`: `ToolHandler`, `ToolResponse`, `getActiveProjectScope`
+- `src/server/validation.ts`: `SchemaLike`
 
 ## Exports not classified
 
