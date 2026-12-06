@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`.mcp.json` keeps the store in `${CLAUDE_PLUGIN_DATA}/memory.db`, not in `C:/Users/danie/.claude/memory.db`.** The marketplace serves this file to every plugin user, so a user on another machine got a path under a profile that does not exist there, and the server answered `Cannot open database because the directory does not exist`. Claude Code replaces `${CLAUDE_PLUGIN_DATA}` with `~/.claude/plugins/data/<plugin>-<marketplace>/`, creates the folder at the first reference and keeps it across plugin updates. **Upgrade note:** an install that kept its store at the old path starts with an empty store after this change. Copy the old `memory.db` into the data folder of the plugin to keep the data. The new test `tests/unit/mcp-json.test.ts` fails on any literal machine path in `.mcp.json` and starts the bundle with the expanded entry from another working directory.
 - **The release procedure is one section: "Publishing to npm" in `CLAUDE.md`.** It has 17 numbered steps with the
   exact commands: release pull request, merge, tag, a fresh clone at the tag, the guard, the gate, `npm publish`
   for `@danielsimonjr/memory-mcp`, the second publish for the legacy name `@danielsimonjr/enhanced-memory-mcp`

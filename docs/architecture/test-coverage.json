@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 6,
-    "totalTestFiles": 51,
+    "totalTestFiles": 52,
     "testedCount": 6,
     "untestedCount": 0,
     "coveragePercent": "100.0",
@@ -220,6 +220,7 @@
       "src/server/toolDefinitions.ts",
       "src/server/toolHandlers.ts"
     ],
+    "tests/unit/mcp-json.test.ts": [],
     "tests/unit/response-compressor.test.ts": [
       "src/server/responseCompressor.ts"
     ],
