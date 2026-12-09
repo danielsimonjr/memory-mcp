@@ -104512,7 +104512,7 @@ async function handleToolCall(name, args, ctx) {
 
 // src/server/MCPServer.ts
 var require2 = createRequire2(import.meta.url);
-var version2 = true ? "13.0.0" : require2("../../package.json").version;
+var version2 = true ? "13.1.0" : require2("../../package.json").version;
 var MCPServer = class {
   ctx;
   stdioHandle = null;

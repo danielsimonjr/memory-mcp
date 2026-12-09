@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.1.0] - 2026-12-09
+
 ### Added
 
 - `retrieve_context` (243 tools): budgeted context retrieval through `ContextWindowManager.retrieveForContext` of memoryjs, with `maxSlots`, `composeHops` and the salience context fields. The tool refuses `summarizeExcluded: true`, because memoryjs wires no summarizer and would ignore the flag. `composeHops` has an effect only with `queryText` and `MEMORY_CONTEXT_HYBRID_RANKING`; the tool description says so.
