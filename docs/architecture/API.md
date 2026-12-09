@@ -1,7 +1,7 @@
 # Memory MCP - API Reference
 
 
-Complete reference for all 242 MCP tools of the Memory MCP server. Each tool has one section, in the order of the table of contents. A section states the Parameters of the tool. Many sections also show a Returns block and an Example. Three tools have an extended section in "Extended Tools": `export_graph`, `create_entities` and `set_memory_visibility`.
+Complete reference for all 243 MCP tools of the Memory MCP server. Each tool has one section, in the order of the table of contents. A section states the Parameters of the tool. Many sections also show a Returns block and an Example. Three tools have an extended section in "Extended Tools": `export_graph`, `create_entities` and `set_memory_visibility`.
 
 ---
 
@@ -4218,6 +4218,31 @@ Get a `ContextWindowManager` profile configuration (salience weights, retrieval 
 }
 ```
 
+### retrieve_context
+
+Select the agent memories (working, episodic, semantic) that fit a token budget, by salience. The tool returns the `ContextPackage` of memoryjs: the memories, the token counts, the excluded memories with the reason, and suggestions. `maxSlots` caps the number of selected memories. `composeHops: 1` adds the one-hop neighbours of the top query results. It has an effect only with `queryText` and when the server sets `MEMORY_CONTEXT_HYBRID_RANKING`. Otherwise the order is by salience. The tool refuses `summarizeExcluded: true`, because the server has no summarizer.
+
+**Parameters:**
+```typescript
+{
+  maxTokens: number;
+  queryText?: string;
+  currentTask?: string;
+  currentSession?: string;
+  recentEntities?: string[];
+  userIntent?: string;
+  mustInclude?: string[];
+  minSalience?: number;
+  maxSlots?: number;
+  composeHops?: 0 | 1;
+  summarizeExcluded?: boolean;
+  includeWorkingMemory?: boolean;
+  includeEpisodicRecent?: boolean;
+  includeSemanticRelevant?: boolean;
+  profile?: "default" | "planning" | "incident" | "handoff" | "review" | "lookup" | "synthesis";
+}
+```
+
 ---
 
 ## Tool Affordance
@@ -5309,7 +5334,7 @@ An existing name is not an error. The tool `create_entities` skips an entity who
 
 ---
 
-**Total Tools**: 242
+**Total Tools**: 243
 
 ## Verification
 

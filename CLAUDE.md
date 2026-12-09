@@ -40,7 +40,7 @@ bun run tools:build   # Build all standalone tools
 
 ## Architecture Overview
 
-This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **242 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^5.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. Latest: v13.0.0 (plugin), on memoryjs `^5.2.0`. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`.
+This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **243 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^5.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. A later release added `retrieve_context` (budgeted context retrieval), for 243. Latest: v13.0.0 (plugin), on memoryjs `^5.2.0`. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`.
 
 **npm:** `@danielsimonjr/memory-mcp` | **Core lib:** `@danielsimonjr/memoryjs` (versions in package.json)
 
@@ -63,7 +63,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 |------|------|
 | `index.ts` | Entry point. Creates `ManagerContext`, starts `MCPServer`. Re-exports types from memoryjs for backward compatibility. |
 | `server/MCPServer.ts` | Creates MCP `Server`, registers `ListToolsRequest` and `CallToolRequest` handlers. Uses stdio transport. |
-| `server/toolDefinitions.ts` | Array of 242 tool schemas (name, description, inputSchema). Organized by category with comment headers. |
+| `server/toolDefinitions.ts` | Array of 243 tool schemas (name, description, inputSchema). Organized by category with comment headers. |
 | `server/toolHandlers.ts` | Handler registry (`Record<string, ToolHandler>`). Each handler validates args with Zod schemas from memoryjs, calls the appropriate manager method, and returns formatted responses. Large-response tools are wrapped with `withCompression()`. |
 | `server/responseCompressor.ts` | Auto-compresses responses >256KB with brotli + base64 encoding. Uses `compress`/`decompress` from memoryjs. |
 | `server/validation.ts` | `validateWithSchema` for zod and memoryjs schemas. memoryjs 5 no longer accepts a zod schema in its own validator. |
@@ -78,7 +78,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 - **Lazy managers**: `ManagerContext` instantiates managers on first access. Available accessors: `ctx.entityManager`, `ctx.relationManager`, `ctx.observationManager`, `ctx.searchManager`, `ctx.tagManager`, `ctx.hierarchyManager`, `ctx.analyticsManager`, `ctx.compressionManager`, `ctx.archiveManager`, `ctx.ioManager`, `ctx.graphTraversal`, `ctx.semanticSearch`, `ctx.rankedSearch`, `ctx.storage` (direct GraphStorage). memoryjs v3 additions: `ctx.hybridSearchManager`, `ctx.governanceManager` (with public `.auditLog`), `ctx.graphRankPrior`, `ctx.eventManager`, `ctx.reflectionManager`, `ctx.reconstructiveMemory()` (method — cached facade), and `ctx.close()` for releasing storage handles on shutdown.
 - **Backward compat**: `index.ts` re-exports `ManagerContext` as `KnowledgeGraphManager` alias, plus core types.
 
-### Tool Categories (242 tools across 65 categories)
+### Tool Categories (243 tools across 65 categories)
 
 | Category | Count | Key Purpose |
 |----------|-------|-------------|
@@ -125,7 +125,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 | **Consolidation Pipeline** | **3** | Session consolidation, pattern detection, entity summarization (Phase 14) |
 | **Decay & Salience** | **5** | Time-based decay, importance scoring, weak memory cleanup, reinforcement (Phase 14) |
 | **Multi-Agent** | **5** | Agent registration, cross-agent search, visibility, conflict resolution (Phase 14) |
-| **Observability** | **4** | D3.js graph visualization, transcript splitting, query cost estimation (Phase 14) |
+| **Observability** | **5** | D3.js graph visualization, transcript splitting, query cost estimation (Phase 14), budgeted context retrieval |
 | **Dedup** | **1** | Priority-based smart deduplication (Phase 14) |
 | **Entity Bitemporal** | **5** | Time-travel queries: invalidate entities/observations, entity_as_of, observations_as_of, entity_timeline (Phase 15) |
 | **Optimistic Concurrency** | **1** | `update_entity` with `expectedVersion` → `VersionConflictError` on stale (Phase 15) |

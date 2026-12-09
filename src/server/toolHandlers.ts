@@ -2263,6 +2263,36 @@ export const toolHandlers: Record<string, ToolHandler> = {
     return formatToolResponse(profile);
   },
 
+  retrieve_context: async (ctx, args) => {
+    const a = validateWithSchema(args, z.object({
+      maxTokens: z.number().int().min(1),
+      queryText: z.string().optional(),
+      currentTask: z.string().optional(),
+      currentSession: z.string().optional(),
+      recentEntities: z.array(z.string()).optional(),
+      userIntent: z.string().optional(),
+      mustInclude: z.array(z.string()).optional(),
+      minSalience: z.number().min(0).max(1).optional(),
+      maxSlots: z.number().int().min(0).optional(),
+      composeHops: z.union([z.literal(0), z.literal(1)]).optional(),
+      summarizeExcluded: z.boolean().optional(),
+      includeWorkingMemory: z.boolean().optional(),
+      includeEpisodicRecent: z.boolean().optional(),
+      includeSemanticRelevant: z.boolean().optional(),
+      profile: z.enum(['default', 'planning', 'incident', 'handoff', 'review', 'lookup', 'synthesis']).optional(),
+    }).strict(), 'Invalid retrieve_context arguments');
+    // memoryjs wires no summarizer, so the flag would be ignored without a word.
+    if (a.summarizeExcluded) {
+      throw new Error('summarizeExcluded is not supported: the server has no summarizer');
+    }
+    const { queryText, currentTask, currentSession, recentEntities, userIntent, ...rest } = a;
+    const pkg = await ctx.contextWindowManager.retrieveForContext({
+      ...rest,
+      context: { queryText, currentTask, currentSession, recentEntities, userIntent },
+    });
+    return formatToolResponse(pkg);
+  },
+
   // ==================== η.4.4 BITEMPORAL ENTITY HANDLERS ====================
   invalidate_entity: async (ctx, args) => {
     const name = validateWithSchema(args.name, z.string().min(1), 'Invalid name');

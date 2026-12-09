@@ -10,7 +10,7 @@ Memory MCP is an **enhanced Model Context Protocol (MCP) server** that provides 
 |---------|-------------|
 | **Knowledge Graph** | Store entities and relations in a flexible graph structure |
 | **Persistent Memory** | Data persists across sessions in JSONL files (default) or a SQLite database |
-| **242 Tools** | Comprehensive API for graph operations |
+| **243 Tools** | Comprehensive API for graph operations |
 | **Hierarchical Nesting** | Parent-child relationships for tree organization |
 | **Advanced Search** | Basic, TF-IDF ranked, boolean, fuzzy, intelligent hybrid, semantic, active retrieval |
 | **Duplicate Detection** | Intelligent compression with similarity scoring |
@@ -114,7 +114,7 @@ The other top-level folders hold no engine code:
 
 ## Tool Categories
 
-The server has 242 tools. [API.md](./API.md) groups the tools into categories. The Table of Contents of API.md gives the number of tools in each category. API.md has one section for each tool.
+The server has 243 tools. [API.md](./API.md) groups the tools into categories. The Table of Contents of API.md gives the number of tools in each category. API.md has one section for each tool.
 
 ## Key Design Principles
 
@@ -179,8 +179,8 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 75 | repo-tools map (whole repository) |
-| totalLinesOfCode | 25281 | repo-tools map (whole repository) |
+| totalSourceFiles | 76 | repo-tools map (whole repository) |
+| totalLinesOfCode | 25406 | repo-tools map (whole repository) |
 | totalExports | 94 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 6 | repo-tools map (whole repository) |

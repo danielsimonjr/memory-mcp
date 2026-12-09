@@ -2,7 +2,7 @@
  * MCP Tool Definitions
  *
  * Extracted from MCPServer.ts to reduce file size and improve maintainability.
- * Contains all 242 tool schemas for the Knowledge Graph MCP Server.
+ * Contains all 243 tool schemas for the Knowledge Graph MCP Server.
  *
  * @module server/toolDefinitions
  */
@@ -2374,6 +2374,32 @@ export const toolDefinitions: ToolDefinition[] = [
         name: { type: 'string', description: 'Profile name to retrieve' },
       },
       required: ['name'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'retrieve_context',
+    description: 'Select agent memories (working, episodic, semantic) that fit a token budget, by salience. Returns the memories, the token counts, the excluded memories with the reason, and suggestions. maxSlots caps the number of selected memories. composeHops 1 adds the one-hop neighbours of the top query results; it has an effect only with queryText and when the server sets MEMORY_CONTEXT_HYBRID_RANKING, else the order is by salience. summarizeExcluded true is refused: the server has no summarizer.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        maxTokens: { type: 'integer', minimum: 1, description: 'Token budget for the selected memories' },
+        queryText: { type: 'string', description: 'Query that the memories must be relevant to' },
+        currentTask: { type: 'string', description: 'Current task, for salience' },
+        currentSession: { type: 'string', description: 'Current session ID, for salience' },
+        recentEntities: { type: 'array', items: { type: 'string' }, description: 'Names of entities used recently, for salience' },
+        userIntent: { type: 'string', description: 'Intent of the user, for salience' },
+        mustInclude: { type: 'array', items: { type: 'string' }, description: 'Entity names to include whatever their salience' },
+        minSalience: { type: 'number', minimum: 0, maximum: 1, description: 'Lowest salience to include (default 0)' },
+        maxSlots: { type: 'integer', minimum: 0, description: 'Largest number of memories to select' },
+        composeHops: { type: 'integer', enum: [0, 1], description: '1 adds one-hop neighbours of the top query results' },
+        summarizeExcluded: { type: 'boolean', description: 'Refused when true: the server has no summarizer' },
+        includeWorkingMemory: { type: 'boolean', description: 'Include working memories (default true)' },
+        includeEpisodicRecent: { type: 'boolean', description: 'Include recent episodic memories (default true)' },
+        includeSemanticRelevant: { type: 'boolean', description: 'Include relevant semantic memories (default true)' },
+        profile: { type: 'string', enum: ['default', 'planning', 'incident', 'handoff', 'review', 'lookup', 'synthesis'], description: 'Context profile that sets the salience weights' },
+      },
+      required: ['maxTokens'],
       additionalProperties: false,
     },
   },

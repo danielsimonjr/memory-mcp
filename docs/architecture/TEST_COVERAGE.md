@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 6 |
-| Total Test Files | 52 |
+| Total Test Files | 53 |
 | Source Files with Tests | 6 |
 | Source Files without Tests | 0 |
 | Coverage (raw, direct-import) | **100.0%** |
@@ -28,7 +28,7 @@
 | `server/MCPServer.ts` | `server.test.ts` |
 | `server/responseCompressor.ts` | `response-compressor.test.ts` |
 | `server/toolDefinitions.ts` | `declared-parameters.test.ts`, `mcp-2-protocol.test.ts`, `server.test.ts`, `api-examples.test.ts`, `api-returns.test.ts`, `api-types.test.ts`, `handle-tool-call-unknown-names.test.ts`, `tool-definitions.test.ts` |
-| `server/toolHandlers.ts` | `advanced-tools.test.ts`, `artifact-tools.test.ts`, `boolean-flag-validation.test.ts`, `cognitive-load-tools.test.ts`, `consolidation-tools.test.ts`, `decay-salience-tools.test.ts`, `decision-tools.test.ts`, `declared-parameters.test.ts`, `dream-tools.test.ts`, `engineering-tools.test.ts`, `entity-tools.test.ts`, `entropy-tools.test.ts`, `exclusion-tools.test.ts`, `freshness-tools.test.ts`, `governance-tools.test.ts`, `handler-smoke.test.ts`, `heuristic-tools.test.ts`, `maintenance-tools.test.ts`, `memoryjs-v3-tools.test.ts`, `multi-agent-tools.test.ts`, `observability-tools.test.ts`, `observation-dedup-tools.test.ts`, `observation-tools.test.ts`, `procedural-memory-tools.test.ts`, `project-context-tools.test.ts`, `project-scope-tools.test.ts`, `ref-index-tools.test.ts`, `relation-tools.test.ts`, `role-profile-tools.test.ts`, `session-tools.test.ts`, `spell-correction-tools.test.ts`, `temporal-search-tools.test.ts`, `tool-affordance-tools.test.ts`, `mcp-2-protocol.test.ts`, `server.test.ts`, `api-examples.test.ts`, `api-types.test.ts`, `handle-tool-call-unknown-names.test.ts`, `validate-fact-handler.test.ts`, `storage-readonly-contract.test.ts` |
+| `server/toolHandlers.ts` | `advanced-tools.test.ts`, `artifact-tools.test.ts`, `boolean-flag-validation.test.ts`, `cognitive-load-tools.test.ts`, `consolidation-tools.test.ts`, `decay-salience-tools.test.ts`, `decision-tools.test.ts`, `declared-parameters.test.ts`, `dream-tools.test.ts`, `engineering-tools.test.ts`, `entity-tools.test.ts`, `entropy-tools.test.ts`, `exclusion-tools.test.ts`, `freshness-tools.test.ts`, `governance-tools.test.ts`, `handler-smoke.test.ts`, `heuristic-tools.test.ts`, `maintenance-tools.test.ts`, `memoryjs-v3-tools.test.ts`, `multi-agent-tools.test.ts`, `observability-tools.test.ts`, `observation-dedup-tools.test.ts`, `observation-tools.test.ts`, `procedural-memory-tools.test.ts`, `project-context-tools.test.ts`, `project-scope-tools.test.ts`, `ref-index-tools.test.ts`, `relation-tools.test.ts`, `retrieve-context.test.ts`, `role-profile-tools.test.ts`, `session-tools.test.ts`, `spell-correction-tools.test.ts`, `temporal-search-tools.test.ts`, `tool-affordance-tools.test.ts`, `mcp-2-protocol.test.ts`, `server.test.ts`, `api-examples.test.ts`, `api-types.test.ts`, `handle-tool-call-unknown-names.test.ts`, `validate-fact-handler.test.ts`, `storage-readonly-contract.test.ts` |
 | `server/validation.ts` | `validation.test.ts` |
 
 ---
@@ -65,6 +65,7 @@
 | `tools/project-scope-tools.test.ts` | 1 files |
 | `tools/ref-index-tools.test.ts` | 1 files |
 | `tools/relation-tools.test.ts` | 1 files |
+| `tools/retrieve-context.test.ts` | 1 files |
 | `tools/role-profile-tools.test.ts` | 1 files |
 | `tools/session-tools.test.ts` | 1 files |
 | `tools/spell-correction-tools.test.ts` | 1 files |

@@ -7,7 +7,7 @@
 
 An **enhanced fork** of the official [Model Context Protocol](https://modelcontextprotocol.io) memory server. The fork adds **hierarchical nesting**, **intelligent compression**, **semantic search**, **graph algorithms**, **archiving**, **advanced search**, and **multi-format import/export**.
 
-> **Enterprise-grade knowledge graph** with **242 tools** including hierarchical organization, semantic search with embeddings, graph traversal algorithms, duplicate detection, smart archiving, project scoping, temporal knowledge graph, semantic forget, agent diary, **entity bitemporal validity**, **optimistic concurrency control**, **role-based access control**, **W3C Linked Data exports** (Turtle / JSON-LD / RDF/XML), **PII redaction on export**, **procedural memory**, **active retrieval**, **causal reasoning**, **world model**, **`do_not_remember` exclusions**, **decision rationale** (ADR memory + markdown dual-write), **structured project context** (facts / conventions / commands / glossary), **heuristic guidelines**, **tool affordance + ToolCallObserver pipeline** (with MCP shim), **observation dedup**, **spell correction**, **n-ary event memory**, **reconstructive (Cue–Tag–Content) memory with snapshot persistence**, **relation consolidation**, **agent reflections**, and a **graph-connectivity hybrid-search channel with evidence-path explanations** for long-term memory management.
+> **Enterprise-grade knowledge graph** with **243 tools** including hierarchical organization, semantic search with embeddings, graph traversal algorithms, duplicate detection, smart archiving, project scoping, temporal knowledge graph, semantic forget, agent diary, **entity bitemporal validity**, **optimistic concurrency control**, **role-based access control**, **W3C Linked Data exports** (Turtle / JSON-LD / RDF/XML), **PII redaction on export**, **procedural memory**, **active retrieval**, **causal reasoning**, **world model**, **`do_not_remember` exclusions**, **decision rationale** (ADR memory + markdown dual-write), **structured project context** (facts / conventions / commands / glossary), **heuristic guidelines**, **tool affordance + ToolCallObserver pipeline** (with MCP shim), **observation dedup**, **spell correction**, **n-ary event memory**, **reconstructive (Cue–Tag–Content) memory with snapshot persistence**, **relation consolidation**, **agent reflections**, and a **graph-connectivity hybrid-search channel with evidence-path explanations** for long-term memory management.
 
 ## Table of Contents
 
@@ -258,9 +258,9 @@ Discrete facts about entities. Each observation should be atomic and independent
 
 ## API Reference
 
-### Complete Tool List (242 Tools)
+### Complete Tool List (243 Tools)
 
-> Tool count: 242 tools across 65 categories. The sections **Extended Tools** and **Hybrid Search Options** list the options that existing tools accept. For full per-tool schemas see [docs/architecture/API.md](docs/architecture/API.md) or `src/server/toolDefinitions.ts`.
+> Tool count: 243 tools across 65 categories. The sections **Extended Tools** and **Hybrid Search Options** list the options that existing tools accept. For full per-tool schemas see [docs/architecture/API.md](docs/architecture/API.md) or `src/server/toolDefinitions.ts`.
 
 #### Entity Operations (4 tools)
 | Tool | Description |
@@ -813,7 +813,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dep)
 | Layer | Lives in | Files |
 |-------|----------|-------|
 | MCP protocol (stdio transport, tool registration, dispatch) | `memory-mcp` | 5 |
-| Tool schemas (242 tools across 65 categories) | `memory-mcp` (`toolDefinitions.ts`) | 1 |
+| Tool schemas (243 tools across 65 categories) | `memory-mcp` (`toolDefinitions.ts`) | 1 |
 | Handler registry + Zod validation + response compression | `memory-mcp` (`toolHandlers.ts` + `responseCompressor.ts`) | 2 |
 | Managers (Entity / Relation / Search / IO / Tag / Hierarchy / Analytics / Compression / Archive / GraphTraversal / SemanticSearch / RankedSearch / etc.) | `memoryjs` | 100+ |
 | Storage (JSONL + SQLite with FTS5 + StorageFactory + TransactionManager) | `memoryjs` | — |
@@ -827,7 +827,7 @@ memory-mcp/
 │   ├── index.ts                            # Entry point: ManagerContext + start MCPServer; re-exports memoryjs types
 │   └── server/
 │       ├── MCPServer.ts                    # MCP Server setup, stdio transport, request handlers
-│       ├── toolDefinitions.ts              # 242 tool schemas (name, description, inputSchema)
+│       ├── toolDefinitions.ts              # 243 tool schemas (name, description, inputSchema)
 │       ├── toolHandlers.ts                 # Handler registry: validate args → call manager → format response
 │       └── responseCompressor.ts           # Brotli + base64 wrapper for >256KB payloads
 ├── tests/                                  # Test suite
@@ -874,7 +874,7 @@ memory-mcp/
 Comprehensive documentation in `docs/`:
 
 **Architecture**
-- [API.md](docs/architecture/API.md) - Complete API documentation for all 242 tools
+- [API.md](docs/architecture/API.md) - Complete API documentation for all 243 tools
 - [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) - Technical architecture and system design
 - [COMPONENTS.md](docs/architecture/COMPONENTS.md) - Component breakdown and responsibilities
 - [OVERVIEW.md](docs/architecture/OVERVIEW.md) - High-level project overview
