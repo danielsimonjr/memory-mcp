@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `retrieve_context` accepts `summarizeExcluded: true` and returns `excludedSummary`. memoryjs 5.3.1 gives the context window manager a local sentence-extraction summarizer (no model call). The dependency moves to `^5.3.1`.
+
 ### Fixed
 
 - `bun.lock` held an empty integrity hash for `@bcoe/v8-coverage@1.0.2`, `detect-libc@2.1.2` and `tslib@2.8.1`. The hashes now come from the npm registry. With an empty hash, `claude plugin update` refused to install the listed packages of the plugin.

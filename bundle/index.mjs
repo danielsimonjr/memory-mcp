@@ -54,7 +54,7 @@ var init_chunk_J2UGXKZG = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-VGVEPWZ5.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-3SUNX2SD.js
 import { promises as fs } from "fs";
 import path from "path";
 function getEmbeddingConfig() {
@@ -655,7 +655,7 @@ function toJsonSchema(schema, io = "input") {
 }
 function formatZodErrors(error62) {
   return error62.issues.map((issue2) => {
-    const path22 = issue2.path.length > 0 ? `${issue2.path.join(".")}: ` : "";
+    const path22 = issue2.path.length > 0 ? `${issue2.path.map(String).join(".")}: ` : "";
     return `${path22}${issue2.message}`;
   });
 }
@@ -859,8 +859,8 @@ function estimateTokensFromText(text, multiplier) {
   return Math.ceil(wordCount * multiplier);
 }
 var KnowledgeGraphError, EntityNotFoundError, RelationNotFoundError, DuplicateEntityError, ValidationError, CycleDetectedError, InvalidImportanceError, FileOperationError, InsufficientEntitiesError, RefConflictError, VersionConflictError, LowEntropyContentError, MemoryWriteBlockedError, OperationCancelledError, SIMILARITY_WEIGHTS, DEFAULT_DUPLICATE_THRESHOLD, SEARCH_LIMITS, FUZZY_SEARCH_LIMITS, IMPORTANCE_RANGE, GRAPH_LIMITS, QUERY_LIMITS, COMPRESSION_CONFIG, EMBEDDING_ENV_VARS, EMBEDDING_DEFAULTS, SEMANTIC_SEARCH_LIMITS, OPENAI_API_CONFIG, STREAMING_CONFIG, ZodErrorBase, SIZABLE, FORMAT_DICTIONARY, DATE_SOURCE, DATETIME_SOURCE, NUMBER_MAX_SAFE, NUMBER_MIN_SAFE, NUMERIC_KEY_PATTERN, INTEGER_KEY_PATTERN, BaseSchema, StringSchema, NumberSchema, BooleanSchema, NullSchema, UnknownSchema, LiteralSchema, EnumSchema, ArraySchema, TupleSchema, ObjectSchema, RecordSchema, UnionSchema, DiscriminatedUnionSchema, OptionalSchema, NullableSchema, DefaultSchema, z, MIN_IMPORTANCE, MAX_IMPORTANCE, isoDateSchema, entityNameSchema, entityTypeSchema, observationSchema, tagSchema, importanceSchema, relationTypeSchema, EntitySchema, CreateEntitySchema, UpdateEntitySchema, RelationSchema, CreateRelationSchema, SearchQuerySchema, DateRangeSchema, TagAliasSchema, ExportFormatSchema, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, DeleteRelationsSchema, AddObservationInputSchema, AddObservationsInputSchema, DeleteObservationInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, OptionalTagsSchema, OptionalEntityNamesSchema, nonEmptyString, entityValidationSchema, relationValidationSchema, DANGEROUS_KEYS, CSV_FORMULA_CHARS, defaultMemoryPath;
-var init_chunk_VGVEPWZ5 = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-VGVEPWZ5.js"() {
+var init_chunk_3SUNX2SD = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-3SUNX2SD.js"() {
     init_chunk_J2UGXKZG();
     KnowledgeGraphError = class extends Error {
       code;
@@ -2836,7 +2836,7 @@ var init_chunk_IQV4QXJQ = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-ERDU4TUY.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-C6J7BW7L.js
 import { brotliCompress, brotliDecompress, constants } from "zlib";
 import { promisify } from "util";
 import { Worker } from "worker_threads";
@@ -3422,9 +3422,9 @@ function resolveDefaultMaxOutputLength() {
   return 256 * 1024 * 1024;
 }
 var compressAsync, decompressAsync, DEFAULT_MAX_DECOMPRESSED_BYTES, MAX_SEGMENT_COUNT, STRICT_DECIMAL_PATTERN, NameIndex, TypeIndex, LowercaseCache, RelationIndex, ObservationIndex, globalGenerations, anyGenerations, ownerGenerations, ownerIds, nextOwnerId, SearchCache, searchCaches, CoalescingTimer, TERMINATE_METHOD_ID, DEFAULT_TERMINATE_TIMEOUT, CancellationError, TimeoutError, TerminateError, PoolPromise, DEFAULT_WORKER_SOURCE, WorkerSlot, Pool, DEFAULT_CONFIG, DEFAULT_THRESHOLDS, MemoryMonitor, globalMemoryMonitor, AsyncMutex, ENGLISH_STOPWORDS_SMALL, CachePressureCoordinator, IndexHealthMonitor, ZlibCompressionAdapter, CompressedMap;
-var init_chunk_ERDU4TUY = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-ERDU4TUY.js"() {
-    init_chunk_VGVEPWZ5();
+var init_chunk_C6J7BW7L = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-C6J7BW7L.js"() {
+    init_chunk_3SUNX2SD();
     init_chunk_J2UGXKZG();
     compressAsync = promisify(brotliCompress);
     decompressAsync = promisify(brotliDecompress);
@@ -5394,7 +5394,7 @@ var init_chunk_ERDU4TUY = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-JYUT3XOK.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-BNRUSA56.js
 import { randomUUID } from "crypto";
 import { isDeepStrictEqual } from "util";
 function redactObjectStrings(value, redactor) {
@@ -5561,13 +5561,13 @@ function fireGovernanceAudits(hooks, events, source = "EntityManager") {
   }
 }
 var GovernanceError, GovernanceTransaction, GovernanceManager, ENTITY_STATE_MACHINE, MIN_IMPORTANCE2, MAX_IMPORTANCE2, EntityManager;
-var init_chunk_JYUT3XOK = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-JYUT3XOK.js"() {
+var init_chunk_BNRUSA56 = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-BNRUSA56.js"() {
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
     init_chunk_IQV4QXJQ();
-    init_chunk_ERDU4TUY();
-    init_chunk_VGVEPWZ5();
+    init_chunk_C6J7BW7L();
+    init_chunk_3SUNX2SD();
     init_chunk_J2UGXKZG();
     GovernanceError = class extends KnowledgeGraphError {
       constructor(operation, entityName, message) {
@@ -7872,7 +7872,7 @@ var init_chunk_SRQXD335 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-CD6HDVV4.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-2P6MFIVX.js
 import { existsSync } from "fs";
 import { createRequire } from "module";
 import { dirname as dirname4 } from "path";
@@ -8182,12 +8182,12 @@ function isStaleFtsPostingError(error62) {
   return error62.code === "SQLITE_CORRUPT_VTAB" || /fts5: missing row \d+ from content table/i.test(error62.message);
 }
 var nodeRequire, SQLITE_CODES, SqliteError, UNBINDABLE, INT64_MAX, INT64_MIN, NO_RETURN_DATA, MISSING_DB_DIR, GraphEventEmitter, cachedDatabaseCtor, SQLiteStorage;
-var init_chunk_CD6HDVV4 = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-CD6HDVV4.js"() {
+var init_chunk_2P6MFIVX = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-2P6MFIVX.js"() {
     init_chunk_SRQXD335();
     init_chunk_ZARZXP7X();
-    init_chunk_ERDU4TUY();
-    init_chunk_VGVEPWZ5();
+    init_chunk_C6J7BW7L();
+    init_chunk_3SUNX2SD();
     init_chunk_J2UGXKZG();
     nodeRequire = createRequire(import.meta.url);
     SQLITE_CODES = {
@@ -10544,13 +10544,13 @@ var init_chunk_CD6HDVV4 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-ASKAUDSO.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-DQQIAZ6B.js
 var DEFAULT_DEDUP_OPTIONS, ObservationManager;
-var init_chunk_ASKAUDSO = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-ASKAUDSO.js"() {
-    init_chunk_JYUT3XOK();
-    init_chunk_ERDU4TUY();
-    init_chunk_VGVEPWZ5();
+var init_chunk_DQQIAZ6B = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-DQQIAZ6B.js"() {
+    init_chunk_BNRUSA56();
+    init_chunk_C6J7BW7L();
+    init_chunk_3SUNX2SD();
     init_chunk_J2UGXKZG();
     DEFAULT_DEDUP_OPTIONS = {
       enabled: true,
@@ -11480,7 +11480,7 @@ var init_chunk_OJBBVCJQ = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-RRT3RLW7.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-B5LCF6FA.js
 function projectContextEntityName(projectId) {
   return `${ENTITY_NAME_PREFIX}${projectId}`;
 }
@@ -11499,9 +11499,9 @@ function dedupGlossary(arr) {
   return dedupByKey(arr, (g) => g.term);
 }
 var ENTITY_NAME_PREFIX, ProjectContextManager;
-var init_chunk_RRT3RLW7 = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-RRT3RLW7.js"() {
-    init_chunk_VGVEPWZ5();
+var init_chunk_B5LCF6FA = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-B5LCF6FA.js"() {
+    init_chunk_3SUNX2SD();
     init_chunk_XFQ3APGA();
     ENTITY_NAME_PREFIX = "project-context-";
     ProjectContextManager = class {
@@ -11704,39 +11704,39 @@ var init_chunk_KHP4LHG4 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-PY52IOC3.js
-var ProjectContextManager_PY52IOC3_exports = {};
-__export(ProjectContextManager_PY52IOC3_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-LART7XX4.js
+var ProjectContextManager_LART7XX4_exports = {};
+__export(ProjectContextManager_LART7XX4_exports, {
   ProjectContextManager: () => ProjectContextManager,
   dedupByKey: () => dedupByKey
 });
-var init_ProjectContextManager_PY52IOC3 = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-PY52IOC3.js"() {
-    init_chunk_RRT3RLW7();
-    init_chunk_ERDU4TUY();
-    init_chunk_VGVEPWZ5();
+var init_ProjectContextManager_LART7XX4 = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-LART7XX4.js"() {
+    init_chunk_B5LCF6FA();
+    init_chunk_C6J7BW7L();
+    init_chunk_3SUNX2SD();
     init_chunk_J2UGXKZG();
     init_chunk_XFQ3APGA();
     init_chunk_KHP4LHG4();
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/EntityManager-7IDXIZWM.js
-var EntityManager_7IDXIZWM_exports = {};
-__export(EntityManager_7IDXIZWM_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/EntityManager-DLHAUVAL.js
+var EntityManager_DLHAUVAL_exports = {};
+__export(EntityManager_DLHAUVAL_exports, {
   EntityManager: () => EntityManager,
   fireGovernanceAudits: () => fireGovernanceAudits,
   preflightGovernanceUpdate: () => preflightGovernanceUpdate,
   preflightGovernedGraphMutation: () => preflightGovernedGraphMutation
 });
-var init_EntityManager_7IDXIZWM = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/EntityManager-7IDXIZWM.js"() {
-    init_chunk_JYUT3XOK();
+var init_EntityManager_DLHAUVAL = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/EntityManager-DLHAUVAL.js"() {
+    init_chunk_BNRUSA56();
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
     init_chunk_IQV4QXJQ();
-    init_chunk_ERDU4TUY();
-    init_chunk_VGVEPWZ5();
+    init_chunk_C6J7BW7L();
+    init_chunk_3SUNX2SD();
     init_chunk_J2UGXKZG();
     init_chunk_IEX4FIGA();
     init_chunk_KHP4LHG4();
@@ -11755,20 +11755,20 @@ var init_ProfileManager_4MLX6O3L = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-CF5D3PNP.js
-var ObservationManager_CF5D3PNP_exports = {};
-__export(ObservationManager_CF5D3PNP_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-37C2PSTP.js
+var ObservationManager_37C2PSTP_exports = {};
+__export(ObservationManager_37C2PSTP_exports, {
   ObservationManager: () => ObservationManager
 });
-var init_ObservationManager_CF5D3PNP = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-CF5D3PNP.js"() {
-    init_chunk_ASKAUDSO();
-    init_chunk_JYUT3XOK();
+var init_ObservationManager_37C2PSTP = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-37C2PSTP.js"() {
+    init_chunk_DQQIAZ6B();
+    init_chunk_BNRUSA56();
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
     init_chunk_IQV4QXJQ();
-    init_chunk_ERDU4TUY();
-    init_chunk_VGVEPWZ5();
+    init_chunk_C6J7BW7L();
+    init_chunk_3SUNX2SD();
     init_chunk_J2UGXKZG();
     init_chunk_IEX4FIGA();
     init_chunk_KHP4LHG4();
@@ -12226,8 +12226,8 @@ var init_ProspectiveMemoryManager_EST6XGXD = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-LOJOB3LL.js
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-7G7ZGDGR.js
+init_chunk_3SUNX2SD();
 var AbortError = class extends KnowledgeGraphError {
   /**
    * Create an abort error.
@@ -12431,8 +12431,8 @@ var DeterministicJudge = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-JOLVZFL5.js
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-G5IBO2PP.js
+init_chunk_3SUNX2SD();
 var INTERACTION_KINDS = ["model", "tool_call", "tool_output", "note", "feedback"];
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-5753UNHT.js
@@ -12591,8 +12591,8 @@ async function writeAll(fd, content) {
   }
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-5OZFOCEC.js
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-QHHOYO7U.js
+init_chunk_3SUNX2SD();
 init_chunk_XFQ3APGA();
 import { createHash } from "crypto";
 import { promises as fs3 } from "fs";
@@ -13128,8 +13128,8 @@ async function readMarkerHashes(path6) {
   return (await readMarkerFile(path6))?.skills ?? {};
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-JR4TT2TA.js
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-PN2VPNNR.js
+init_chunk_3SUNX2SD();
 var KEY_SOURCE = "[A-Za-z][\\w-]*";
 var KEY_PATTERN = new RegExp(`^${KEY_SOURCE}$`);
 var SEGMENT_PATTERN = new RegExp(`^${KEY_SOURCE}:\\s+\\S`);
@@ -13160,8 +13160,8 @@ var AMR_COMMIT_MESSAGE_MAX_CHARS = 500;
 var RELATION_TYPE = /^[^\s[\]\\\x00-\x1f\x7f]+$/;
 var RELATION_BULLET = new RegExp(`^(${RELATION_TYPE.source.slice(1, -1)})\\s+\\[\\[([^[\\]\\n]+)\\]\\]$`);
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-YB33JB5F.js
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-376IPQ7I.js
+init_chunk_3SUNX2SD();
 init_chunk_J2UGXKZG();
 var DEFAULT_MAX_BYTES = 64 * 1024;
 var MAX_TEXT_CHARS = 2e5;
@@ -13261,12 +13261,12 @@ var exportSchema = z.object({ apply: z.boolean().optional(), types: typesSchema,
 var importSchema = z.object({ apply: z.boolean().optional(), mode: modeSchema }).strict();
 var commitSchema = z.object({ message: z.string().min(1).max(AMR_COMMIT_MESSAGE_MAX_CHARS) }).strict();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-3TZT2FYS.js
-init_chunk_JYUT3XOK();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-YQTBDF7S.js
+init_chunk_BNRUSA56();
 init_chunk_DUES3PZO();
 init_chunk_ZARZXP7X();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_XFQ3APGA();
 import { createWriteStream } from "fs";
 import { createHash as createHash2, randomUUID as randomUUID2 } from "crypto";
@@ -15966,9 +15966,9 @@ var IOManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-IGDZH7CT.js
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-6PSUCYHD.js
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 var DELTA_METHODS = [
   "appendEntities",
   "appendRelations",
@@ -16342,12 +16342,12 @@ var BatchTransaction = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-LJ4VGPIX.js
-init_chunk_CD6HDVV4();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-EWW4I4AI.js
+init_chunk_2P6MFIVX();
 init_chunk_SRQXD335();
 init_chunk_ZARZXP7X();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_J2UGXKZG();
 import { promises as fs33 } from "fs";
 import { dirname as dirname23 } from "path";
@@ -19290,8 +19290,8 @@ function createStorageFromPath(path6) {
 }
 registerSQLiteStorage(SQLiteStorage);
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-MVVFLKXD.js
-init_chunk_ERDU4TUY();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-IJRJ53PI.js
+init_chunk_C6J7BW7L();
 var LOOKFOR_DESCRIPTOR_OBSERVATION_CHARS = 200;
 var DEFAULT_ALL_PATHS_MAX_PATHS = 1e3;
 var DEFAULT_ALL_PATHS_MAX_EXPANSIONS = 1e5;
@@ -20276,7 +20276,7 @@ var GraphTraversal = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-ENKALJSS.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-ALBOAPHC.js
 init_chunk_SRQXD335();
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-K2SWE5FF.js
@@ -20346,10 +20346,10 @@ async function deleteRecordsByKey(load, save, keyOf, key) {
   return true;
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-ENKALJSS.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-ALBOAPHC.js
 init_chunk_IQV4QXJQ();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_J2UGXKZG();
 import { promises as fs6 } from "fs";
 import { promises as fs24 } from "fs";
@@ -30384,16 +30384,16 @@ var SpellChecker = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-R6CWSFOJ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-Z3J4XE56.js
 init_chunk_JLTK3ZQB();
-init_chunk_ASKAUDSO();
+init_chunk_DQQIAZ6B();
 init_chunk_OJBBVCJQ();
-init_chunk_CD6HDVV4();
+init_chunk_2P6MFIVX();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-HPTRB4BL.js
-init_chunk_JYUT3XOK();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-E4ZYE7XP.js
+init_chunk_BNRUSA56();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_J2UGXKZG();
 function halfLifeFactor(ageHours, halfLifeHours) {
   return Math.exp(-(Math.LN2 / halfLifeHours) * ageHours);
@@ -31296,11 +31296,11 @@ var ObservationNormalizer = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-R6CWSFOJ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-Z3J4XE56.js
 init_chunk_TPE3DCV2();
-init_chunk_JYUT3XOK();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_BNRUSA56();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_J2UGXKZG();
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-NSHIRPJE.js
@@ -31323,7 +31323,7 @@ var PG_BUILT_IN_RELATIONS = [
   "CONVERGES_TO"
 ];
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-R6CWSFOJ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-Z3J4XE56.js
 init_chunk_XFQ3APGA();
 import { EventEmitter } from "events";
 import { EventEmitter as EventEmitter2 } from "events";
@@ -35279,8 +35279,8 @@ var ContextWindowManager = class _ContextWindowManager {
     let projectContextTokens = 0;
     if (options.projectId) {
       try {
-        const { ProjectContextManager: ProjectContextManager2 } = await Promise.resolve().then(() => (init_ProjectContextManager_PY52IOC3(), ProjectContextManager_PY52IOC3_exports));
-        const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_7IDXIZWM(), EntityManager_7IDXIZWM_exports));
+        const { ProjectContextManager: ProjectContextManager2 } = await Promise.resolve().then(() => (init_ProjectContextManager_LART7XX4(), ProjectContextManager_LART7XX4_exports));
+        const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_DLHAUVAL(), EntityManager_DLHAUVAL_exports));
         const concreteStorage = this.storage;
         const pcm = new ProjectContextManager2(
           concreteStorage,
@@ -35299,8 +35299,8 @@ var ContextWindowManager = class _ContextWindowManager {
     let l0 = "";
     try {
       const { ProfileManager: ProfileManager2 } = await Promise.resolve().then(() => (init_ProfileManager_4MLX6O3L(), ProfileManager_4MLX6O3L_exports));
-      const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_7IDXIZWM(), EntityManager_7IDXIZWM_exports));
-      const { ObservationManager: ObservationManager2 } = await Promise.resolve().then(() => (init_ObservationManager_CF5D3PNP(), ObservationManager_CF5D3PNP_exports));
+      const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_DLHAUVAL(), EntityManager_DLHAUVAL_exports));
+      const { ObservationManager: ObservationManager2 } = await Promise.resolve().then(() => (init_ObservationManager_37C2PSTP(), ObservationManager_37C2PSTP_exports));
       const concreteStorage = this.storage;
       const pm = new ProfileManager2(
         concreteStorage,
@@ -57355,17 +57355,17 @@ function sidecarPath(storageFilePath, suffix, ext = ".jsonl") {
   return path3.join(dir, `${basename6}${suffix}${ext}`);
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-XEABLKFS.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-26IUKA7B.js
 init_chunk_RKJ4BNVS();
-init_chunk_ASKAUDSO();
-init_chunk_RRT3RLW7();
+init_chunk_DQQIAZ6B();
+init_chunk_B5LCF6FA();
 init_chunk_SRQXD335();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-UYE52CST.js
-init_chunk_JYUT3XOK();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-2FTUVKKV.js
+init_chunk_BNRUSA56();
 init_chunk_ZARZXP7X();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 import { promises as fs8 } from "fs";
 import { randomUUID as randomUUID19, createHash as createHash7 } from "crypto";
 import * as fs25 from "fs/promises";
@@ -59003,11 +59003,11 @@ var ArchiveManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-XEABLKFS.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-26IUKA7B.js
 init_chunk_TPE3DCV2();
-init_chunk_JYUT3XOK();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_BNRUSA56();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_J2UGXKZG();
 import { createHash as createHash8 } from "crypto";
 import { promises as fs9 } from "fs";
@@ -60042,6 +60042,9 @@ var AgentMemoryFacade = class {
    * ranks candidates through the hybrid search manager once at construction.
    * The hybrid manager is not built while the switch is off.
    *
+   * The manager always has a summarizer: the default `SummarizationService`, which extracts
+   * sentences locally. A retrieval with `summarizeExcluded: true` gets `excludedSummary`.
+   *
    * This getter covers only this context's instance. `AgentMemoryManager`
    * builds its own ContextWindowManager and does not use this switch.
    */
@@ -60058,6 +60061,7 @@ var AgentMemoryFacade = class {
           enforceDiversity: readEnvLooseFlag("MEMORY_CONTEXT_ENFORCE_DIVERSITY", true)
         }
       );
+      manager.setSummarizer(new SummarizationService());
       if (readEnvLooseFlag("MEMORY_CONTEXT_HYBRID_RANKING", false)) {
         manager.setHybridSearch(this.deps.getHybridSearchManager());
       }
@@ -62102,9 +62106,9 @@ var ManagerContext = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-PRD5BFJM.js
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-J3LJEPAX.js
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 var ReflectionManager = class {
   constructor(hybridSearch, analyzer) {
     this.hybridSearch = hybridSearch;
@@ -62299,11 +62303,11 @@ var ReflectionManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-XZ2ML2PD.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-MV776PB6.js
 init_chunk_JLTK3ZQB();
 init_chunk_SRQXD335();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_XFQ3APGA();
 import { randomUUID as randomUUID23 } from "crypto";
 var NoOpDistillationPolicy = class {
@@ -63456,10 +63460,10 @@ var VerdictListSchema = z.array(
 // node_modules/@danielsimonjr/memoryjs/dist/index.js
 init_chunk_RKJ4BNVS();
 init_chunk_JLTK3ZQB();
-init_chunk_ASKAUDSO();
-init_chunk_RRT3RLW7();
+init_chunk_DQQIAZ6B();
+init_chunk_B5LCF6FA();
 init_chunk_OJBBVCJQ();
-init_chunk_CD6HDVV4();
+init_chunk_2P6MFIVX();
 init_chunk_SRQXD335();
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-WE7HALOE.js
@@ -63468,12 +63472,12 @@ var EMPTY_SNAPSHOT = Object.freeze({});
 
 // node_modules/@danielsimonjr/memoryjs/dist/index.js
 init_chunk_TPE3DCV2();
-init_chunk_JYUT3XOK();
+init_chunk_BNRUSA56();
 init_chunk_DUES3PZO();
 init_chunk_ZARZXP7X();
 init_chunk_IQV4QXJQ();
-init_chunk_ERDU4TUY();
-init_chunk_VGVEPWZ5();
+init_chunk_C6J7BW7L();
+init_chunk_3SUNX2SD();
 init_chunk_J2UGXKZG();
 init_chunk_XFQ3APGA();
 init_chunk_IEX4FIGA();
@@ -100280,7 +100284,7 @@ var toolDefinitions = [
   },
   {
     name: "retrieve_context",
-    description: "Select agent memories (working, episodic, semantic) that fit a token budget, by salience. Returns the memories, the token counts, the excluded memories with the reason, and suggestions. maxSlots caps the number of selected memories. composeHops 1 adds the one-hop neighbours of the top query results; it has an effect only with queryText and when the server sets MEMORY_CONTEXT_HYBRID_RANKING, else the order is by salience. summarizeExcluded true is refused: the server has no summarizer.",
+    description: "Select agent memories (working, episodic, semantic) that fit a token budget, by salience. Returns the memories, the token counts, the excluded memories with the reason, and suggestions. maxSlots caps the number of selected memories. composeHops 1 adds the one-hop neighbours of the top query results; it has an effect only with queryText and when the server sets MEMORY_CONTEXT_HYBRID_RANKING, else the order is by salience. summarizeExcluded true adds excludedSummary, a local sentence-extraction summary of the excluded memories (no model call).",
     inputSchema: {
       type: "object",
       properties: {
@@ -100294,7 +100298,7 @@ var toolDefinitions = [
         minSalience: { type: "number", minimum: 0, maximum: 1, description: "Lowest salience to include (default 0)" },
         maxSlots: { type: "integer", minimum: 0, description: "Largest number of memories to select" },
         composeHops: { type: "integer", enum: [0, 1], description: "1 adds one-hop neighbours of the top query results" },
-        summarizeExcluded: { type: "boolean", description: "Refused when true: the server has no summarizer" },
+        summarizeExcluded: { type: "boolean", description: "Add excludedSummary, a local summary of the excluded memories" },
         includeWorkingMemory: { type: "boolean", description: "Include working memories (default true)" },
         includeEpisodicRecent: { type: "boolean", description: "Include recent episodic memories (default true)" },
         includeSemanticRelevant: { type: "boolean", description: "Include relevant semantic memories (default true)" },
@@ -103335,9 +103339,6 @@ var toolHandlers = {
       includeSemanticRelevant: external_exports.boolean().optional(),
       profile: external_exports.enum(["default", "planning", "incident", "handoff", "review", "lookup", "synthesis"]).optional()
     }).strict(), "Invalid retrieve_context arguments");
-    if (a.summarizeExcluded) {
-      throw new Error("summarizeExcluded is not supported: the server has no summarizer");
-    }
     const { queryText, currentTask, currentSession, recentEntities, userIntent, ...rest } = a;
     const pkg = await ctx.contextWindowManager.retrieveForContext({
       ...rest,

@@ -4220,7 +4220,7 @@ Get a `ContextWindowManager` profile configuration (salience weights, retrieval 
 
 ### retrieve_context
 
-Select the agent memories (working, episodic, semantic) that fit a token budget, by salience. The tool returns the `ContextPackage` of memoryjs: the memories, the token counts, the excluded memories with the reason, and suggestions. `maxSlots` caps the number of selected memories. `composeHops: 1` adds the one-hop neighbours of the top query results. It has an effect only with `queryText` and when the server sets `MEMORY_CONTEXT_HYBRID_RANKING`. Otherwise the order is by salience. The tool refuses `summarizeExcluded: true`, because the server has no summarizer.
+Select the agent memories (working, episodic, semantic) that fit a token budget, by salience. The tool returns the `ContextPackage` of memoryjs: the memories, the token counts, the excluded memories with the reason, and suggestions. `maxSlots` caps the number of selected memories. `composeHops: 1` adds the one-hop neighbours of the top query results. It has an effect only with `queryText` and when the server sets `MEMORY_CONTEXT_HYBRID_RANKING`. Otherwise the order is by salience. `summarizeExcluded: true` adds `excludedSummary`: a summary of the excluded memories, made locally by sentence extraction. No model is called.
 
 **Parameters:**
 ```typescript

@@ -67,7 +67,7 @@
     "tools:build": "cd tools/chunking-for-files && npm run build && cd ../compress-for-context && npm run build && cd ../migrate-from-jsonl-to-sqlite && npm run build"
   },
   "dependencies": {
-    "@danielsimonjr/memoryjs": "^5.2.0",
+    "@danielsimonjr/memoryjs": "^5.3.1",
     "@modelcontextprotocol/server": "^2.0.0",
     "zod": "^4.6.5"
   },

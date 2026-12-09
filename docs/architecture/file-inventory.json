@@ -97,7 +97,7 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3702
+      "loc": 3698
     },
     {
       "file": "src/server/validation.ts",
@@ -307,7 +307,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 69
+      "loc": 72
     },
     {
       "file": "tests/e2e/tools/role-profile-tools.test.ts",
