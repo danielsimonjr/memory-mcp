@@ -854,7 +854,7 @@ memory-mcp/
 ### Dependencies
 
 **Production** (3 direct deps — everything else is transitive via memoryjs):
-- `@danielsimonjr/memoryjs`: ^5.2.0 — knowledge graph engine (storage, managers, search, embeddings, RBAC, OCC, bitemporal, causal, etc.)
+- `@danielsimonjr/memoryjs`: ^5.3.1 — knowledge graph engine (storage, managers, search, embeddings, RBAC, OCC, bitemporal, causal, etc.)
 - `@modelcontextprotocol/server`: ^2.0.0 — MCP protocol implementation (`Server` and the stdio transport)
 - `zod`: ^4.6.5 — runtime input validation (schemas re-exported from memoryjs)
 

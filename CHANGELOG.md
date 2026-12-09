@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.2.0] - 2026-12-09
+
 ### Changed
 
 - `retrieve_context` accepts `summarizeExcluded: true` and returns `excludedSummary`. memoryjs 5.3.1 gives the context window manager a local sentence-extraction summarizer (no model call). The dependency moves to `^5.3.1`.
