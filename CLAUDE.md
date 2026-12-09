@@ -209,12 +209,7 @@ The maintainer publishes the package from the maintainer's own machine. No workf
 
 A local publish has no provenance attestation. For a release published this way, `npm view <name>@X.Y.Z dist.attestations` returns nothing.
 
-The same tree ships under two names at the same version:
-
-- `@danielsimonjr/memory-mcp`: the `name` in `package.json`.
-- `@danielsimonjr/enhanced-memory-mcp`: the legacy name.
-
-Publish both names for every release. The legacy tarball is the primary tarball with one change: the `name` field. `TODO.md` holds the open decision about the legacy name.
+The package is `@danielsimonjr/memory-mcp`, the `name` in `package.json`. The legacy name `@danielsimonjr/enhanced-memory-mcp` is deprecated on npm, and its message points to `@danielsimonjr/memory-mcp`. Do not publish the legacy name.
 
 ### Protection of a local publish
 
@@ -275,15 +270,13 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
 
     The command `git status --porcelain` must print nothing.
 
-11. Check the tag and both names.
+11. Check the tag and the name.
 
     ```bash
-    bun run check:release vX.Y.Z --name @danielsimonjr/memory-mcp --name @danielsimonjr/enhanced-memory-mcp
+    bun run check:release vX.Y.Z
     ```
 
-    After a partial publish, pass only the name that is missing.
-
-12. Run the gate, pack the tarball and publish the primary name. Sign in to npm with an account that can publish the scope.
+12. Run the gate, pack the tarball and publish it. Sign in to npm with an account that can publish the scope.
 
     ```bash
     bun run release:gate
@@ -291,40 +284,28 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
     npm publish ./danielsimonjr-memory-mcp-X.Y.Z.tgz --ignore-scripts --access public
     ```
 
-13. Publish the legacy name. Unpack the primary tarball, change only `name`, pack again and publish.
+13. Read the registry back. The command must print the version `X.Y.Z`. The registry processes a new version after `npm publish` returns, so the version can read as not found for some minutes. Repeat the command until it prints the version.
 
     ```bash
-    mkdir ../legacy && tar -xzf danielsimonjr-memory-mcp-X.Y.Z.tgz -C ../legacy && cd ../legacy/package
-    npm pkg set name=@danielsimonjr/enhanced-memory-mcp
-    npm pack --ignore-scripts
-    npm publish ./danielsimonjr-enhanced-memory-mcp-X.Y.Z.tgz --ignore-scripts --access public
-    cd ../../release
+    npm view @danielsimonjr/memory-mcp@X.Y.Z version dist.integrity dist.fileCount --prefer-online
     ```
 
-14. Read the registry back for both names. Each command must print the version `X.Y.Z`.
+14. Compare `dist.integrity` with the sha512 of the tarball that you published.
 
     ```bash
-    npm view @danielsimonjr/memory-mcp@X.Y.Z version dist.integrity dist.fileCount
-    npm view @danielsimonjr/enhanced-memory-mcp@X.Y.Z version dist.integrity dist.fileCount
+    node -e "const c=require('node:crypto'),f=require('node:fs');for(const p of process.argv.slice(1))console.log(p,'sha512-'+c.createHash('sha512').update(f.readFileSync(p)).digest('base64'))" ./danielsimonjr-memory-mcp-X.Y.Z.tgz
     ```
 
-15. Compare each `dist.integrity` with the sha512 of the tarball that you published.
+15. Install the published package in an empty folder that has its own `package.json`. Start it once. The reply must hold `"version":"X.Y.Z"` in `serverInfo`.
 
     ```bash
-    node -e "const c=require('node:crypto'),f=require('node:fs');for(const p of process.argv.slice(1))console.log(p,'sha512-'+c.createHash('sha512').update(f.readFileSync(p)).digest('base64'))" ./danielsimonjr-memory-mcp-X.Y.Z.tgz ../legacy/package/danielsimonjr-enhanced-memory-mcp-X.Y.Z.tgz
-    ```
-
-16. Install each published package in an empty folder that has its own `package.json`. Start it once. Each reply must hold `"version":"X.Y.Z"` in `serverInfo`.
-
-    ```bash
-    for name in @danielsimonjr/memory-mcp @danielsimonjr/enhanced-memory-mcp; do
-      dir=../verify-$(basename "$name") && mkdir "$dir" && (cd "$dir" && npm init -y && npm install "$name@X.Y.Z" &&
+    name=@danielsimonjr/memory-mcp
+    mkdir ../verify && (cd ../verify && npm init -y && npm install --prefer-online "$name@X.Y.Z" &&
         printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"verify","version":"0"}}}' |
         MEMORY_FILE_PATH=./memory.jsonl node "node_modules/$name/dist/index.js")
-    done
     ```
 
-17. Create the GitHub release. The notes are the `[X.Y.Z]` section of `CHANGELOG.md`.
+16. Create the GitHub release. The notes are the `[X.Y.Z]` section of `CHANGELOG.md`.
 
     ```bash
     awk '/^## \[X.Y.Z\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > ../release-notes.md
