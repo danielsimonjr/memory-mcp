@@ -2281,10 +2281,6 @@ export const toolHandlers: Record<string, ToolHandler> = {
       includeSemanticRelevant: z.boolean().optional(),
       profile: z.enum(['default', 'planning', 'incident', 'handoff', 'review', 'lookup', 'synthesis']).optional(),
     }).strict(), 'Invalid retrieve_context arguments');
-    // memoryjs wires no summarizer, so the flag would be ignored without a word.
-    if (a.summarizeExcluded) {
-      throw new Error('summarizeExcluded is not supported: the server has no summarizer');
-    }
     const { queryText, currentTask, currentSession, recentEntities, userIntent, ...rest } = a;
     const pkg = await ctx.contextWindowManager.retrieveForContext({
       ...rest,

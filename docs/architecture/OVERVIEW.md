@@ -180,7 +180,7 @@ The claims below and the generated reports in this directory come from `repo-too
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 76 | repo-tools map (whole repository) |
-| totalLinesOfCode | 25406 | repo-tools map (whole repository) |
+| totalLinesOfCode | 25405 | repo-tools map (whole repository) |
 | totalExports | 94 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 6 | repo-tools map (whole repository) |

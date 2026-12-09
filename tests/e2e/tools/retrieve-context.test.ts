@@ -56,10 +56,13 @@ describe('retrieve_context tool', () => {
     expect(r.isError).toBe(true);
   });
 
-  it('refuses summarizeExcluded true, because no summarizer is wired', async () => {
-    const r = await handleToolCall('retrieve_context', { maxTokens: 2000, summarizeExcluded: true }, manager);
-    expect(r.isError).toBe(true);
-    expect(r.content[0].text).toMatch(/summarizeExcluded/);
+  it('summarizes the excluded memories when summarizeExcluded is true', async () => {
+    const r = await handleToolCall('retrieve_context', { maxTokens: 2000, maxSlots: 1, summarizeExcluded: true }, manager);
+    expect(r.isError).toBeUndefined();
+    const pkg = parse(r);
+    expect(pkg.memories.length).toBe(1);
+    expect(typeof pkg.excludedSummary).toBe('string');
+    expect(pkg.excludedSummary.length).toBeGreaterThan(0);
   });
 
   it('rejects an unknown profile', async () => {

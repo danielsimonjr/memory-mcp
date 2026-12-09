@@ -55,7 +55,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 89 |
 | `src/server/responseCompressor.ts` | @danielsimonjr/memory-mcp | src | reachable | 183 |
 | `src/server/toolDefinitions.ts` | @danielsimonjr/memory-mcp | src | reachable | 3749 |
-| `src/server/toolHandlers.ts` | @danielsimonjr/memory-mcp | src | reachable | 3702 |
+| `src/server/toolHandlers.ts` | @danielsimonjr/memory-mcp | src | reachable | 3698 |
 | `src/server/validation.ts` | @danielsimonjr/memory-mcp | src | reachable | 44 |
 | `tests/e2e/tools/advanced-tools.test.ts` | (root) | tests | test | 538 |
 | `tests/e2e/tools/artifact-tools.test.ts` | (root) | tests | test | 291 |
@@ -85,7 +85,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/e2e/tools/project-scope-tools.test.ts` | (root) | tests | test | 119 |
 | `tests/e2e/tools/ref-index-tools.test.ts` | (root) | tests | test | 285 |
 | `tests/e2e/tools/relation-tools.test.ts` | (root) | tests | test | 529 |
-| `tests/e2e/tools/retrieve-context.test.ts` | (root) | tests | test | 69 |
+| `tests/e2e/tools/retrieve-context.test.ts` | (root) | tests | test | 72 |
 | `tests/e2e/tools/role-profile-tools.test.ts` | (root) | tests | test | 171 |
 | `tests/e2e/tools/session-tools.test.ts` | (root) | tests | test | 289 |
 | `tests/e2e/tools/spell-correction-tools.test.ts` | (root) | tests | test | 85 |

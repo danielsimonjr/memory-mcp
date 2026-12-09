@@ -2379,7 +2379,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'retrieve_context',
-    description: 'Select agent memories (working, episodic, semantic) that fit a token budget, by salience. Returns the memories, the token counts, the excluded memories with the reason, and suggestions. maxSlots caps the number of selected memories. composeHops 1 adds the one-hop neighbours of the top query results; it has an effect only with queryText and when the server sets MEMORY_CONTEXT_HYBRID_RANKING, else the order is by salience. summarizeExcluded true is refused: the server has no summarizer.',
+    description: 'Select agent memories (working, episodic, semantic) that fit a token budget, by salience. Returns the memories, the token counts, the excluded memories with the reason, and suggestions. maxSlots caps the number of selected memories. composeHops 1 adds the one-hop neighbours of the top query results; it has an effect only with queryText and when the server sets MEMORY_CONTEXT_HYBRID_RANKING, else the order is by salience. summarizeExcluded true adds excludedSummary, a local sentence-extraction summary of the excluded memories (no model call).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2393,7 +2393,7 @@ export const toolDefinitions: ToolDefinition[] = [
         minSalience: { type: 'number', minimum: 0, maximum: 1, description: 'Lowest salience to include (default 0)' },
         maxSlots: { type: 'integer', minimum: 0, description: 'Largest number of memories to select' },
         composeHops: { type: 'integer', enum: [0, 1], description: '1 adds one-hop neighbours of the top query results' },
-        summarizeExcluded: { type: 'boolean', description: 'Refused when true: the server has no summarizer' },
+        summarizeExcluded: { type: 'boolean', description: 'Add excludedSummary, a local summary of the excluded memories' },
         includeWorkingMemory: { type: 'boolean', description: 'Include working memories (default true)' },
         includeEpisodicRecent: { type: 'boolean', description: 'Include recent episodic memories (default true)' },
         includeSemanticRelevant: { type: 'boolean', description: 'Include relevant semantic memories (default true)' },
