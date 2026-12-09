@@ -1,11 +1,11 @@
 {
-  "totalFiles": 75,
+  "totalFiles": 76,
   "byDisposition": {
     "reachable": 4,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 58,
+    "test": 59,
     "tool": 10,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 10,
     "src": 6,
-    "tests": 58,
+    "tests": 59,
     "config": 1
   },
   "byPackage": {
-    "(root)": 69,
+    "(root)": 70,
     "@danielsimonjr/memory-mcp": 6
   },
   "files": [
@@ -90,14 +90,14 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3723
+      "loc": 3749
     },
     {
       "file": "src/server/toolHandlers.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3672
+      "loc": 3702
     },
     {
       "file": "src/server/validation.ts",
@@ -301,6 +301,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 529
+    },
+    {
+      "file": "tests/e2e/tools/retrieve-context.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 69
     },
     {
       "file": "tests/e2e/tools/role-profile-tools.test.ts",

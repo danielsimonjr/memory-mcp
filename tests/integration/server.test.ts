@@ -56,7 +56,7 @@ describe('MCPServer Integration', () => {
   });
 
   describe('Tool Registration', () => {
-    it('should have 242 tool definitions available', () => {
+    it('should have 243 tool definitions available', () => {
       // Phase 4 Sprint 9: Added 4 graph algorithm tools (find_shortest_path, find_all_paths, get_connected_components, get_centrality)
       // Phase 4 Sprint 12: Added 3 semantic search tools (semantic_search, find_similar_entities, index_embeddings)
       // Phase 10 Sprint 4: Added search_auto tool
@@ -99,7 +99,7 @@ describe('MCPServer Integration', () => {
       //   Relation Consolidation (analyze_relation_duplicates, consolidate_relations),
       //   Agent Reflection (create_reflection, list_reflections,
       //   get_relevant_reflections, archive_reflection).
-      expect(toolDefinitions).toHaveLength(242);
+      expect(toolDefinitions).toHaveLength(243);
     });
 
     it('should have matching handlers for all definitions', async () => {

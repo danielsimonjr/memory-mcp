@@ -5,6 +5,10 @@ holds only what is still outstanding.
 
 ## Open
 
+- [x] **Add a `retrieve_context` tool for budgeted context retrieval.** memoryjs has
+      `retrieveForContext` with `maxSlots`, `composeHops` and `summarizeExcluded`; no tool exposes it.
+      Phase 1: the tool. `summarizeExcluded: true` is refused, because memoryjs wires no summarizer.
+
 - [x] **The publish workflow could only fail: it is removed, and the package is published from the
       maintainer's own machine.** `.github/workflows/publish.yml` ran on every pushed `v*` tag and
       stopped in its first step, because the repository holds no `NPM` secret. It was red on `v12.9.1`,

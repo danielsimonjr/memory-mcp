@@ -2,7 +2,7 @@ metadata:
   name: '@danielsimonjr/memory-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 75
+  totalFiles: 76
   totalModules: 4
   totalExports: 94
 modules:
@@ -617,6 +617,20 @@ modules:
             - handleToolCall
           typeOnly: false
       exports: []
+    tests/e2e/tools/retrieve-context.test.ts:
+      externalDependencies:
+        - '@danielsimonjr/memoryjs'
+        - vitest
+      nodeDependencies:
+        - fs
+        - os
+        - path
+      internalDependencies:
+        - file: src/server/toolHandlers.ts
+          imports:
+            - handleToolCall
+          typeOnly: false
+      exports: []
     tests/e2e/tools/role-profile-tools.test.ts:
       externalDependencies:
         - '@danielsimonjr/memoryjs'
@@ -1128,10 +1142,10 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 75
-  totalSourceFiles: 75
+  totalTypeScriptFiles: 76
+  totalSourceFiles: 76
   totalModules: 4
-  totalLinesOfCode: 25281
+  totalLinesOfCode: 25406
   totalExports: 94
   entryRoots: 2
   reachableFiles: 6

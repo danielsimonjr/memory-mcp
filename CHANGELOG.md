@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `retrieve_context` (243 tools): budgeted context retrieval through `ContextWindowManager.retrieveForContext` of memoryjs, with `maxSlots`, `composeHops` and the salience context fields. The tool refuses `summarizeExcluded: true`, because memoryjs wires no summarizer and would ignore the flag. `composeHops` has an effect only with `queryText` and `MEMORY_CONTEXT_HYBRID_RANKING`; the tool description says so.
+
 ### CI
 
 - **Behaviour change:** `.github/workflows/claude.yml` authenticates `claude-code-action` with `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}` (the Claude subscription) in place of `anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}`. The workflow no longer bills the Anthropic API. The repository needs the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN`).

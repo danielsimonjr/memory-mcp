@@ -100278,6 +100278,32 @@ var toolDefinitions = [
       additionalProperties: false
     }
   },
+  {
+    name: "retrieve_context",
+    description: "Select agent memories (working, episodic, semantic) that fit a token budget, by salience. Returns the memories, the token counts, the excluded memories with the reason, and suggestions. maxSlots caps the number of selected memories. composeHops 1 adds the one-hop neighbours of the top query results; it has an effect only with queryText and when the server sets MEMORY_CONTEXT_HYBRID_RANKING, else the order is by salience. summarizeExcluded true is refused: the server has no summarizer.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        maxTokens: { type: "integer", minimum: 1, description: "Token budget for the selected memories" },
+        queryText: { type: "string", description: "Query that the memories must be relevant to" },
+        currentTask: { type: "string", description: "Current task, for salience" },
+        currentSession: { type: "string", description: "Current session ID, for salience" },
+        recentEntities: { type: "array", items: { type: "string" }, description: "Names of entities used recently, for salience" },
+        userIntent: { type: "string", description: "Intent of the user, for salience" },
+        mustInclude: { type: "array", items: { type: "string" }, description: "Entity names to include whatever their salience" },
+        minSalience: { type: "number", minimum: 0, maximum: 1, description: "Lowest salience to include (default 0)" },
+        maxSlots: { type: "integer", minimum: 0, description: "Largest number of memories to select" },
+        composeHops: { type: "integer", enum: [0, 1], description: "1 adds one-hop neighbours of the top query results" },
+        summarizeExcluded: { type: "boolean", description: "Refused when true: the server has no summarizer" },
+        includeWorkingMemory: { type: "boolean", description: "Include working memories (default true)" },
+        includeEpisodicRecent: { type: "boolean", description: "Include recent episodic memories (default true)" },
+        includeSemanticRelevant: { type: "boolean", description: "Include relevant semantic memories (default true)" },
+        profile: { type: "string", enum: ["default", "planning", "incident", "handoff", "review", "lookup", "synthesis"], description: "Context profile that sets the salience weights" }
+      },
+      required: ["maxTokens"],
+      additionalProperties: false
+    }
+  },
   // ==================== η.4.4 BITEMPORAL ENTITY TOOLS ====================
   {
     name: "invalidate_entity",
@@ -103290,6 +103316,34 @@ var toolHandlers = {
     const profileManager = ctx.contextWindowManager.getContextProfileManager();
     const profile = profileManager.getProfile(name);
     return formatToolResponse(profile);
+  },
+  retrieve_context: async (ctx, args) => {
+    const a = validateWithSchema2(args, external_exports.object({
+      maxTokens: external_exports.number().int().min(1),
+      queryText: external_exports.string().optional(),
+      currentTask: external_exports.string().optional(),
+      currentSession: external_exports.string().optional(),
+      recentEntities: external_exports.array(external_exports.string()).optional(),
+      userIntent: external_exports.string().optional(),
+      mustInclude: external_exports.array(external_exports.string()).optional(),
+      minSalience: external_exports.number().min(0).max(1).optional(),
+      maxSlots: external_exports.number().int().min(0).optional(),
+      composeHops: external_exports.union([external_exports.literal(0), external_exports.literal(1)]).optional(),
+      summarizeExcluded: external_exports.boolean().optional(),
+      includeWorkingMemory: external_exports.boolean().optional(),
+      includeEpisodicRecent: external_exports.boolean().optional(),
+      includeSemanticRelevant: external_exports.boolean().optional(),
+      profile: external_exports.enum(["default", "planning", "incident", "handoff", "review", "lookup", "synthesis"]).optional()
+    }).strict(), "Invalid retrieve_context arguments");
+    if (a.summarizeExcluded) {
+      throw new Error("summarizeExcluded is not supported: the server has no summarizer");
+    }
+    const { queryText, currentTask, currentSession, recentEntities, userIntent, ...rest } = a;
+    const pkg = await ctx.contextWindowManager.retrieveForContext({
+      ...rest,
+      context: { queryText, currentTask, currentSession, recentEntities, userIntent }
+    });
+    return formatToolResponse(pkg);
   },
   // ==================== η.4.4 BITEMPORAL ENTITY HANDLERS ====================
   invalidate_entity: async (ctx, args) => {

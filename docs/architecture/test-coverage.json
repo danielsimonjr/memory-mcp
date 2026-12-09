@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 6,
-    "totalTestFiles": 52,
+    "totalTestFiles": 53,
     "testedCount": 6,
     "untestedCount": 0,
     "coveragePercent": "100.0",
@@ -76,6 +76,7 @@
       "tests/e2e/tools/project-scope-tools.test.ts",
       "tests/e2e/tools/ref-index-tools.test.ts",
       "tests/e2e/tools/relation-tools.test.ts",
+      "tests/e2e/tools/retrieve-context.test.ts",
       "tests/e2e/tools/role-profile-tools.test.ts",
       "tests/e2e/tools/session-tools.test.ts",
       "tests/e2e/tools/spell-correction-tools.test.ts",
@@ -177,6 +178,9 @@
       "src/server/toolHandlers.ts"
     ],
     "tests/e2e/tools/relation-tools.test.ts": [
+      "src/server/toolHandlers.ts"
+    ],
+    "tests/e2e/tools/retrieve-context.test.ts": [
       "src/server/toolHandlers.ts"
     ],
     "tests/e2e/tools/role-profile-tools.test.ts": [
