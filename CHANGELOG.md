@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The legacy npm name `@danielsimonjr/enhanced-memory-mcp` is deprecated, and its message points to `@danielsimonjr/memory-mcp`. 13.2.0 is the last version of the legacy name. The release procedure in `CLAUDE.md` publishes one name and waits for the registry to process the version.
+
 ## [13.2.0] - 2026-12-09
 
 ### Changed

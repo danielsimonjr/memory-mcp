@@ -50,13 +50,13 @@ holds only what is still outstanding.
   range-only updates). `tools/*` keep their own `package-lock.json` files. Root `/package-lock.json`
   is gitignored so it cannot reappear by accident.
 
-- [ ] **Decide the fate of `@danielsimonjr/enhanced-memory-mcp`** (raised 2026-09-03). It was
+- [x] **Decide the fate of `@danielsimonjr/enhanced-memory-mcp`** (raised 2026-09-03). It was
       updated 0.7.0 -> 12.8.3 so consumers of the legacy name stop receiving a ten-month-old
       build, which leaves **two names shipping identical code**. Either accept the standing
       obligation to publish this package twice on every release, or run a one-time
       `npm deprecate` on the legacy name pointing at `@danielsimonjr/memory-mcp` and end it.
       `npm deprecate` is outward-facing -> the owner's call. Until decided, **a release that
-      publishes only `memory-mcp` re-creates the staleness this fixed.**
+      publishes only `memory-mcp` re-creates the staleness this fixed.** DONE 2026-12-09: `npm deprecate` on every version of the legacy name, message "Renamed: install @danielsimonjr/memory-mcp instead. This name receives no further releases." (read back on 0.7.0 and 13.2.0). The release procedure in CLAUDE.md publishes one name.
 
 - [ ] **Automate `bun.lock` on Dependabot PRs — this is now costing real time every cycle.**
       Carried forward from the lockfile-authority item resolved 2026-09-05: deleting the root
