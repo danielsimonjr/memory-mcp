@@ -70,6 +70,8 @@ describe('export_graph with restricted entities', () => {
       expect(text).toContain('SecretNote');
       expect(text).toContain('includeRestricted');
       expect(text).not.toContain('OpenNote');
+      // The refusal says that the read tools return the entity: the server has no read filter.
+      expect(text).toContain('read_graph');
     });
 
     it(`exports ${format} with includeRestricted: true`, async () => {

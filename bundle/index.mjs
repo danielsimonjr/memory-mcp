@@ -99370,7 +99370,7 @@ var toolDefinitions = [
         includeRestricted: {
           type: "boolean",
           default: false,
-          description: "Every format except json refuses an entity that has an access restriction (a visibility other than public, allowedRoles, a visibility window, or an owner with no visibility), because a reader of the file can drop the restriction. Set true to export such entities all the same, for example for a backup. The file then shows every exported entity to each reader."
+          description: "Every format except json refuses an entity that has an access restriction (a visibility other than public, allowedRoles, a visibility window, or an owner with no visibility), because a reader of the file can drop the restriction. Set true to export such entities all the same, for example for a backup. The file then shows every exported entity to each reader. The json format and the read tools (read_graph, open_nodes, search_nodes, visualize_graph) apply no visibility filter."
         }
       },
       required: ["format"],
@@ -100412,7 +100412,7 @@ var toolDefinitions = [
   },
   {
     name: "search_cross_agent",
-    description: "Search across agent memories with trust-weighted scoring and visibility filtering",
+    description: "Search across agent memories with trust-weighted scoring and visibility filtering. The requesting agent id is not authenticated: a client can pass any id.",
     inputSchema: {
       type: "object",
       properties: {
@@ -100426,7 +100426,7 @@ var toolDefinitions = [
   },
   {
     name: "set_memory_visibility",
-    description: "Set the visibility of a memory entity for multi-agent access control. Auto-promotes plain entities to AgentEntity (stamps agentId/memoryType/etc.) instead of failing silently. Supports these extensions: allowedRoles (role gate), visibleFrom/visibleUntil (time-window gate).",
+    description: "Set the visibility of a memory entity for the multi-agent tools. Auto-promotes plain entities to AgentEntity (stamps agentId/memoryType/etc.) instead of failing silently. Supports these extensions: allowedRoles (role gate), visibleFrom/visibleUntil (time-window gate). Only get_visible_memories and search_cross_agent apply visibility. read_graph, open_nodes, search_nodes, visualize_graph and a json export_graph return every entity to every client.",
     inputSchema: {
       type: "object",
       properties: {
@@ -100453,7 +100453,7 @@ var toolDefinitions = [
   },
   {
     name: "get_visible_memories",
-    description: "Get all memories visible to a specific agent based on visibility rules and trust levels",
+    description: "Get all memories visible to a specific agent based on visibility rules and trust levels. The agent id is not authenticated: a client can pass any id.",
     inputSchema: {
       type: "object",
       properties: {
@@ -101973,6 +101973,7 @@ function governedFailureStorage(ctx) {
     }
   });
 }
+var NO_READ_FILTER_NOTE = "The restriction applies to the format of the file only: read_graph, open_nodes, search_nodes, visualize_graph and a json export return the entity to every client of this server.";
 async function governedUpdates(ctx, updates) {
   if (updates.length === 0) return;
   const result = await ctx.batch((b) => {
@@ -102732,6 +102733,11 @@ var toolHandlers = {
       streaming,
       outputPath,
       includeRestricted
+    }).catch((error62) => {
+      if (error62 instanceof Error && /cannot be exported as/.test(error62.message)) {
+        error62.message += ` ${NO_READ_FILTER_NOTE}`;
+      }
+      throw error62;
     });
     if (result.streamed) {
       return formatToolResponse({
@@ -103533,7 +103539,8 @@ var toolHandlers = {
     const trustLevel = args.trustLevel !== void 0 ? validateWithSchema2(args.trustLevel, external_exports.number().min(0).max(1), "Invalid trustLevel") : 0.5;
     const capabilities = args.capabilities !== void 0 ? validateWithSchema2(args.capabilities, external_exports.array(external_exports.string()), "Invalid capabilities") : [];
     const amm = ctx.agentMemory();
-    amm.registerAgent(agentId, { name: agentId, type, trustLevel, capabilities });
+    await amm.multiAgentManager.registerAgent(agentId, { name: agentId, type, trustLevel, capabilities });
+    amm.emit("agent:registered", { agentId });
     return formatTextResponse(`Agent '${agentId}' registered (type: ${type}, trust: ${trustLevel})`);
   },
   search_cross_agent: async (ctx, args) => {

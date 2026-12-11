@@ -2470,7 +2470,7 @@ Export the knowledge graph in specified format.
 }
 ```
 
-Every format except `json` refuses an entity that has an access restriction: a visibility other than `public`, `allowedRoles`, a visibility window (`visibleFrom`, `visibleUntil`), or an owner (`agentId`) with no visibility. A reader of such a file can drop the restriction. The refusal is a tool error that names the first ten entities and the option, for example `Error: 1 restricted entity ("SecretNote") cannot be exported as csv: ... Pass includeRestricted: true to export them all the same.` The tool writes no file for a refused streamed export. Set `includeRestricted: true` to export every entity all the same, for example for a backup. The file then shows each exported entity to each reader. The `json` format always exports the restriction fields and needs no option.
+Every format except `json` refuses an entity that has an access restriction: a visibility other than `public`, `allowedRoles`, a visibility window (`visibleFrom`, `visibleUntil`), or an owner (`agentId`) with no visibility. A reader of such a file can drop the restriction. The refusal is a tool error that names the first ten entities and the option, for example `Error: 1 restricted entity ("SecretNote") cannot be exported as csv: ... Pass includeRestricted: true to export them all the same.` The tool writes no file for a refused streamed export. Set `includeRestricted: true` to export every entity all the same, for example for a backup. The file then shows each exported entity to each reader. The `json` format always exports the restriction fields and needs no option. The refusal adds that the read tools return the entity: the restriction applies to the format of the file only.
 
 **Returns:**
 ```typescript
@@ -3327,6 +3327,8 @@ Predict downstream effects of an action by walking the causal subgraph. Delegate
 
 ### set_memory_visibility (extended)
 
+Only `get_visible_memories` and `search_cross_agent` apply visibility, and they do not authenticate the agent id. `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph` and a `json` export return every entity to every client.
+
 `set_memory_visibility` also accepts a time window and a role gate:
 
 | Field | Type | Notes |
@@ -4127,7 +4129,7 @@ Register an agent for multi-agent operations with identity metadata. Unlike set_
 
 ### search_cross_agent
 
-Search across agent memories with trust-weighted scoring and visibility filtering
+Search across agent memories with trust-weighted scoring and visibility filtering. The requesting agent id is not authenticated: a client can pass any id.
 
 **Parameters:**
 ```typescript
@@ -4140,7 +4142,7 @@ Search across agent memories with trust-weighted scoring and visibility filterin
 
 ### get_visible_memories
 
-Get all memories visible to a specific agent based on visibility rules and trust levels
+Get all memories visible to a specific agent based on visibility rules and trust levels. The agent id is not authenticated: a client can pass any id.
 
 **Parameters:**
 ```typescript

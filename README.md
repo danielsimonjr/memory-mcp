@@ -728,6 +728,16 @@ With `MEMORY_GOVERNANCE_ENABLED=true`, each governed write asks the governance p
 - `set_governance_policy` only adds restrictions. It never lifts one.
 - The policy covers entities, relations and observations. It does not cover the side files that hold no entity: saved searches, tag aliases, the ref index, the search indexes and the reconstructive-memory snapshot.
 
+### Visibility
+
+Visibility is a filter of two multi-agent tools, not access control. A client passes any agent id, and no tool checks it.
+
+| Tool | Applies visibility |
+|------|--------------------|
+| `get_visible_memories`, `search_cross_agent` | Yes |
+| `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph`, `export_graph` (`json`) | No: every entity goes to every client |
+| `export_graph` (other formats) | Refuses a restricted entity unless `includeRestricted: true` |
+
 ### Storage Backends
 
 | Feature | JSONL (Default) | SQLite (better-sqlite3) |

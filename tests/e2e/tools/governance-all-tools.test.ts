@@ -35,7 +35,7 @@ const GOVERNED = [
 ];
 
 /** Governed tools that report success under a deny policy: the denied write is skipped, not refused. */
-const SKIPS_UNDER_DENY = new Set(['register_agent', 'consolidate_relations']);
+const SKIPS_UNDER_DENY = new Set(['consolidate_relations']);
 
 /** Tools that write a side file that holds no entity. The policy does not cover these files. */
 const SIDE_FILE: Record<string, RegExp> = {

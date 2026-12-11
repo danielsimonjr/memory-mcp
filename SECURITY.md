@@ -115,6 +115,8 @@ Please report through Anthropic's official channels:
 - No user authentication/authorization
 - Local file access only (no cloud sync)
 - Memory file readable by any process with file access
+- Visibility (`set_memory_visibility`) is not access control. Only `get_visible_memories` and `search_cross_agent` apply it, and they take the agent id from the client without a check. `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph` and a `json` export return every entity to every client.
+- The governance policy is in memory and is shared by every client of one server. Only the operator can let a client restrict it (`MEMORY_GOVERNANCE_ADMIN_TOOLS=true`), and no client can lift a restriction. The policy does not cover the side files: saved searches, tag aliases, the ref index, the search indexes and the reconstructive-memory snapshot.
 
 ## Security Updates
 

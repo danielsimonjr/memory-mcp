@@ -199,7 +199,11 @@ function governedFailureStorage(ctx: ManagerContext): GraphStorage {
   });
 }
 
-type EntityUpdates = Parameters<ManagerContext['entityManager']['updateEntity']>[1];
+/** The read tools that apply no visibility filter, named in the refusal of `export_graph`. */
+const NO_READ_FILTER_NOTE = 'The restriction applies to the format of the file only: read_graph, open_nodes, '
+  + 'search_nodes, visualize_graph and a json export return the entity to every client of this server.';
+
+type EntityUpdates =Parameters<ManagerContext['entityManager']['updateEntity']>[1];
 
 /**
  * Write entity updates in one governed batch: every update or none.
@@ -1248,6 +1252,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
       streaming,
       outputPath,
       includeRestricted,
+    }).catch((error: unknown) => {
+      // The refusal must not suggest that the server hides the entity elsewhere: it does not.
+      if (error instanceof Error && /cannot be exported as/.test(error.message)) {
+        error.message += ` ${NO_READ_FILTER_NOTE}`;
+      }
+      throw error;
     });
 
     // Return streamed result with metadata
@@ -2242,7 +2252,10 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const trustLevel = args.trustLevel !== undefined ? validateWithSchema(args.trustLevel, z.number().min(0).max(1), 'Invalid trustLevel') : 0.5;
     const capabilities = args.capabilities !== undefined ? validateWithSchema(args.capabilities, z.array(z.string()), 'Invalid capabilities') : [];
     const amm = ctx.agentMemory();
-    amm.registerAgent(agentId, { name: agentId, type, trustLevel, capabilities });
+    // AgentMemoryManager.registerAgent does not wait for the write and logs a failure, so a refused
+    // or failed write was reported as success. The multi-agent manager returns the write.
+    await amm.multiAgentManager.registerAgent(agentId, { name: agentId, type, trustLevel, capabilities });
+    amm.emit('agent:registered', { agentId });
     return formatTextResponse(`Agent '${agentId}' registered (type: ${type}, trust: ${trustLevel})`);
   },
 

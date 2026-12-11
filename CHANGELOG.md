@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every tool call loads the storage first. In JSONL segment mode (`MEMORY_STORAGE_SEGMENT_COUNT` of 2 or more) and in mmap mode (`MEMORY_USE_MMAP=true`), `get_heuristic`, `get_decision`, `get_project_context` and `get_tool_affordance_stats` failed on a fresh context with `Storage ... is not loaded`.
 - `normalize_observations` with `persist` writes all changed entities in one batch, so a refused or failed write changes none of them.
 - `sbom.json` is regenerated for this version with the CycloneDX tool that the repository used. The release procedure in `CLAUDE.md` regenerates it.
+- `set_memory_visibility` stores `allowedRoles`, `visibleFrom` and `visibleUntil` when it promotes a plain entity. Those fields were lost on that path.
+- The refusal of `export_graph` for a restricted entity says that `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph` and a `json` export return the entity to every client. The descriptions of `set_memory_visibility`, `get_visible_memories`, `search_cross_agent` and `includeRestricted`, the README and `SECURITY.md` say which tools apply visibility. Visibility is not access control: no tool checks the agent id.
 - The refusal of `update_entity` for a bad window names its cause in the tool error. The error read `Invalid update data` only.
 - `diag`, `graph_size`, `reindex` and the snapshot tools of reconstructive memory read the path of the store from the public `getFilePath()` of the storage, not from a cast to a private field.
 
