@@ -211,17 +211,16 @@ describe('Entity Tools E2E', () => {
         expect(result.isError).toBe(true);
       });
 
-      it('should handle duplicate entity names in same batch', async () => {
-        // System deduplicates - only creates once
+      it('should reject duplicate entity names in same batch and name the duplicate', async () => {
+        // memoryjs 6 refuses a call that holds one name twice; it used to keep the first silently.
         const result = await handleToolCall('create_entities', {
           entities: [
             { name: 'Duplicate', entityType: 'test', observations: [] },
             { name: 'Duplicate', entityType: 'test', observations: [] }
           ]
         }, manager);
-        const data = parseResponse(result);
-        // Deduplication results in 1 entity
-        expect(data.length).toBeLessThanOrEqual(2);
+        expect(result.isError).toBe(true);
+        expect(result.content[0].text).toBe('Error: Entity "Duplicate" appears more than once in one call');
       });
 
       it('should handle duplicate entity names across batches', async () => {

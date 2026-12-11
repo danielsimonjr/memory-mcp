@@ -558,7 +558,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 | `predict_outcome` | Predict downstream effects of an action by walking the causal subgraph (delegates to `find_effects`) |
 
 #### Extended Tools
-- **`export_graph`** — Accepts `format: 'turtle' | 'rdf-xml' | 'json-ld'` for W3C Linked Data exports. Accepts `redactPii: true` to scrub PII (email / SSN / credit-card / phone / IPv4) from observations with the `PiiRedactor`.
+- **`export_graph`** — Accepts `format: 'turtle' | 'rdf-xml' | 'json-ld'` for W3C Linked Data exports. Accepts `redactPii: true` to scrub PII (email / SSN / credit-card / phone / IPv4) from observations with the `PiiRedactor`. Every format except `json` refuses an entity that has an access restriction; `includeRestricted: true` exports it all the same (for example for a backup).
 - **`create_entities`** — Accepts freshness fields (`ttl`, `confidence`), project scope (`projectId`), and bitemporal fields (`validFrom`, `validUntil`, `observationMeta`) per entity.
 - **`set_memory_visibility`** — Auto-promotes plain entities to `AgentEntity` (stamps `agentId` / `memoryType` / `confidence`) instead of silently returning `null`. Supports a time window and a role gate (`allowedRoles`, `visibleFrom`, `visibleUntil`).
 
@@ -715,6 +715,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 | `MEMORY_EMBEDDING_MODEL` | Embedding model to use | `text-embedding-3-small` (OpenAI) / `Xenova/all-MiniLM-L6-v2` (local) / `llamacpp-local` (llamacpp) |
 | `MEMORY_EMBEDDING_BASE_URL` | Base URL of a local `llama-server` (used when provider is `llamacpp`) | `http://127.0.0.1:8080` |
 | `MEMORY_AUTO_INDEX_EMBEDDINGS` | Auto-index entities on creation | `false` |
+| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait, in milliseconds, for pending governance audit writes when the server stops | `5000` |
 
 ### Storage Backends
 

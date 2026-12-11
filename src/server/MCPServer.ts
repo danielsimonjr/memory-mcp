@@ -35,6 +35,29 @@ const version: string =
     : (require('../../package.json') as { version: string }).version;
 
 /**
+ * Close a manager context after the governance audit appends that a write started have settled.
+ *
+ * `ctx.close()` does not wait for those appends, so an audit file or folder that goes away next
+ * could lose an entry. `flushAudits()` never rejects; a wait that passes `flushTimeoutMs` ends,
+ * so a stuck append cannot keep the process alive.
+ *
+ * @param ctx - The context to close.
+ * @param flushTimeoutMs - Longest wait for the audit appends, in milliseconds.
+ */
+export async function closeContext(ctx: ManagerContext, flushTimeoutMs: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, flushTimeoutMs);
+  });
+  try {
+    await Promise.race([ctx.flushAudits(), limit]);
+  } finally {
+    clearTimeout(timer);
+    ctx.close();
+  }
+}
+
+/**
  * MCP Server for Knowledge Graph operations.
  * Exposes tools for entity/relation management, search, and analysis.
  */

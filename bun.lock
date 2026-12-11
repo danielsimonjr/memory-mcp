@@ -5,7 +5,7 @@
     "": {
       "name": "@danielsimonjr/memory-mcp",
       "dependencies": {
-        "@danielsimonjr/memoryjs": "^5.3.1",
+        "@danielsimonjr/memoryjs": "^6.0.0",
         "@modelcontextprotocol/server": "^2.0.0",
         "zod": "^4.6.5",
       },
@@ -31,7 +31,7 @@
 
     "@bcoe/v8-coverage": ["@bcoe/v8-coverage@1.0.2", "", {}, "sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA=="],
 
-    "@danielsimonjr/memoryjs": ["@danielsimonjr/memoryjs@5.3.1", "", { "peerDependencies": { "@huggingface/transformers": "^4.3.1", "pg": ">=8.0.0", "yaml": ">=2.0.0" }, "optionalPeers": ["@huggingface/transformers", "pg", "yaml"], "hasInstallScript": true, "bin": { "memory": "dist/cli/index.js", "memoryjs": "dist/cli/index.js" } }, "sha512-83NNP+1WAlvXkcZV71pbWyey8yrvvWk3o1h6flUaSSXR/JVL9hb8GIuADrG6b+DEIU4tO9IxXtx6HH0+5r0NRA=="],
+    "@danielsimonjr/memoryjs": ["@danielsimonjr/memoryjs@6.0.0", "", { "peerDependencies": { "@huggingface/transformers": "^4.3.1", "pg": ">=8.0.0", "yaml": ">=2.0.0" }, "optionalPeers": ["@huggingface/transformers", "pg", "yaml"], "hasInstallScript": true, "bin": { "memory": "dist/cli/index.js", "memoryjs": "dist/cli/index.js" } }, "sha512-HieLwmnUtmjTz3+qvINv00L68Nt+ulNPEgSHojGgSv4jVnTWKC4GDmgW85ybQCeyHdTCP8r3QpSkjbFXh5qAmw=="],
 
     "@danielsimonjr/repo-tools": ["@danielsimonjr/repo-tools@2.8.0", "", { "dependencies": { "js-yaml": "5.4.2" }, "bin": { "repo-tools": "dist/cli.js" } }, "sha512-9WFMCTUz3R76GPX7fx7hZjBAT7WTXj5CdA0fkSgFMjtYSollznx+ZQBeN8FgM5HAa6sEiebB05yvDzdIRPfy4w=="],
 

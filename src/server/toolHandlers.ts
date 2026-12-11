@@ -82,7 +82,7 @@ import { promises as fs } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { z } from 'zod';
 import { maybeCompressResponse } from './responseCompressor.js';
-import { validateWithSchema } from './validation.js';
+import { validateWithSchema, withValidationDetail } from './validation.js';
 
 // ==================== SINGLETON INFRASTRUCTURE ====================
 // WeakMap-based singletons keyed on ManagerContext to avoid re-instantiation per request.
@@ -116,26 +116,10 @@ export function getActiveProjectScope(ctx: ManagerContext): string | undefined {
 }
 
 function getStorageFilePath(ctx: ManagerContext): string {
-  // GraphStorage stores the path on `memoryFilePath` (private but reachable via
-  // type-cast). Older versions of this helper looked for `filePath` and
-  // silently fell back to 'memory.jsonl' — which made diag / size / reindex
-  // reports point at the wrong file. Try both field names defensively.
-  // SQLiteStorage exposes NEITHER field — it has a public `getFilePath()` accessor backed by
-  // `validatedDbFilePath`. Without this branch the helper fell through to the literal
-  // 'memory.jsonl', which resolves against cwd: diag then stat'd an unrelated file and reported
-  // it as your store (`exists: true` with that file's size) while writes went to memory.db.
-  const storage = ctx.storage as unknown as {
-    memoryFilePath?: string;
-    filePath?: string;
-    getFilePath?: () => string;
-  };
-  if (typeof storage.getFilePath === 'function') {
-    try {
-      const resolved = storage.getFilePath();
-      if (resolved) return resolved;
-    } catch { /* fall through to the field lookups below */ }
-  }
-  return storage.memoryFilePath ?? storage.filePath ?? 'memory.jsonl';
+  // Both storages (JSONL and SQLite) have a public `getFilePath()`. A cast to a private field
+  // reads as undefined through a governed storage view, and an invented fallback path would
+  // make diag, size and reindex report an unrelated file as the store.
+  return ctx.storage.getFilePath();
 }
 
 // Sidecar path for the serialized Cue–Tag–Content graph, following the
@@ -1111,6 +1095,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
       : undefined;
     const streaming = args.streaming !== undefined ? validateWithSchema(args.streaming, z.boolean(), 'Invalid streaming value') : undefined;
     const redactPii = args.redactPii !== undefined ? validateWithSchema(args.redactPii, z.boolean(), 'Invalid redactPii value') : false;
+    // memoryjs 6 refuses a restricted entity in every format except JSON, because a reader of the
+    // file can drop the restriction. The default stays "refuse"; the owner of the store passes
+    // `includeRestricted: true` to export (for example to back up) every entity all the same.
+    const includeRestricted = args.includeRestricted !== undefined
+      ? validateWithSchema(args.includeRestricted, z.boolean(), 'Invalid includeRestricted value')
+      : false;
     const rawOutputPath = args.outputPath !== undefined ? validateWithSchema(args.outputPath, z.string(), 'Invalid outputPath value') : undefined;
     // Validate outputPath to prevent path traversal attacks
     const outputPath = rawOutputPath !== undefined ? validateFilePath(rawOutputPath) : undefined;
@@ -1140,6 +1130,7 @@ export const toolHandlers: Record<string, ToolHandler> = {
       compressionQuality,
       streaming,
       outputPath,
+      includeRestricted,
     });
 
     // Return streamed result with metadata
@@ -2148,34 +2139,43 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const visibleFrom = args.visibleFrom !== undefined ? validateWithSchema(args.visibleFrom, z.string(), 'Invalid visibleFrom') : undefined;
     const visibleUntil = args.visibleUntil !== undefined ? validateWithSchema(args.visibleUntil, z.string(), 'Invalid visibleUntil') : undefined;
 
+    // Every write goes through EntityManager.updateEntity. The library checks the visibility
+    // window there (UTC date-times, `visibleFrom` not later than `visibleUntil`) and asks the
+    // governance policy. A direct `saveGraph` would skip both.
+    const entity = await ctx.entityManager.getEntity(memoryName) as Record<string, unknown> | null;
+    if (!entity) {
+      return {
+        content: [{ type: 'text', text: `Entity '${memoryName}' not found — cannot set visibility` }],
+        isError: true,
+      };
+    }
+    // η.5.5.b extension fields go first: a refused window then leaves the entity as it was.
+    const accessFields = {
+      ...(allowedRoles !== undefined ? { allowedRoles } : {}),
+      ...(visibleFrom !== undefined ? { visibleFrom } : {}),
+      ...(visibleUntil !== undefined ? { visibleUntil } : {}),
+    };
+    if (Object.keys(accessFields).length > 0) {
+      await withValidationDetail(() => ctx.entityManager.updateEntity(
+        memoryName,
+        accessFields as Parameters<typeof ctx.entityManager.updateEntity>[1],
+      ));
+    }
+
     const amm = ctx.agentMemory();
     const result = await amm.multiAgentManager.setMemoryVisibility(memoryName, agentId, visibility);
 
-    // Bug 3 fix: previously returned null silently when entity wasn't an
-    // AgentEntity. Auto-promote: stamp agentId + memoryType + role/window
-    // fields so the visibility takes effect. Error if the entity doesn't
-    // exist at all.
+    // Bug 3 fix: the library returns null when the entity is not an AgentEntity of this agent.
+    // Auto-promote: stamp agentId + memoryType so the visibility takes effect.
     if (result === null) {
-      const graph = await ctx.storage.getGraphForMutation();
-      const entity = graph.entities.find(e => e.name === memoryName) as Record<string, unknown> | undefined;
-      if (!entity) {
-        return {
-          content: [{ type: 'text', text: `Entity '${memoryName}' not found — cannot set visibility` }],
-          isError: true,
-        };
-      }
-      // Promote plain Entity → AgentEntity by stamping multi-agent fields
-      entity.agentId = agentId;
-      entity.visibility = visibility;
-      if (entity.memoryType === undefined) entity.memoryType = 'semantic';
-      if (entity.confidence === undefined) entity.confidence = 0.8;
-      if (entity.confirmationCount === undefined) entity.confirmationCount = 0;
-      if (entity.accessCount === undefined) entity.accessCount = 0;
-      // η.5.5.b extension fields
-      if (allowedRoles !== undefined) entity.allowedRoles = allowedRoles;
-      if (visibleFrom !== undefined) entity.visibleFrom = visibleFrom;
-      if (visibleUntil !== undefined) entity.visibleUntil = visibleUntil;
-      await ctx.storage.saveGraph(graph);
+      await withValidationDetail(() => ctx.entityManager.updateEntity(memoryName, {
+        agentId,
+        visibility,
+        memoryType: entity.memoryType ?? 'semantic',
+        confidence: entity.confidence ?? 0.8,
+        confirmationCount: entity.confirmationCount ?? 0,
+        accessCount: entity.accessCount ?? 0,
+      } as unknown as Parameters<typeof ctx.entityManager.updateEntity>[1]));
       return formatToolResponse({
         memoryName,
         agentId,
@@ -2186,18 +2186,6 @@ export const toolHandlers: Record<string, ToolHandler> = {
         promoted: true,
         message: 'Plain entity auto-promoted to AgentEntity with visibility set',
       });
-    }
-
-    // Already an AgentEntity — apply η.5.5.b extension fields if provided
-    if (allowedRoles !== undefined || visibleFrom !== undefined || visibleUntil !== undefined) {
-      const graph = await ctx.storage.getGraphForMutation();
-      const entity = graph.entities.find(e => e.name === memoryName) as Record<string, unknown> | undefined;
-      if (entity) {
-        if (allowedRoles !== undefined) entity.allowedRoles = allowedRoles;
-        if (visibleFrom !== undefined) entity.visibleFrom = visibleFrom;
-        if (visibleUntil !== undefined) entity.visibleUntil = visibleUntil;
-        await ctx.storage.saveGraph(graph);
-      }
     }
 
     return formatToolResponse(result);
@@ -2341,11 +2329,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const expectedVersion = args.expectedVersion !== undefined
       ? validateWithSchema(args.expectedVersion, z.number().int().positive(), 'Invalid expectedVersion')
       : undefined;
-    const updated = await ctx.entityManager.updateEntity(
+    // A refused visibility window (`visibleFrom`, `visibleUntil`) names its cause in the tool error.
+    const updated = await withValidationDetail(() => ctx.entityManager.updateEntity(
       name,
       updates as Parameters<typeof ctx.entityManager.updateEntity>[1],
       expectedVersion !== undefined ? { expectedVersion } : undefined,
-    );
+    ));
     return formatToolResponse(updated);
   },
 

@@ -29,7 +29,7 @@ export const toolDefinitions: ToolDefinition[] = [
   // ==================== ENTITY TOOLS ====================
   {
     name: 'create_entities',
-    description: 'Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta).',
+    description: 'Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta). The call fails when one name appears more than once in the list, and nothing is created.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1198,6 +1198,11 @@ export const toolDefinitions: ToolDefinition[] = [
           type: 'string',
           description: 'File path for streaming export. Auto-enables streaming for graphs with >= 5000 entities.',
         },
+        includeRestricted: {
+          type: 'boolean',
+          default: false,
+          description: 'Every format except json refuses an entity that has an access restriction (a visibility other than public, allowedRoles, a visibility window, or an owner with no visibility), because a reader of the file can drop the restriction. Set true to export such entities all the same, for example for a backup. The file then shows every exported entity to each reader.',
+        },
       },
       required: ['format'],
       additionalProperties: false,
@@ -2290,11 +2295,11 @@ export const toolDefinitions: ToolDefinition[] = [
         },
         visibleFrom: {
           type: 'string',
-          description: 'ISO 8601. Memory becomes visible at this instant. Absent ⇒ visible since creation. Denies even the owner before this time.',
+          description: 'UTC date-time such as 2026-01-02T03:04:05.000Z, not later than visibleUntil. Memory becomes visible at this instant. Absent ⇒ visible since creation. Denies even the owner before this time. Another form of date is refused.',
         },
         visibleUntil: {
           type: 'string',
-          description: 'ISO 8601. Memory stops being visible at this instant. Useful for shared drafts that expire on a known handoff date.',
+          description: 'UTC date-time such as 2026-01-02T03:04:05.000Z, not earlier than visibleFrom. Memory stops being visible at this instant. Useful for shared drafts that expire on a known handoff date. Another form of date is refused.',
         },
       },
       required: ['memoryName', 'agentId', 'visibility'],

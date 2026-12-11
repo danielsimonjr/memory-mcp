@@ -168,6 +168,7 @@ New categories (v1.8.0/v1.9.0/Phase 14/Phase 15/Phase 16/v12.3.2/v12.5.0, bold a
 | `MEMORY_EMBEDDING_MODEL` | Embedding model name | `text-embedding-3-small` / `Xenova/all-MiniLM-L6-v2` / `llamacpp-local` |
 | `MEMORY_EMBEDDING_BASE_URL` | `llama-server` base URL (when provider is `llamacpp`) | `http://127.0.0.1:8080` |
 | `MEMORY_AUTO_INDEX_EMBEDDINGS` | Auto-index on entity creation | `false` |
+| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait in ms for pending governance audit writes at shutdown (`ctx.flushAudits()` runs before `ctx.close()`) | `5000` |
 
 ## Test Structure
 
