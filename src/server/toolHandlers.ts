@@ -88,8 +88,6 @@ import { validateWithSchema, withValidationDetail } from './validation.js';
 // WeakMap-based singletons keyed on ManagerContext to avoid re-instantiation per request.
 // This file creates these managers on first use, once per ctx.
 
-const freshnessMap = new WeakMap<ManagerContext, FreshnessManager>();
-const artifactManagerMap = new WeakMap<ManagerContext, ArtifactManager>();
 const distillationPipelineMap = new WeakMap<ManagerContext, DistillationPipeline>();
 const failureDistillationMap = new WeakMap<ManagerContext, FailureDistillation>();
 const consolidationSchedulerMap = new WeakMap<ManagerContext, ConsolidationScheduler>();
@@ -137,21 +135,50 @@ function getRefIndex(ctx: ManagerContext): RefIndex {
   return ctx.refIndex;
 }
 
+// Write rule of this file: every write goes through a manager of the context (`ctx.entityManager`,
+// `ctx.artifactManager`, `ctx.dreamEngine(...)`, ...). With `MEMORY_GOVERNANCE_ENABLED=true` those
+// managers ask the governance policy and write the audit entry. A write on `ctx.storage`
+// (`saveGraph`, `appendEntity`, `updateEntity`, ...) is raw and skips both.
+
+/**
+ * The freshness manager of the context. Its methods that take a storage argument only read
+ * (`getStaleEntities`, `getExpiredEntities`, `generateReport`); `refresh_entity` writes through
+ * `ctx.entityManager`, never through `FreshnessManager.refreshEntity`, which writes raw.
+ */
 function getFreshnessManager(ctx: ManagerContext): FreshnessManager {
-  if (!freshnessMap.has(ctx)) {
-    freshnessMap.set(ctx, new FreshnessManager(ctx.storage));
-  }
-  return freshnessMap.get(ctx)!;
+  return ctx.freshnessManager;
 }
 
+const refIndexWired = new WeakSet<ManagerContext>();
+
 function getArtifactManager(ctx: ManagerContext): ArtifactManager {
-  if (!artifactManagerMap.has(ctx)) {
-    const refIndex = getRefIndex(ctx);
+  if (!refIndexWired.has(ctx)) {
     // EntityManager.registerRef() requires setRefIndex to be called first.
-    ctx.entityManager.setRefIndex(refIndex);
-    artifactManagerMap.set(ctx, new ArtifactManager(ctx.storage, ctx.entityManager, refIndex));
+    ctx.entityManager.setRefIndex(getRefIndex(ctx));
+    refIndexWired.add(ctx);
   }
-  return artifactManagerMap.get(ctx)!;
+  return ctx.artifactManager;
+}
+
+/**
+ * The storage that `FailureDistillation` writes to. The library has no governed accessor for that
+ * class, and the class stores its lesson entity with `storage.appendEntity`, which is a raw write.
+ * This view sends that one call through `ctx.entityManager.createEntities`, which asks the policy
+ * and writes the audit entry. Every other member forwards to the storage, and the class only
+ * reads through those.
+ */
+function governedFailureStorage(ctx: ManagerContext): GraphStorage {
+  return new Proxy(ctx.storage, {
+    get(target, prop) {
+      if (prop === 'appendEntity') {
+        return async (entity: Parameters<typeof ctx.entityManager.createEntities>[0][number]) => {
+          await ctx.entityManager.createEntities([entity]);
+        };
+      }
+      const value = Reflect.get(target, prop, target) as unknown;
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
 }
 
 function getDistillationPipeline(ctx: ManagerContext): DistillationPipeline {
@@ -163,7 +190,7 @@ function getDistillationPipeline(ctx: ManagerContext): DistillationPipeline {
 
 function getFailureDistillation(ctx: ManagerContext): FailureDistillation {
   if (!failureDistillationMap.has(ctx)) {
-    failureDistillationMap.set(ctx, new FailureDistillation(ctx.storage));
+    failureDistillationMap.set(ctx, new FailureDistillation(governedFailureStorage(ctx)));
   }
   return failureDistillationMap.get(ctx)!;
 }
@@ -471,11 +498,7 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const persist = args.persist !== undefined ? validateWithSchema(args.persist, z.boolean(), 'Invalid persist value') : false;
 
     const normalizer = new ObservationNormalizer();
-    // Use getGraphForMutation() to acquire the storage write lock — prevents
-    // concurrent calls from overwriting each other's persisted normalizations.
-    const graph = persist
-      ? await ctx.storage.getGraphForMutation()
-      : await ctx.storage.loadGraph();
+    const graph = await ctx.storage.loadGraph();
 
     const entities = entityName
       ? graph.entities.filter(e => e.name === entityName)
@@ -495,24 +518,17 @@ export const toolHandlers: Record<string, ToolHandler> = {
     });
 
     if (persist) {
-      // TODO: This bypasses the manager layer and writes directly to storage.
-      // May leave in-memory cache stale. Ideally, normalization logic should
-      // be moved into a memoryjs manager method. See code review issue #3.
-      const updatedEntities = graph.entities.map(entity => {
-        const result = results.find(r => r.entityName === entity.name);
-        if (result && result.changes.length > 0) {
-          return {
-            ...entity,
-            observations: result.normalized,
-            lastModified: new Date().toISOString(),
-          };
+      // One batch writes every changed entity or none. The batch asks the governance policy for
+      // each update and writes the audit entries; a denial fails the call and stores nothing.
+      const changed = results.filter(r => r.changes.length > 0);
+      if (changed.length > 0) {
+        const batch = await ctx.batch((b) => {
+          for (const r of changed) b.updateEntity(r.entityName, { observations: [...r.normalized] });
+        });
+        if (!batch.success) {
+          throw new Error(batch.error ?? 'normalize_observations: the batch failed');
         }
-        return entity;
-      });
-      await ctx.storage.saveGraph({
-        entities: updatedEntities,
-        relations: [...graph.relations], // spread needed: graph.relations is readonly
-      });
+      }
     }
 
     return formatToolResponse({
@@ -1415,7 +1431,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
   refresh_entity: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entityName');
     const fm = getFreshnessManager(ctx);
-    const updated = await fm.refreshEntity(entityName, ctx.storage);
+    // FreshnessManager.refreshEntity writes raw; this write asks the governance policy instead.
+    if (!(await ctx.entityManager.getEntity(entityName))) {
+      throw new Error(`Entity not found: ${entityName}`);
+    }
+    const refreshed = await ctx.entityManager.updateEntity(entityName, { confidence: 1 });
+    const updated = fm.annotateEntity(refreshed);
     return formatToolResponse({ updated, freshnessScore: fm.calculateFreshness(updated) });
   },
 
@@ -1646,14 +1667,14 @@ export const toolHandlers: Record<string, ToolHandler> = {
 
     let engine = dreamEngineMap.get(ctx);
     if (!engine) {
-      const agentMem = ctx.agentMemory();
       const config: DreamEngineConfig = {
         ...(intervalMs !== undefined && { intervalMs }),
         ...(runOnSessionEnd !== undefined && { runOnSessionEnd }),
         ...(maxDurationMs !== undefined && { maxDurationMs }),
         ...(phases !== undefined && { phases }),
       };
-      engine = new DreamEngine(ctx.storage, agentMem.consolidationPipeline, config);
+      // The engine of the context writes through a governed storage; `new DreamEngine(ctx.storage, ...)` would not.
+      engine = ctx.dreamEngine(config);
       dreamEngineMap.set(ctx, engine);
     }
     engine.start();
@@ -1690,11 +1711,10 @@ export const toolHandlers: Record<string, ToolHandler> = {
     // Use the per-ctx singleton if available, otherwise create a one-off engine.
     let engine = dreamEngineMap.get(ctx);
     if (!engine) {
-      const agentMem = ctx.agentMemory();
       const config: DreamEngineConfig = {
         ...(phases !== undefined && { phases }),
       };
-      engine = new DreamEngine(ctx.storage, agentMem.consolidationPipeline, config);
+      engine = ctx.dreamEngine(config);
     }
     const result = await engine.runDreamCycle();
     return formatToolResponse(result);
@@ -1777,7 +1797,7 @@ export const toolHandlers: Record<string, ToolHandler> = {
       config.maxCauseChainLength = validateWithSchema(args.maxCauseChainLength, z.number().int().min(1).max(20), 'Invalid maxCauseChainLength');
     }
     const fd = Object.keys(config).length > 0
-      ? new FailureDistillation(ctx.storage, config)
+      ? new FailureDistillation(governedFailureStorage(ctx), config)
       : getFailureDistillation(ctx);
     const result = await fd.distillFromSession(sessionId);
     return formatToolResponse(result);
@@ -1794,21 +1814,13 @@ export const toolHandlers: Record<string, ToolHandler> = {
       ? validateWithSchema(args.distillFailures, z.boolean(), 'Invalid distillFailures')
       : true;
 
-    // Use getGraphForMutation() to acquire the storage write lock — prevents
-    // concurrent end_session calls from clobbering each other's outcome writes.
-    const graph = await ctx.storage.getGraphForMutation();
-    const sessionEntity = graph.entities.find(e => e.name === sessionId);
-    if (!sessionEntity) {
+    if (!(await ctx.entityManager.getEntity(sessionId))) {
       return formatTextResponse(`Session "${sessionId}" not found`);
     }
 
-    // Update session outcome
-    const updatedEntities = graph.entities.map(e =>
-      e.name === sessionId
-        ? { ...e, observations: [...e.observations, `outcome: ${outcome}`], lastModified: new Date().toISOString() }
-        : e
-    );
-    await ctx.storage.saveGraph({ entities: updatedEntities, relations: [...graph.relations] });
+    // Update session outcome. The observation manager appends under its own lock and asks the
+    // governance policy; a raw `saveGraph` would skip the policy and the audit entry.
+    await ctx.observationManager.addObservations([{ entityName: sessionId, contents: [`outcome: ${outcome}`] }]);
 
     let distillationResult = null;
     if (outcome === 'failure' && distillFailures) {
@@ -3676,6 +3688,10 @@ export async function handleToolCall(
     };
   }
   try {
+    // A sync reader of the library (`heuristicManager.get`, `decisionManager.get`, ...) throws
+    // `StorageNotLoadedError` on a context that has not loaded its file, in JSONL segment mode and
+    // in mmap mode. Loading first makes every tool safe in those modes; it is a no-op afterwards.
+    await ctx.storage?.ensureLoaded?.();
     return await handler(ctx, args);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

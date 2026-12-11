@@ -101919,8 +101919,6 @@ function validateWithSchema2(data, schema, errorMessage2 = "Validation failed") 
 }
 
 // src/server/toolHandlers.ts
-var freshnessMap = /* @__PURE__ */ new WeakMap();
-var artifactManagerMap = /* @__PURE__ */ new WeakMap();
 var distillationPipelineMap = /* @__PURE__ */ new WeakMap();
 var failureDistillationMap = /* @__PURE__ */ new WeakMap();
 var consolidationSchedulerMap = /* @__PURE__ */ new WeakMap();
@@ -101943,18 +101941,28 @@ function getRefIndex(ctx) {
   return ctx.refIndex;
 }
 function getFreshnessManager(ctx) {
-  if (!freshnessMap.has(ctx)) {
-    freshnessMap.set(ctx, new FreshnessManager(ctx.storage));
-  }
-  return freshnessMap.get(ctx);
+  return ctx.freshnessManager;
 }
+var refIndexWired = /* @__PURE__ */ new WeakSet();
 function getArtifactManager(ctx) {
-  if (!artifactManagerMap.has(ctx)) {
-    const refIndex = getRefIndex(ctx);
-    ctx.entityManager.setRefIndex(refIndex);
-    artifactManagerMap.set(ctx, new ArtifactManager(ctx.storage, ctx.entityManager, refIndex));
+  if (!refIndexWired.has(ctx)) {
+    ctx.entityManager.setRefIndex(getRefIndex(ctx));
+    refIndexWired.add(ctx);
   }
-  return artifactManagerMap.get(ctx);
+  return ctx.artifactManager;
+}
+function governedFailureStorage(ctx) {
+  return new Proxy(ctx.storage, {
+    get(target, prop) {
+      if (prop === "appendEntity") {
+        return async (entity) => {
+          await ctx.entityManager.createEntities([entity]);
+        };
+      }
+      const value = Reflect.get(target, prop, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    }
+  });
 }
 function getDistillationPipeline(ctx) {
   if (!distillationPipelineMap.has(ctx)) {
@@ -101964,7 +101972,7 @@ function getDistillationPipeline(ctx) {
 }
 function getFailureDistillation(ctx) {
   if (!failureDistillationMap.has(ctx)) {
-    failureDistillationMap.set(ctx, new FailureDistillation(ctx.storage));
+    failureDistillationMap.set(ctx, new FailureDistillation(governedFailureStorage(ctx)));
   }
   return failureDistillationMap.get(ctx);
 }
@@ -102164,7 +102172,7 @@ var toolHandlers = {
     ) : {};
     const persist = args.persist !== void 0 ? validateWithSchema2(args.persist, external_exports.boolean(), "Invalid persist value") : false;
     const normalizer = new ObservationNormalizer();
-    const graph = persist ? await ctx.storage.getGraphForMutation() : await ctx.storage.loadGraph();
+    const graph = await ctx.storage.loadGraph();
     const entities = entityName ? graph.entities.filter((e) => e.name === entityName) : graph.entities;
     if (entities.length === 0 && entityName) {
       return formatTextResponse(`Entity "${entityName}" not found`);
@@ -102178,22 +102186,15 @@ var toolHandlers = {
       };
     });
     if (persist) {
-      const updatedEntities = graph.entities.map((entity) => {
-        const result = results.find((r) => r.entityName === entity.name);
-        if (result && result.changes.length > 0) {
-          return {
-            ...entity,
-            observations: result.normalized,
-            lastModified: (/* @__PURE__ */ new Date()).toISOString()
-          };
+      const changed = results.filter((r) => r.changes.length > 0);
+      if (changed.length > 0) {
+        const batch = await ctx.batch((b) => {
+          for (const r of changed) b.updateEntity(r.entityName, { observations: [...r.normalized] });
+        });
+        if (!batch.success) {
+          throw new Error(batch.error ?? "normalize_observations: the batch failed");
         }
-        return entity;
-      });
-      await ctx.storage.saveGraph({
-        entities: updatedEntities,
-        relations: [...graph.relations]
-        // spread needed: graph.relations is readonly
-      });
+      }
     }
     return formatToolResponse({
       entitiesProcessed: results.length,
@@ -102900,7 +102901,11 @@ var toolHandlers = {
   refresh_entity: async (ctx, args) => {
     const entityName = validateWithSchema2(args.entityName, external_exports.string().min(1), "Invalid entityName");
     const fm = getFreshnessManager(ctx);
-    const updated = await fm.refreshEntity(entityName, ctx.storage);
+    if (!await ctx.entityManager.getEntity(entityName)) {
+      throw new Error(`Entity not found: ${entityName}`);
+    }
+    const refreshed = await ctx.entityManager.updateEntity(entityName, { confidence: 1 });
+    const updated = fm.annotateEntity(refreshed);
     return formatToolResponse({ updated, freshnessScore: fm.calculateFreshness(updated) });
   },
   freshness_report: async (ctx, args) => {
@@ -103072,14 +103077,13 @@ var toolHandlers = {
     ) : void 0;
     let engine = dreamEngineMap.get(ctx);
     if (!engine) {
-      const agentMem = ctx.agentMemory();
       const config2 = {
         ...intervalMs !== void 0 && { intervalMs },
         ...runOnSessionEnd !== void 0 && { runOnSessionEnd },
         ...maxDurationMs !== void 0 && { maxDurationMs },
         ...phases !== void 0 && { phases }
       };
-      engine = new DreamEngine(ctx.storage, agentMem.consolidationPipeline, config2);
+      engine = ctx.dreamEngine(config2);
       dreamEngineMap.set(ctx, engine);
     }
     engine.start();
@@ -103110,11 +103114,10 @@ var toolHandlers = {
     ) : void 0;
     let engine = dreamEngineMap.get(ctx);
     if (!engine) {
-      const agentMem = ctx.agentMemory();
       const config2 = {
         ...phases !== void 0 && { phases }
       };
-      engine = new DreamEngine(ctx.storage, agentMem.consolidationPipeline, config2);
+      engine = ctx.dreamEngine(config2);
     }
     const result = await engine.runDreamCycle();
     return formatToolResponse(result);
@@ -103185,7 +103188,7 @@ var toolHandlers = {
     if (args.maxCauseChainLength !== void 0) {
       config2.maxCauseChainLength = validateWithSchema2(args.maxCauseChainLength, external_exports.number().int().min(1).max(20), "Invalid maxCauseChainLength");
     }
-    const fd = Object.keys(config2).length > 0 ? new FailureDistillation(ctx.storage, config2) : getFailureDistillation(ctx);
+    const fd = Object.keys(config2).length > 0 ? new FailureDistillation(governedFailureStorage(ctx), config2) : getFailureDistillation(ctx);
     const result = await fd.distillFromSession(sessionId);
     return formatToolResponse(result);
   },
@@ -103197,15 +103200,10 @@ var toolHandlers = {
       "Invalid outcome"
     );
     const distillFailures = args.distillFailures !== void 0 ? validateWithSchema2(args.distillFailures, external_exports.boolean(), "Invalid distillFailures") : true;
-    const graph = await ctx.storage.getGraphForMutation();
-    const sessionEntity = graph.entities.find((e) => e.name === sessionId);
-    if (!sessionEntity) {
+    if (!await ctx.entityManager.getEntity(sessionId)) {
       return formatTextResponse(`Session "${sessionId}" not found`);
     }
-    const updatedEntities = graph.entities.map(
-      (e) => e.name === sessionId ? { ...e, observations: [...e.observations, `outcome: ${outcome}`], lastModified: (/* @__PURE__ */ new Date()).toISOString() } : e
-    );
-    await ctx.storage.saveGraph({ entities: updatedEntities, relations: [...graph.relations] });
+    await ctx.observationManager.addObservations([{ entityName: sessionId, contents: [`outcome: ${outcome}`] }]);
     let distillationResult = null;
     if (outcome === "failure" && distillFailures) {
       const fd = getFailureDistillation(ctx);
@@ -104748,6 +104746,7 @@ async function handleToolCall(name, args, ctx) {
     };
   }
   try {
+    await ctx.storage?.ensureLoaded?.();
     return await handler(ctx, args);
   } catch (error62) {
     const message = error62 instanceof Error ? error62.message : String(error62);
