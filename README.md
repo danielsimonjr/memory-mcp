@@ -419,7 +419,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 #### Governance (4 tools)
 | Tool | Description |
 |------|-------------|
-| `governance_transaction` | Execute a governed, audited graph transaction |
+| `set_governance_policy` | Add restrictions to the governance policy (operator-enabled, tighten only) |
 | `audit_query` | Query the audit log with filters |
 | `audit_history` | Retrieve full audit history for an entity |
 | `rollback_operation` | Roll back a previously recorded operation |

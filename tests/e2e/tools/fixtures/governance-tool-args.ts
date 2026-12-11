@@ -11,7 +11,22 @@ type Schema = Record<string, any> | undefined;
 export interface ToolCase {
   setup?: Array<[string, Record<string, unknown>]>;
   args: Record<string, unknown> | ((v: Vals) => Record<string, unknown>);
+  /** Add WRITER_SEED to the store first, so that a maintenance tool finds work to do. */
+  seed?: boolean;
 }
+
+const OLD = '2020-01-01T00:00:00.000Z';
+const agent = (o: Vals = {}): Vals => ({ memoryType: 'episodic', accessCount: 0, confidence: 0.9, confirmationCount: 0, visibility: 'private', agentId: 'a1', ...o });
+
+/** Entities that the maintenance tools act on: weak, duplicate, expired, and a failed session. */
+export const WRITER_SEED: Vals[] = [
+  { name: 'Weak', entityType: 'note', observations: ['weak fact'], importance: 0, ...agent({ confidence: 0.1, lastAccessedAt: OLD }), createdAt: OLD, lastModified: OLD },
+  { name: 'Dup1', entityType: 'person', observations: ['likes tea', 'lives in Paris'], importance: 1 },
+  { name: 'Dup2', entityType: 'person', observations: ['likes tea', 'lives in Paris'], importance: 9 },
+  { name: 'sess-f', entityType: 'session', observations: ['failed run'], outcome: 'failure', ...agent(), startedAt: OLD, status: 'completed', memoryCount: 1, consolidatedCount: 0 },
+  { name: 'ep-1', entityType: 'episode', observations: ['the build broke'], sessionId: 'sess-f', ...agent() },
+  { name: 'wm-old', entityType: 'working_memory', observations: ['temp'], sessionId: 'sess-f', isWorkingMemory: true, expiresAt: OLD, ...agent({ memoryType: 'working' }) },
+];
 const J = (r: Res): Vals => { try { return JSON.parse(r.content[0].text) as Vals; } catch { return {}; } };
 
 export const OVERRIDES: Record<string, ToolCase> = {
@@ -31,9 +46,10 @@ export const OVERRIDES: Record<string, ToolCase> = {
   import_graph: { args: { format: 'json', data: JSON.stringify({ entities: [{ name: 'Imp', entityType: 'note', observations: ['i'] }, { name: 'Alice', entityType: 'person', observations: ['new obs'] }], relations: [] }), mergeStrategy: 'merge' } },
   export_graph: { args: { format: 'csv' } },
   deregister_ref: { setup: [['register_ref', { ref: 'r1', entityName: 'Alice' }]], args: { ref: 'r1' } },
-  distill_failure: { setup: [['add_observations', { observations: [{ entityName: 'sess-1', contents: ['error: build failed because the cache was stale'] }] }]], args: { sessionId: 'sess-1', minLessonConfidence: 0 } },
+  distill_failure: { seed: true, args: { sessionId: 'sess-f', minLessonConfidence: 0.1 } },
   end_session: { args: { sessionId: 'sess-1', outcome: 'failure' } },
-  dream_run_now: { args: {} },
+  dream_run_now: { seed: true, args: {} },
+  clear_expired_memories: { seed: true, args: {} },
   session_end: { setup: [['session_start', {}]], args: (v) => ({ sessionId: v.sess }) },
   session_checkpoint: { setup: [['session_start', {}]], args: (v) => ({ sessionId: v.sess }) },
   promote_working_memory: { setup: [['add_working_memory', { sessionId: 'sess-1', content: 'wm fact' }]], args: (v) => ({ memoryName: v.wm }) },
@@ -42,13 +58,13 @@ export const OVERRIDES: Record<string, ToolCase> = {
   auto_link_observations: { args: { text: 'Alice met Bob', entityName: 'Alice' } },
   consolidate_session: { setup: [['add_working_memory', { sessionId: 'sess-1', content: 'wm fact' }]], args: { sessionId: 'sess-1' } },
   summarize_entity: { args: { entityName: 'Alice', threshold: 0 } },
-  priority_dedup: { args: { dryRun: false } },
-  forget_weak_memories: { args: { threshold: 1, dryRun: false } },
+  priority_dedup: { seed: true, args: { dryRun: false } },
+  forget_weak_memories: { seed: true, args: { threshold: 5, dryRun: false } },
   invalidate_observation: { args: { entityName: 'Alice', content: 'She likes tea' } },
   rbac_assign_role: { args: { agentId: 'agent-1', role: 'reader' } },
   rbac_revoke_role: { setup: [['rbac_assign_role', { agentId: 'agent-1', role: 'reader' }]], args: { agentId: 'agent-1', role: 'reader' } },
-  delete_procedure: { setup: [['add_procedure', { id: 'p1', name: 'p', steps: [{ order: 1, action: 'a' }] }]], args: { id: 'p1' } },
-  refine_procedure: { setup: [['add_procedure', { id: 'p1', name: 'p', steps: [{ order: 1, action: 'a' }] }]], args: { id: 'p1', succeeded: true } },
+  delete_procedure: { setup: [['add_procedure', { id: 'p1', name: 'p', steps: [{ order: 1, action: 'a', parameters: {} }] }]], args: { id: 'p1' } },
+  refine_procedure: { setup: [['add_procedure', { id: 'p1', name: 'p', steps: [{ order: 1, action: 'a', parameters: {} }] }]], args: { id: 'p1', succeeded: true } },
   reinforce_heuristic: { setup: [['add_heuristic', { condition: 'c', action: 'a', id: 'h1' }]], args: { id: 'h1' } },
   record_heuristic_contradiction: { setup: [['add_heuristic', { condition: 'c', action: 'a', id: 'h1' }]], args: { id: 'h1' } },
   remove_heuristic: { setup: [['add_heuristic', { condition: 'c', action: 'a', id: 'h1' }]], args: { id: 'h1' } },
