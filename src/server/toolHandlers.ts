@@ -205,20 +205,47 @@ const NO_READ_FILTER_NOTE = 'The restriction applies to the format of the file o
 
 type EntityUpdates =Parameters<ManagerContext['entityManager']['updateEntity']>[1];
 
+type EntityUpdate = { name: string; updates: EntityUpdates };
+
 /**
- * Write entity updates in one governed batch: every update or none.
+ * Read the store and write entity updates as one step that no other write can split.
  *
- * The memoryjs methods `addTags`, `removeTags`, `setImportance`, `addTagsToMultipleEntities`,
- * `replaceTag`, `mergeTags` and `invalidateEntity` write on the raw storage and skip the policy.
- * The tools compute the same updates and write them here. A batch asks the policy for each update
- * and writes the audit entries. An empty list writes nothing.
+ * Rule of this file: a handler that reads state and writes state derived from it computes the
+ * updates inside `compute` and writes them here. The read and the write run under the graph mutex
+ * of the storage, which every memoryjs write also takes, so a concurrent tool call cannot change
+ * the entity between them. The write is one governed batch: the policy is asked for each update,
+ * the audit entries are written, and the batch stores every update or none.
+ *
+ * The mutex is not re-entrant and `ctx.batch` takes it, so the batch runs on a view of the context
+ * whose storage hides the mutex. An `expectedVersion` check cannot replace the lock: memoryjs
+ * changes `version` only on a write that passes `expectedVersion`, so other writes go unseen.
  */
-async function governedUpdates(ctx: ManagerContext, updates: Array<{ name: string; updates: EntityUpdates }>): Promise<void> {
-  if (updates.length === 0) return;
-  const result = await ctx.batch((b) => {
-    for (const u of updates) b.updateEntity(u.name, u.updates);
+async function atomicUpdates<T>(ctx: ManagerContext, compute: () => Promise<{ updates: EntityUpdate[]; result: T }>): Promise<T> {
+  const release = await ctx.storage.graphMutex.acquire();
+  try {
+    const { updates, result } = await compute();
+    if (updates.length > 0) {
+      const batch = await ctx.batch.call(lockHeldContext(ctx), (b) => {
+        for (const u of updates) b.updateEntity(u.name, u.updates);
+      });
+      if (!batch.success) throw new Error(batch.error ?? 'The batch failed');
+    }
+    return result;
+  } finally {
+    release();
+  }
+}
+
+/** The context with a storage view that has no `graphMutex`: for a batch whose caller holds the mutex. */
+function lockHeldContext(ctx: ManagerContext): ManagerContext {
+  const storage = new Proxy(ctx.storage, {
+    get(target, prop) {
+      if (prop === 'graphMutex') return undefined;
+      const value = Reflect.get(target, prop, target) as unknown;
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
   });
-  if (!result.success) throw new Error(result.error ?? 'The batch failed');
+  return Object.create(ctx, { storage: { value: storage } }) as ManagerContext;
 }
 
 /** The entity of that name, or an `EntityNotFoundError`. */
@@ -234,12 +261,13 @@ async function retagAll(
   holds: (tags: readonly string[]) => boolean,
   retag: (tags: readonly string[]) => string[],
 ): Promise<{ affectedEntities: string[]; count: number }> {
-  const graph = await ctx.storage.loadGraph();
-  const updates = graph.entities
-    .filter((e) => e.tags !== undefined && holds(e.tags))
-    .map((e) => ({ name: e.name, updates: { tags: retag(e.tags!) } }));
-  await governedUpdates(ctx, updates);
-  return { affectedEntities: updates.map((u) => u.name), count: updates.length };
+  return atomicUpdates(ctx, async () => {
+    const graph = await ctx.storage.loadGraph();
+    const updates = graph.entities
+      .filter((e) => e.tags !== undefined && holds(e.tags))
+      .map((e) => ({ name: e.name, updates: { tags: retag(e.tags!) } }));
+    return { updates, result: { affectedEntities: updates.map((u) => u.name), count: updates.length } };
+  });
 }
 
 function getDistillationPipeline(ctx: ManagerContext): DistillationPipeline {
@@ -559,44 +587,26 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const persist = args.persist !== undefined ? validateWithSchema(args.persist, z.boolean(), 'Invalid persist value') : false;
 
     const normalizer = new ObservationNormalizer();
-    const graph = await ctx.storage.loadGraph();
-
-    const entities = entityName
-      ? graph.entities.filter(e => e.name === entityName)
-      : graph.entities;
-
-    if (entities.length === 0 && entityName) {
+    // With `persist`, the read and the write are one step (atomicUpdates): a concurrent write to
+    // the same entity cannot be lost. One batch writes every changed entity or none, asks the
+    // governance policy for each update and writes the audit entries. A preview only reads.
+    const run = async () => {
+      const graph = await ctx.storage.loadGraph();
+      const entities = entityName ? graph.entities.filter(e => e.name === entityName) : graph.entities;
+      const changed = entities
+        .map(entity => {
+          const { entity: normalized, results: changes } = normalizer.normalizeEntity(entity, options);
+          return { entityName: entity.name, changes: changes.filter(r => r.changes.length > 0), normalized: normalized.observations };
+        })
+        .filter(r => r.changes.length > 0);
+      const updates = persist ? changed.map(r => ({ name: r.entityName, updates: { observations: [...r.normalized] } })) : [];
+      return { updates, result: { found: entities.length > 0, processed: entities.length, changed } };
+    };
+    const out = persist ? await atomicUpdates(ctx, run) : (await run()).result;
+    if (!out.found && entityName) {
       return formatTextResponse(`Entity "${entityName}" not found`);
     }
-
-    const results = entities.map(entity => {
-      const { entity: normalized, results: changes } = normalizer.normalizeEntity(entity, options);
-      return {
-        entityName: entity.name,
-        changes: changes.filter(r => r.changes.length > 0),
-        normalized: normalized.observations,
-      };
-    });
-
-    if (persist) {
-      // One batch writes every changed entity or none. The batch asks the governance policy for
-      // each update and writes the audit entries; a denial fails the call and stores nothing.
-      const changed = results.filter(r => r.changes.length > 0);
-      if (changed.length > 0) {
-        const batch = await ctx.batch((b) => {
-          for (const r of changed) b.updateEntity(r.entityName, { observations: [...r.normalized] });
-        });
-        if (!batch.success) {
-          throw new Error(batch.error ?? 'normalize_observations: the batch failed');
-        }
-      }
-    }
-
-    return formatToolResponse({
-      entitiesProcessed: results.length,
-      persisted: persist,
-      results: results.filter(r => r.changes.length > 0),
-    });
+    return formatToolResponse({ entitiesProcessed: out.processed, persisted: persist, results: out.changed });
   },
 
   // ==================== SEARCH HANDLERS ====================
@@ -895,31 +905,36 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
     // Same result as EntityManager.addTags, through a governed write.
-    const existing = (await requireEntity(ctx, entityName)).tags ?? [];
-    const addedTags = tags.map((t) => t.toLowerCase()).filter((t) => !existing.includes(t));
-    if (addedTags.length > 0) await governedUpdates(ctx, [{ name: entityName, updates: { tags: [...existing, ...addedTags] } }]);
-    return formatToolResponse({ entityName, addedTags });
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const existing = (await requireEntity(ctx, entityName)).tags ?? [];
+      const addedTags = tags.map((t) => t.toLowerCase()).filter((t) => !existing.includes(t));
+      const updates = addedTags.length > 0 ? [{ name: entityName, updates: { tags: [...existing, ...addedTags] } }] : [];
+      return { updates, result: { entityName, addedTags } };
+    }));
   },
 
   remove_tags: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
     // Same result as EntityManager.removeTags, through a governed write.
-    const existing = (await requireEntity(ctx, entityName)).tags;
-    if (!existing) return formatToolResponse({ entityName, removedTags: [] });
-    const drop = tags.map((t) => t.toLowerCase());
-    const lower = existing.map((t) => t.toLowerCase());
-    const kept = existing.filter((t) => !drop.includes(t.toLowerCase()));
-    if (kept.length < existing.length) await governedUpdates(ctx, [{ name: entityName, updates: { tags: kept } }]);
-    return formatToolResponse({ entityName, removedTags: drop.filter((t) => lower.includes(t)) });
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const existing = (await requireEntity(ctx, entityName)).tags;
+      if (!existing) return { updates: [], result: { entityName, removedTags: [] as string[] } };
+      const drop = tags.map((t) => t.toLowerCase());
+      const lower = existing.map((t) => t.toLowerCase());
+      const kept = existing.filter((t) => !drop.includes(t.toLowerCase()));
+      const updates = kept.length < existing.length ? [{ name: entityName, updates: { tags: kept } }] : [];
+      return { updates, result: { entityName, removedTags: drop.filter((t) => lower.includes(t)) } };
+    }));
   },
 
   set_importance: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const importance = validateWithSchema(args.importance, z.number().min(0).max(10), 'Invalid importance');
-    await requireEntity(ctx, entityName);
-    await governedUpdates(ctx, [{ name: entityName, updates: { importance } }]);
-    return formatToolResponse({ entityName, importance });
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      await requireEntity(ctx, entityName);
+      return { updates: [{ name: entityName, updates: { importance } }], result: { entityName, importance } };
+    }));
   },
 
   add_tags_to_multiple_entities: async (ctx, args) => {
@@ -927,19 +942,22 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
     // Same result as EntityManager.addTagsToMultipleEntities: a missing entity is skipped, and the
     // write is one governed batch, so a denied entity leaves every entity as it was.
+    // An entity with no tags gets `tags: []` and keeps its lastModified, as in memoryjs.
     const lowered = tags.map((t) => t.toLowerCase());
-    const results: Array<{ entityName: string; addedTags: string[] }> = [];
-    const updates: Array<{ name: string; updates: EntityUpdates }> = [];
-    for (const name of entityNames) {
-      const entity = await ctx.entityManager.getEntity(name);
-      if (!entity) continue;
-      const existing = entity.tags ?? [];
-      const addedTags = lowered.filter((t) => !existing.includes(t));
-      if (addedTags.length > 0) updates.push({ name, updates: { tags: [...existing, ...addedTags] } });
-      results.push({ entityName: name, addedTags });
-    }
-    await governedUpdates(ctx, updates);
-    return formatToolResponse(results);
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const results: Array<{ entityName: string; addedTags: string[] }> = [];
+      const updates: EntityUpdate[] = [];
+      for (const name of entityNames) {
+        const entity = await ctx.entityManager.getEntity(name);
+        if (!entity) continue;
+        const existing = entity.tags ?? [];
+        const addedTags = lowered.filter((t) => !existing.includes(t));
+        if (addedTags.length > 0) updates.push({ name, updates: { tags: [...existing, ...addedTags] } });
+        else if (entity.tags === undefined) updates.push({ name, updates: { tags: [], lastModified: entity.lastModified } });
+        results.push({ entityName: name, addedTags });
+      }
+      return { updates, result: results };
+    }));
   },
 
   replace_tag: async (ctx, args) => {
@@ -2424,8 +2442,10 @@ export const toolHandlers: Record<string, ToolHandler> = {
       ? validateWithSchema(args.ended, z.string(), 'Invalid ended')
       : undefined;
     // EntityManager.invalidateEntity writes raw; this write asks the governance policy.
-    await requireEntity(ctx, name);
-    await governedUpdates(ctx, [{ name, updates: { validUntil: ended ?? new Date().toISOString() } }]);
+    await atomicUpdates(ctx, async () => {
+      await requireEntity(ctx, name);
+      return { updates: [{ name, updates: { validUntil: ended ?? new Date().toISOString() } }], result: undefined };
+    });
     return formatTextResponse(`Invalidated entity '${name}' (ended: ${ended ?? 'now'})`);
   },
 

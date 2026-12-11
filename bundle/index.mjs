@@ -101974,12 +101974,30 @@ function governedFailureStorage(ctx) {
   });
 }
 var NO_READ_FILTER_NOTE = "The restriction applies to the format of the file only: read_graph, open_nodes, search_nodes, visualize_graph and a json export return the entity to every client of this server.";
-async function governedUpdates(ctx, updates) {
-  if (updates.length === 0) return;
-  const result = await ctx.batch((b) => {
-    for (const u of updates) b.updateEntity(u.name, u.updates);
+async function atomicUpdates(ctx, compute) {
+  const release = await ctx.storage.graphMutex.acquire();
+  try {
+    const { updates, result } = await compute();
+    if (updates.length > 0) {
+      const batch = await ctx.batch.call(lockHeldContext(ctx), (b) => {
+        for (const u of updates) b.updateEntity(u.name, u.updates);
+      });
+      if (!batch.success) throw new Error(batch.error ?? "The batch failed");
+    }
+    return result;
+  } finally {
+    release();
+  }
+}
+function lockHeldContext(ctx) {
+  const storage = new Proxy(ctx.storage, {
+    get(target, prop) {
+      if (prop === "graphMutex") return void 0;
+      const value = Reflect.get(target, prop, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    }
   });
-  if (!result.success) throw new Error(result.error ?? "The batch failed");
+  return Object.create(ctx, { storage: { value: storage } });
 }
 async function requireEntity(ctx, name) {
   const entity = await ctx.entityManager.getEntity(name);
@@ -101987,10 +102005,11 @@ async function requireEntity(ctx, name) {
   return entity;
 }
 async function retagAll(ctx, holds, retag) {
-  const graph = await ctx.storage.loadGraph();
-  const updates = graph.entities.filter((e) => e.tags !== void 0 && holds(e.tags)).map((e) => ({ name: e.name, updates: { tags: retag(e.tags) } }));
-  await governedUpdates(ctx, updates);
-  return { affectedEntities: updates.map((u) => u.name), count: updates.length };
+  return atomicUpdates(ctx, async () => {
+    const graph = await ctx.storage.loadGraph();
+    const updates = graph.entities.filter((e) => e.tags !== void 0 && holds(e.tags)).map((e) => ({ name: e.name, updates: { tags: retag(e.tags) } }));
+    return { updates, result: { affectedEntities: updates.map((u) => u.name), count: updates.length } };
+  });
 }
 function getDistillationPipeline(ctx) {
   if (!distillationPipelineMap.has(ctx)) {
@@ -102200,35 +102219,21 @@ var toolHandlers = {
     ) : {};
     const persist = args.persist !== void 0 ? validateWithSchema2(args.persist, external_exports.boolean(), "Invalid persist value") : false;
     const normalizer = new ObservationNormalizer();
-    const graph = await ctx.storage.loadGraph();
-    const entities = entityName ? graph.entities.filter((e) => e.name === entityName) : graph.entities;
-    if (entities.length === 0 && entityName) {
+    const run = async () => {
+      const graph = await ctx.storage.loadGraph();
+      const entities = entityName ? graph.entities.filter((e) => e.name === entityName) : graph.entities;
+      const changed = entities.map((entity) => {
+        const { entity: normalized, results: changes } = normalizer.normalizeEntity(entity, options);
+        return { entityName: entity.name, changes: changes.filter((r) => r.changes.length > 0), normalized: normalized.observations };
+      }).filter((r) => r.changes.length > 0);
+      const updates = persist ? changed.map((r) => ({ name: r.entityName, updates: { observations: [...r.normalized] } })) : [];
+      return { updates, result: { found: entities.length > 0, processed: entities.length, changed } };
+    };
+    const out = persist ? await atomicUpdates(ctx, run) : (await run()).result;
+    if (!out.found && entityName) {
       return formatTextResponse(`Entity "${entityName}" not found`);
     }
-    const results = entities.map((entity) => {
-      const { entity: normalized, results: changes } = normalizer.normalizeEntity(entity, options);
-      return {
-        entityName: entity.name,
-        changes: changes.filter((r) => r.changes.length > 0),
-        normalized: normalized.observations
-      };
-    });
-    if (persist) {
-      const changed = results.filter((r) => r.changes.length > 0);
-      if (changed.length > 0) {
-        const batch = await ctx.batch((b) => {
-          for (const r of changed) b.updateEntity(r.entityName, { observations: [...r.normalized] });
-        });
-        if (!batch.success) {
-          throw new Error(batch.error ?? "normalize_observations: the batch failed");
-        }
-      }
-    }
-    return formatToolResponse({
-      entitiesProcessed: results.length,
-      persisted: persist,
-      results: results.filter((r) => r.changes.length > 0)
-    });
+    return formatToolResponse({ entitiesProcessed: out.processed, persisted: persist, results: out.changed });
   },
   // ==================== SEARCH HANDLERS ====================
   search_nodes: async (ctx, args) => {
@@ -102460,45 +102465,52 @@ var toolHandlers = {
   add_tags: async (ctx, args) => {
     const entityName = validateWithSchema2(args.entityName, external_exports.string().min(1), "Invalid entity name");
     const tags = validateWithSchema2(args.tags, external_exports.array(external_exports.string().min(1)), "Invalid tags");
-    const existing = (await requireEntity(ctx, entityName)).tags ?? [];
-    const addedTags = tags.map((t) => t.toLowerCase()).filter((t) => !existing.includes(t));
-    if (addedTags.length > 0) await governedUpdates(ctx, [{ name: entityName, updates: { tags: [...existing, ...addedTags] } }]);
-    return formatToolResponse({ entityName, addedTags });
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const existing = (await requireEntity(ctx, entityName)).tags ?? [];
+      const addedTags = tags.map((t) => t.toLowerCase()).filter((t) => !existing.includes(t));
+      const updates = addedTags.length > 0 ? [{ name: entityName, updates: { tags: [...existing, ...addedTags] } }] : [];
+      return { updates, result: { entityName, addedTags } };
+    }));
   },
   remove_tags: async (ctx, args) => {
     const entityName = validateWithSchema2(args.entityName, external_exports.string().min(1), "Invalid entity name");
     const tags = validateWithSchema2(args.tags, external_exports.array(external_exports.string().min(1)), "Invalid tags");
-    const existing = (await requireEntity(ctx, entityName)).tags;
-    if (!existing) return formatToolResponse({ entityName, removedTags: [] });
-    const drop = tags.map((t) => t.toLowerCase());
-    const lower = existing.map((t) => t.toLowerCase());
-    const kept = existing.filter((t) => !drop.includes(t.toLowerCase()));
-    if (kept.length < existing.length) await governedUpdates(ctx, [{ name: entityName, updates: { tags: kept } }]);
-    return formatToolResponse({ entityName, removedTags: drop.filter((t) => lower.includes(t)) });
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const existing = (await requireEntity(ctx, entityName)).tags;
+      if (!existing) return { updates: [], result: { entityName, removedTags: [] } };
+      const drop = tags.map((t) => t.toLowerCase());
+      const lower = existing.map((t) => t.toLowerCase());
+      const kept = existing.filter((t) => !drop.includes(t.toLowerCase()));
+      const updates = kept.length < existing.length ? [{ name: entityName, updates: { tags: kept } }] : [];
+      return { updates, result: { entityName, removedTags: drop.filter((t) => lower.includes(t)) } };
+    }));
   },
   set_importance: async (ctx, args) => {
     const entityName = validateWithSchema2(args.entityName, external_exports.string().min(1), "Invalid entity name");
     const importance = validateWithSchema2(args.importance, external_exports.number().min(0).max(10), "Invalid importance");
-    await requireEntity(ctx, entityName);
-    await governedUpdates(ctx, [{ name: entityName, updates: { importance } }]);
-    return formatToolResponse({ entityName, importance });
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      await requireEntity(ctx, entityName);
+      return { updates: [{ name: entityName, updates: { importance } }], result: { entityName, importance } };
+    }));
   },
   add_tags_to_multiple_entities: async (ctx, args) => {
     const entityNames = validateWithSchema2(args.entityNames, external_exports.array(external_exports.string().min(1)), "Invalid entity names");
     const tags = validateWithSchema2(args.tags, external_exports.array(external_exports.string().min(1)), "Invalid tags");
     const lowered = tags.map((t) => t.toLowerCase());
-    const results = [];
-    const updates = [];
-    for (const name of entityNames) {
-      const entity = await ctx.entityManager.getEntity(name);
-      if (!entity) continue;
-      const existing = entity.tags ?? [];
-      const addedTags = lowered.filter((t) => !existing.includes(t));
-      if (addedTags.length > 0) updates.push({ name, updates: { tags: [...existing, ...addedTags] } });
-      results.push({ entityName: name, addedTags });
-    }
-    await governedUpdates(ctx, updates);
-    return formatToolResponse(results);
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const results = [];
+      const updates = [];
+      for (const name of entityNames) {
+        const entity = await ctx.entityManager.getEntity(name);
+        if (!entity) continue;
+        const existing = entity.tags ?? [];
+        const addedTags = lowered.filter((t) => !existing.includes(t));
+        if (addedTags.length > 0) updates.push({ name, updates: { tags: [...existing, ...addedTags] } });
+        else if (entity.tags === void 0) updates.push({ name, updates: { tags: [], lastModified: entity.lastModified } });
+        results.push({ entityName: name, addedTags });
+      }
+      return { updates, result: results };
+    }));
   },
   replace_tag: async (ctx, args) => {
     const oldTag = validateWithSchema2(args.oldTag, external_exports.string().min(1), "Invalid old tag");
@@ -103679,8 +103691,10 @@ var toolHandlers = {
   invalidate_entity: async (ctx, args) => {
     const name = validateWithSchema2(args.name, external_exports.string().min(1), "Invalid name");
     const ended = args.ended !== void 0 ? validateWithSchema2(args.ended, external_exports.string(), "Invalid ended") : void 0;
-    await requireEntity(ctx, name);
-    await governedUpdates(ctx, [{ name, updates: { validUntil: ended ?? (/* @__PURE__ */ new Date()).toISOString() } }]);
+    await atomicUpdates(ctx, async () => {
+      await requireEntity(ctx, name);
+      return { updates: [{ name, updates: { validUntil: ended ?? (/* @__PURE__ */ new Date()).toISOString() } }], result: void 0 };
+    });
     return formatTextResponse(`Invalidated entity '${name}' (ended: ${ended ?? "now"})`);
   },
   entity_as_of: async (ctx, args) => {
