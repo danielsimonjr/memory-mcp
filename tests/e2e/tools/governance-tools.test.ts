@@ -15,7 +15,13 @@ let manager: KnowledgeGraphManager;
 let testDir: string;
 let memoryPath: string;
 
+const FLAGS = ['MEMORY_GOVERNANCE_ENABLED', 'MEMORY_GOVERNANCE_ADMIN_TOOLS'] as const;
+let savedFlags: Record<string, string | undefined>;
+
 beforeEach(async () => {
+  // The policy tool and rollback_operation work only with governance on and the operator flag set.
+  savedFlags = Object.fromEntries(FLAGS.map((f) => [f, process.env[f]]));
+  for (const f of FLAGS) process.env[f] = 'true';
   testDir = await fs.mkdtemp(join(tmpdir(), 'governance-tools-'));
   memoryPath = join(testDir, 'memory.jsonl');
   await fs.writeFile(memoryPath, '');
@@ -23,6 +29,12 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  for (const f of FLAGS) {
+    if (savedFlags[f] === undefined) delete process.env[f];
+    else process.env[f] = savedFlags[f];
+  }
+  await manager.flushAudits();
+  manager.close();
   await fs.rm(testDir, { recursive: true, force: true });
 });
 
@@ -85,6 +97,37 @@ describe('Governance Tools E2E', () => {
     it('should reject non-boolean canCreate', async () => {
       const result = await handleToolCall('set_governance_policy', { canCreate: 'yes' }, manager);
       expect(result.isError).toBe(true);
+    });
+
+    it('is refused without the operator flag, and the policy stays', async () => {
+      await handleToolCall('set_governance_policy', { canDelete: false }, manager);
+      delete process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS;
+      const result = await handleToolCall('set_governance_policy', { canDelete: true }, manager);
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('MEMORY_GOVERNANCE_ADMIN_TOOLS');
+      expect(manager.governanceManager.getPolicy().canDelete).toBeDefined();
+    });
+
+    it('says that a policy has no effect when governance is off', async () => {
+      delete process.env.MEMORY_GOVERNANCE_ENABLED;
+      const result = await handleToolCall('set_governance_policy', { canDelete: false }, manager);
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain('no effect');
+      expect(manager.governanceManager.getPolicy().canDelete).toBeUndefined();
+    });
+
+    it('never lifts a restriction, even with the operator flag', async () => {
+      await seedGraph();
+      await handleToolCall('set_governance_policy', { canDelete: false }, manager);
+      const lift = await handleToolCall('set_governance_policy', { canCreate: true, canDelete: true }, manager);
+      expect(lift.isError).toBe(true);
+      expect(lift.content[0].text).toContain('canDelete');
+      const del = await handleToolCall('delete_entities', { entityNames: ['Alice'] }, manager);
+      expect(del.isError).toBe(true);
+      // A further restriction is allowed and keeps the earlier one.
+      const tighten = await handleToolCall('set_governance_policy', { canCreate: false }, manager);
+      expect(tighten.isError).toBeUndefined();
+      expect(manager.governanceManager.getPolicy().canDelete).toBeDefined();
     });
   });
 
@@ -234,6 +277,18 @@ describe('Governance Tools E2E', () => {
         auditEntryId: 'some-entry-id',
       }, manager);
       expect(result.content[0].type).toBe('text');
+    });
+
+    it('is refused under governance without the operator flag, and changes nothing', async () => {
+      await seedGraph();
+      await handleToolCall('update_entity', { name: 'Alice', updates: { importance: 9 } }, manager);
+      await manager.flushAudits();
+      const entries = JSON.parse((await handleToolCall('audit_history', { entityName: 'Alice' }, manager)).content[0].text).entries;
+      const last = entries[entries.length - 1];
+      delete process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS;
+      const result = await handleToolCall('rollback_operation', { auditEntryId: last.id }, manager);
+      expect(result.isError).toBe(true);
+      expect((await manager.entityManager.getEntity('Alice'))?.importance).toBe(9);
     });
   });
 });

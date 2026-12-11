@@ -99673,13 +99673,13 @@ var toolDefinitions = [
   // ==================== GOVERNANCE ====================
   {
     name: "set_governance_policy",
-    description: "Set the active governance policy controlling which write operations (create, update, delete) are permitted for future requests",
+    description: "Restrict the write operations (create, update, delete) of the governance policy. The tool only adds restrictions: it refuses to lift one, and a restart of the server clears the policy. The tool is refused unless the operator sets MEMORY_GOVERNANCE_ENABLED=true and MEMORY_GOVERNANCE_ADMIN_TOOLS=true.",
     inputSchema: {
       type: "object",
       properties: {
-        canCreate: { type: "boolean", description: "Whether entity creation is allowed (default: true)" },
-        canUpdate: { type: "boolean", description: "Whether entity updates are allowed (default: true)" },
-        canDelete: { type: "boolean", description: "Whether entity deletion is allowed (default: true)" }
+        canCreate: { type: "boolean", description: "false denies entity creation. true is refused when creation is denied. Omit to keep the current setting." },
+        canUpdate: { type: "boolean", description: "false denies entity updates. true is refused when updates are denied. Omit to keep the current setting." },
+        canDelete: { type: "boolean", description: "false denies entity deletion. true is refused when deletion is denied. Omit to keep the current setting." }
       },
       additionalProperties: false
     }
@@ -99718,7 +99718,7 @@ var toolDefinitions = [
   },
   {
     name: "rollback_operation",
-    description: "Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot)",
+    description: "Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot). A rollback skips the governance policy, so with MEMORY_GOVERNANCE_ENABLED=true the tool is refused unless the operator sets MEMORY_GOVERNANCE_ADMIN_TOOLS=true.",
     inputSchema: {
       type: "object",
       properties: {
@@ -101940,6 +101940,15 @@ function reconstructiveSidecarPath(ctx) {
 function getRefIndex(ctx) {
   return ctx.refIndex;
 }
+function policyChangeRefusal() {
+  if (process.env.MEMORY_GOVERNANCE_ENABLED !== "true") {
+    return 'Refused: governance is off (MEMORY_GOVERNANCE_ENABLED is not "true"), so a policy has no effect on a write.';
+  }
+  if (process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS !== "true") {
+    return "Refused: a client cannot change the governance policy. The operator enables this tool with MEMORY_GOVERNANCE_ADMIN_TOOLS=true.";
+  }
+  return void 0;
+}
 function getFreshnessManager(ctx) {
   return ctx.freshnessManager;
 }
@@ -102930,15 +102939,23 @@ var toolHandlers = {
   // ==================== GOVERNANCE HANDLERS ====================
   set_governance_policy: async (ctx, args) => {
     const gm = ctx.governanceManager;
-    const allowCreate = args.canCreate !== void 0 ? validateWithSchema2(args.canCreate, external_exports.boolean(), "Invalid canCreate") : true;
-    const allowUpdate = args.canUpdate !== void 0 ? validateWithSchema2(args.canUpdate, external_exports.boolean(), "Invalid canUpdate") : true;
-    const allowDelete = args.canDelete !== void 0 ? validateWithSchema2(args.canDelete, external_exports.boolean(), "Invalid canDelete") : true;
-    gm.setPolicy({
-      canCreate: allowCreate ? void 0 : () => false,
-      canUpdate: allowUpdate ? void 0 : () => false,
-      canDelete: allowDelete ? void 0 : () => false
-    });
-    return formatTextResponse(`Governance policy set: canCreate=${allowCreate}, canUpdate=${allowUpdate}, canDelete=${allowDelete}`);
+    const ops = ["canCreate", "canUpdate", "canDelete"];
+    const asked = ops.map((op) => [op, args[op] !== void 0 ? validateWithSchema2(args[op], external_exports.boolean(), `Invalid ${op}`) : void 0]);
+    const refusal = policyChangeRefusal();
+    if (refusal) return { content: [{ type: "text", text: refusal }], isError: true };
+    const current = gm.getPolicy();
+    const lifted = asked.filter(([op, allow]) => allow === true && current[op] !== void 0).map(([op]) => op);
+    if (lifted.length > 0) {
+      return {
+        content: [{ type: "text", text: `Refused: the current policy restricts ${lifted.join(", ")}, and this tool cannot lift a restriction. Restart the server to clear the policy.` }],
+        isError: true
+      };
+    }
+    const next = { ...current };
+    for (const [op, allow] of asked) if (allow === false) next[op] = () => false;
+    gm.setPolicy(next);
+    const state = ops.map((op) => `${op}=${next[op] === void 0}`).join(", ");
+    return formatTextResponse(`Governance policy set: ${state}`);
   },
   audit_query: async (ctx, args) => {
     const filter = {};
@@ -102975,6 +102992,12 @@ var toolHandlers = {
   },
   rollback_operation: async (ctx, args) => {
     const auditEntryId = validateWithSchema2(args.auditEntryId, external_exports.string().min(1), "Invalid auditEntryId");
+    if (process.env.MEMORY_GOVERNANCE_ENABLED === "true" && process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS !== "true") {
+      return {
+        content: [{ type: "text", text: "Refused: rollback_operation skips the governance policy. The operator enables it with MEMORY_GOVERNANCE_ADMIN_TOOLS=true." }],
+        isError: true
+      };
+    }
     const gm = ctx.governanceManager;
     await gm.rollback(auditEntryId);
     return formatTextResponse(`Operation "${auditEntryId}" rolled back successfully`);

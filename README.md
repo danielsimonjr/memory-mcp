@@ -715,7 +715,18 @@ Discrete facts about entities. Each observation should be atomic and independent
 | `MEMORY_EMBEDDING_MODEL` | Embedding model to use | `text-embedding-3-small` (OpenAI) / `Xenova/all-MiniLM-L6-v2` (local) / `llamacpp-local` (llamacpp) |
 | `MEMORY_EMBEDDING_BASE_URL` | Base URL of a local `llama-server` (used when provider is `llamacpp`) | `http://127.0.0.1:8080` |
 | `MEMORY_AUTO_INDEX_EMBEDDINGS` | Auto-index entities on creation | `false` |
+| `MEMORY_GOVERNANCE_ENABLED` | `true` makes every governed write ask the governance policy and write an audit entry. See [Governance](#governance) | unset (off) |
+| `MEMORY_GOVERNANCE_ADMIN_TOOLS` | `true` lets a client call `set_governance_policy` (tighten only) and `rollback_operation`. Set it only when every client is trusted to restrict the policy | unset (refused) |
 | `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait, in milliseconds, for pending governance audit writes when the server stops | `5000` |
+
+### Governance
+
+With `MEMORY_GOVERNANCE_ENABLED=true`, each governed write asks the governance policy and writes an audit entry. A denied write gives a tool error and stores nothing.
+
+- The policy is in memory. A restart of the server clears it.
+- Every MCP client of one server shares one policy. A client is the agent that the policy restricts, so `set_governance_policy` and `rollback_operation` are refused unless the operator sets `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`.
+- `set_governance_policy` only adds restrictions. It never lifts one.
+- The policy covers entities, relations and observations. It does not cover the side files that hold no entity: saved searches, tag aliases, the ref index, the search indexes and the reconstructive-memory snapshot.
 
 ### Storage Backends
 

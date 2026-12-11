@@ -3537,7 +3537,7 @@ Decompose a natural language query into a structured search plan and return matc
 
 ### set_governance_policy
 
-Set the active governance policy controlling which write operations (create, update, delete) are permitted for future requests
+Restrict the write operations (create, update, delete) of the governance policy. The tool only adds restrictions: it refuses to lift one, and a restart of the server clears the policy. The tool is refused unless the operator sets MEMORY_GOVERNANCE_ENABLED=true and MEMORY_GOVERNANCE_ADMIN_TOOLS=true.
 
 **Parameters:**
 ```typescript
@@ -3577,7 +3577,7 @@ Get the full audit history for a specific entity in chronological order
 
 ### rollback_operation
 
-Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot)
+Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot). A rollback skips the governance policy, so with MEMORY_GOVERNANCE_ENABLED=true the tool is refused unless the operator sets MEMORY_GOVERNANCE_ADMIN_TOOLS=true.
 
 **Parameters:**
 ```typescript

@@ -1513,13 +1513,13 @@ export const toolDefinitions: ToolDefinition[] = [
   // ==================== GOVERNANCE ====================
   {
     name: 'set_governance_policy',
-    description: 'Set the active governance policy controlling which write operations (create, update, delete) are permitted for future requests',
+    description: 'Restrict the write operations (create, update, delete) of the governance policy. The tool only adds restrictions: it refuses to lift one, and a restart of the server clears the policy. The tool is refused unless the operator sets MEMORY_GOVERNANCE_ENABLED=true and MEMORY_GOVERNANCE_ADMIN_TOOLS=true.',
     inputSchema: {
       type: 'object',
       properties: {
-        canCreate: { type: 'boolean', description: 'Whether entity creation is allowed (default: true)' },
-        canUpdate: { type: 'boolean', description: 'Whether entity updates are allowed (default: true)' },
-        canDelete: { type: 'boolean', description: 'Whether entity deletion is allowed (default: true)' },
+        canCreate: { type: 'boolean', description: 'false denies entity creation. true is refused when creation is denied. Omit to keep the current setting.' },
+        canUpdate: { type: 'boolean', description: 'false denies entity updates. true is refused when updates are denied. Omit to keep the current setting.' },
+        canDelete: { type: 'boolean', description: 'false denies entity deletion. true is refused when deletion is denied. Omit to keep the current setting.' },
       },
       additionalProperties: false,
     },
@@ -1558,7 +1558,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'rollback_operation',
-    description: 'Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot)',
+    description: 'Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot). A rollback skips the governance policy, so with MEMORY_GOVERNANCE_ENABLED=true the tool is refused unless the operator sets MEMORY_GOVERNANCE_ADMIN_TOOLS=true.',
     inputSchema: {
       type: 'object',
       properties: {

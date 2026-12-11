@@ -141,6 +141,23 @@ function getRefIndex(ctx: ManagerContext): RefIndex {
 // (`saveGraph`, `appendEntity`, `updateEntity`, ...) is raw and skips both.
 
 /**
+ * The reason to refuse `set_governance_policy`, or `undefined` when the call can go on.
+ *
+ * The client that calls a tool is the agent that the policy restricts, so the tool works only when
+ * the operator sets `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`. Without `MEMORY_GOVERNANCE_ENABLED=true`
+ * no policy applies to a write, and the tool says so instead of reporting a policy that does nothing.
+ */
+function policyChangeRefusal(): string | undefined {
+  if (process.env.MEMORY_GOVERNANCE_ENABLED !== 'true') {
+    return 'Refused: governance is off (MEMORY_GOVERNANCE_ENABLED is not "true"), so a policy has no effect on a write.';
+  }
+  if (process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS !== 'true') {
+    return 'Refused: a client cannot change the governance policy. The operator enables this tool with MEMORY_GOVERNANCE_ADMIN_TOOLS=true.';
+  }
+  return undefined;
+}
+
+/**
  * The freshness manager of the context. Its methods that take a storage argument only read
  * (`getStaleEntities`, `getExpiredEntities`, `generateReport`); `refresh_entity` writes through
  * `ctx.entityManager`, never through `FreshnessManager.refreshEntity`, which writes raw.
@@ -1469,22 +1486,28 @@ export const toolHandlers: Record<string, ToolHandler> = {
   // ==================== GOVERNANCE HANDLERS ====================
   set_governance_policy: async (ctx, args) => {
     const gm = ctx.governanceManager;
-    // GovernancePolicy uses function callbacks; we translate boolean args into allow/deny functions
-    const allowCreate = args.canCreate !== undefined
-      ? validateWithSchema(args.canCreate, z.boolean(), 'Invalid canCreate')
-      : true;
-    const allowUpdate = args.canUpdate !== undefined
-      ? validateWithSchema(args.canUpdate, z.boolean(), 'Invalid canUpdate')
-      : true;
-    const allowDelete = args.canDelete !== undefined
-      ? validateWithSchema(args.canDelete, z.boolean(), 'Invalid canDelete')
-      : true;
-    gm.setPolicy({
-      canCreate: allowCreate ? undefined : () => false,
-      canUpdate: allowUpdate ? undefined : () => false,
-      canDelete: allowDelete ? undefined : () => false,
-    });
-    return formatTextResponse(`Governance policy set: canCreate=${allowCreate}, canUpdate=${allowUpdate}, canDelete=${allowDelete}`);
+    // GovernancePolicy uses function callbacks: `false` sets a deny callback, `true` asks for no
+    // callback, and an omitted argument keeps the current setting.
+    const ops = ['canCreate', 'canUpdate', 'canDelete'] as const;
+    const asked = ops.map((op) => [op, args[op] !== undefined
+      ? validateWithSchema(args[op], z.boolean(), `Invalid ${op}`)
+      : undefined] as const);
+    const refusal = policyChangeRefusal();
+    if (refusal) return { content: [{ type: 'text', text: refusal }], isError: true };
+    // Tighten only: a client never lifts a restriction that the current policy holds.
+    const current = gm.getPolicy();
+    const lifted = asked.filter(([op, allow]) => allow === true && current[op] !== undefined).map(([op]) => op);
+    if (lifted.length > 0) {
+      return {
+        content: [{ type: 'text', text: `Refused: the current policy restricts ${lifted.join(', ')}, and this tool cannot lift a restriction. Restart the server to clear the policy.` }],
+        isError: true,
+      };
+    }
+    const next = { ...current };
+    for (const [op, allow] of asked) if (allow === false) next[op] = () => false;
+    gm.setPolicy(next);
+    const state = ops.map((op) => `${op}=${next[op] === undefined}`).join(', ');
+    return formatTextResponse(`Governance policy set: ${state}`);
   },
 
   audit_query: async (ctx, args) => {
@@ -1527,6 +1550,14 @@ export const toolHandlers: Record<string, ToolHandler> = {
 
   rollback_operation: async (ctx, args) => {
     const auditEntryId = validateWithSchema(args.auditEntryId, z.string().min(1), 'Invalid auditEntryId');
+    // A rollback writes as a system writer and skips the policy, so it needs the operator flag
+    // whenever a policy can apply.
+    if (process.env.MEMORY_GOVERNANCE_ENABLED === 'true' && process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS !== 'true') {
+      return {
+        content: [{ type: 'text', text: 'Refused: rollback_operation skips the governance policy. The operator enables it with MEMORY_GOVERNANCE_ADMIN_TOOLS=true.' }],
+        isError: true,
+      };
+    }
     const gm = ctx.governanceManager;
     await gm.rollback(auditEntryId);
     return formatTextResponse(`Operation "${auditEntryId}" rolled back successfully`);

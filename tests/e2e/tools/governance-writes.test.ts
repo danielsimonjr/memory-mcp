@@ -44,9 +44,10 @@ describe('write tools under a governance policy', () => {
     const strip = (e: Record<string, unknown>) => ({ ...e, lastModified: undefined, accessCount: undefined });
     return JSON.stringify({ entities: graph.entities.map(strip), relations: graph.relations });
   };
+  // The operator sets the policy here: the policy tool never lifts a restriction (governance-tools.test.ts).
   const setPolicy = async (allow: boolean) => {
-    const result = await handleToolCall('set_governance_policy', { canCreate: allow, canUpdate: allow, canDelete: allow }, ctx);
-    expect(result.isError).toBeUndefined();
+    const deny = allow ? undefined : () => false;
+    ctx.governanceManager.setPolicy({ canCreate: deny, canUpdate: deny, canDelete: deny });
   };
 
   beforeEach(async () => {
