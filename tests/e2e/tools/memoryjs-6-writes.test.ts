@@ -67,6 +67,25 @@ describe('memoryjs 6 write paths', () => {
       expect(result.isError).toBe(true);
     });
 
+    it('refuses a tag, a relation endpoint and a CSV import name of white space only', async () => {
+      const tag = await handleToolCall('create_entities', {
+        entities: [{ name: 'Tagged', entityType: 'test', observations: ['x'], tags: ['  '] }],
+      }, ctx);
+      expect(tag.isError).toBe(true);
+      await handleToolCall('create_entities', {
+        entities: [{ name: 'Real', entityType: 'test', observations: ['x'] }],
+      }, ctx);
+      const relation = await handleToolCall('create_relations', {
+        relations: [{ from: '  ', to: 'Real', relationType: 'knows' }],
+      }, ctx);
+      expect(relation.isError).toBe(true);
+      const csv = ['# ENTITIES', 'name,entityType,observations', '"   ",t,o'].join('\n');
+      const imported = await handleToolCall('import_graph', { format: 'csv', data: csv }, ctx);
+      const report = imported.isError ? { entitiesAdded: 0 } : JSON.parse(imported.content[0].text);
+      expect(report.entitiesAdded).toBe(0);
+      expect(await entityNames()).toEqual(['Real']);
+    });
+
     it('stores expiresAt as sent, and still refuses the computed freshnessScore', async () => {
       const stored = await handleToolCall('create_entities', {
         entities: [{ name: 'Timed', entityType: 'test', observations: ['x'], expiresAt: '2099-01-01T00:00:00.000Z' }],

@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 76,
+    "totalFiles": 79,
     "totalModules": 4,
-    "totalExports": 94
+    "totalExports": 96
   },
   "modules": {
     "tools": {
@@ -147,7 +147,8 @@
           {
             "file": "src/server/MCPServer.ts",
             "imports": [
-              "MCPServer"
+              "MCPServer",
+              "closeContext"
             ],
             "typeOnly": false
           }
@@ -213,6 +214,7 @@
           }
         ],
         "exports": [
+          "closeContext",
           "MCPServer"
         ]
       },
@@ -261,7 +263,8 @@
           {
             "file": "src/server/validation.ts",
             "imports": [
-              "validateWithSchema"
+              "validateWithSchema",
+              "withValidationDetail"
             ],
             "typeOnly": false
           }
@@ -282,6 +285,7 @@
         "internalDependencies": [],
         "exports": [
           "SchemaLike",
+          "withValidationDetail",
           "validateWithSchema"
         ]
       }
@@ -567,6 +571,34 @@
         ],
         "exports": []
       },
+      "tests/e2e/tools/export-restricted.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/e2e/tools/freshness-tools.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -652,6 +684,27 @@
         "exports": []
       },
       "tests/e2e/tools/maintenance-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/memoryjs-6-writes.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
           "vitest"
@@ -1544,6 +1597,27 @@
         ],
         "exports": []
       },
+      "tests/unit/server/close-context.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/MCPServer.ts",
+            "imports": [
+              "closeContext"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/server/handle-tool-call-unknown-names.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -1667,11 +1741,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 76,
-    "totalSourceFiles": 76,
+    "totalTypeScriptFiles": 79,
+    "totalSourceFiles": 79,
     "totalModules": 4,
-    "totalLinesOfCode": 25405,
-    "totalExports": 94,
+    "totalLinesOfCode": 25956,
+    "totalExports": 96,
     "entryRoots": 2,
     "reachableFiles": 6,
     "dormantFiles": 0,
@@ -1689,7 +1763,7 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 1,
     "totalInterfaces": 11,
-    "totalFunctions": 36,
+    "totalFunctions": 38,
     "totalTypeGuards": 1,
     "totalEnums": 0,
     "totalConstants": 6,

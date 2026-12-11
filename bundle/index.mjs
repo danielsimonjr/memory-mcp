@@ -104760,7 +104760,7 @@ async function handleToolCall(name, args, ctx) {
 
 // src/server/MCPServer.ts
 var require2 = createRequire2(import.meta.url);
-var version2 = true ? "13.2.0" : require2("../../package.json").version;
+var version2 = true ? "14.0.0" : require2("../../package.json").version;
 async function closeContext(ctx, flushTimeoutMs) {
   let timer;
   const limit = new Promise((resolve3) => {

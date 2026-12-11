@@ -4,7 +4,7 @@
 
 # @danielsimonjr/memory-mcp - Dependency Graph
 
-**Version**: 13.2.0
+**Version**: 14.0.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -47,7 +47,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./server/MCPServer.js` | `MCPServer` | Import |
+| `./server/MCPServer.js` | `MCPServer, closeContext` | Import |
 
 **Exports:**
 
@@ -79,6 +79,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Classes: `MCPServer`
+- Functions: `closeContext`
 
 ---
 
@@ -122,7 +123,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./responseCompressor.js` | `maybeCompressResponse` | Import |
-| `./validation.js` | `validateWithSchema` | Import |
+| `./validation.js` | `validateWithSchema, withValidationDetail` | Import |
 
 **Exports:**
 - Types: `ToolResponse`, `ToolHandler`
@@ -140,7 +141,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Interfaces: `SchemaLike`
-- Functions: `validateWithSchema`
+- Functions: `withValidationDetail`, `validateWithSchema`
 
 ---
 
@@ -197,14 +198,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 76 |
+| Total Source Files | 79 |
 | Subsystems | 2 |
-| Total Lines of Code | 25405 |
-| Total Exports | 94 |
+| Total Lines of Code | 25956 |
+| Total Exports | 96 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
 | Total Interfaces | 11 |
-| Total Functions | 36 |
+| Total Functions | 38 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
 | Type-only Imports | 9 |
@@ -215,4 +216,4 @@ graph TD
 
 ---
 
-*Version*: 13.2.0
+*Version*: 14.0.0

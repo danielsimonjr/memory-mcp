@@ -7,9 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-11
+
+### Breaking
+
+- `create_entities` fails when one name appears more than once in the list. The tool error reads `Entity "<name>" appears more than once in one call`, and the call creates no entity. Before, the tool kept the first entity and dropped the others without a message. A client that sent a list with repeated names must remove the repeats first.
+- `export_graph` refuses an entity that has an access restriction (a visibility other than `public`, `allowedRoles`, a visibility window, or an owner with no visibility) in every format except `json`. The tool error names the first entities and the option. The new argument `includeRestricted: true` exports such entities all the same, for example for a backup. A reader of a CSV, GraphML or other file can drop a restriction, so the default is to refuse.
+- `set_memory_visibility` and `update_entity` refuse a `visibleFrom` or `visibleUntil` that is not a UTC date-time such as `2026-01-02T03:04:05.000Z`, and a `visibleFrom` that is later than `visibleUntil`. The tool error names the cause. A date such as `2026-01-02` was stored before.
+- The text of an export changes. The CSV and GraphML exports are format version 3: they start with a format marker, carry `agentId`, `visibility`, `allowedRoles`, `visibleFrom` and `visibleUntil`, and escape a backslash and a semicolon in a list. The DOT export breaks a node label with `\n` where it wrote `\\n`. The Mermaid, Markdown, GEXF and RDF/XML exports escape special characters in names in another way. A client that parses the exported text must read the new form. `import_graph` still reads a version 1 or 2 file.
+- `create_entities`, `create_relations` and `import_graph` refuse an entity name, entity type, tag, relation endpoint or relation type that holds white space only.
+- `import_graph` refuses a CSV or GraphML `visibility` outside `private`, `team`, `org`, `shared` and `public`, and a window date that is not a UTC date-time.
+
+### Security
+
+- The governance policy of memoryjs 6 covers batches, transactions, adapters and the agent managers of the context. With governance on, a policy that denies a write stops each of these writes, and a write that passes leaves an audit entry. This release takes in that fix with the upgrade to memoryjs 6.0.0.
+- The governance policy of memoryjs 6 covers exports and imports. An export refuses a restricted entity unless the caller opts in, and an import asks the policy for each create and update, also in a dry run. The governed storage view serves a fixed list of members, and a visibility window is checked on every write. This release takes in that fix with the upgrade to memoryjs 6.0.0.
+
+### Added
+
+- `export_graph` accepts `includeRestricted` (boolean, default `false`).
+- The result of `import_graph` has a `warnings` list. It names a field that the JSON import ignores. A warning does not block the import.
+- `create_entities` accepts the stored fields that the memoryjs 6 create schema lists, for example `expiresAt`, `sessionId` and `isWorkingMemory`. `freshnessScore` is still refused.
+- The environment variable `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` (default `5000`) sets the longest wait for pending governance audit writes when the server stops.
+
 ### Changed
 
+- The dependency `@danielsimonjr/memoryjs` is `^6.0.0`.
+- The server calls `ctx.flushAudits()` before `ctx.close()` when stdin closes, so a governance audit write that is in flight is not lost.
 - The legacy npm name `@danielsimonjr/enhanced-memory-mcp` is deprecated, and its message points to `@danielsimonjr/memory-mcp`. 13.2.0 is the last version of the legacy name. The release procedure in `CLAUDE.md` publishes one name and waits for the registry to process the version.
+
+### Fixed
+
+- `set_memory_visibility` changed an entity in place and saved the whole graph. That route skipped the check of the visibility window and the governance policy, so a bad window such as `visibleUntil: "2020-01-01"` was stored. The tool now writes through `update_entity`, and a refused window leaves the entity as it was.
+- The refusal of `update_entity` for a bad window names its cause in the tool error. The error read `Invalid update data` only.
+- `diag`, `graph_size`, `reindex` and the snapshot tools of reconstructive memory read the path of the store from the public `getFilePath()` of the storage. A cast to a private field read as undefined through a governed storage view.
 
 ## [13.2.0] - 2026-12-09
 

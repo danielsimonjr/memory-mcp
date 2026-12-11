@@ -1,11 +1,11 @@
 {
-  "totalFiles": 76,
+  "totalFiles": 79,
   "byDisposition": {
     "reachable": 4,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 59,
+    "test": 62,
     "tool": 10,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 10,
     "src": 6,
-    "tests": 59,
+    "tests": 62,
     "config": 1
   },
   "byPackage": {
-    "(root)": 70,
+    "(root)": 73,
     "@danielsimonjr/memory-mcp": 6
   },
   "files": [
@@ -69,14 +69,14 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 131
+      "loc": 149
     },
     {
       "file": "src/server/MCPServer.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 89
+      "loc": 112
     },
     {
       "file": "src/server/responseCompressor.ts",
@@ -90,21 +90,21 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3749
+      "loc": 3754
     },
     {
       "file": "src/server/toolHandlers.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3698
+      "loc": 3687
     },
     {
       "file": "src/server/validation.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 44
+      "loc": 63
     },
     {
       "file": "tests/e2e/tools/advanced-tools.test.ts",
@@ -181,7 +181,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 810
+      "loc": 809
     },
     {
       "file": "tests/e2e/tools/entropy-tools.test.ts",
@@ -196,6 +196,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 128
+    },
+    {
+      "file": "tests/e2e/tools/export-restricted.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 154
     },
     {
       "file": "tests/e2e/tools/freshness-tools.test.ts",
@@ -231,6 +238,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 325
+    },
+    {
+      "file": "tests/e2e/tools/memoryjs-6-writes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 281
     },
     {
       "file": "tests/e2e/tools/memoryjs-v3-tools.test.ts",
@@ -391,7 +405,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 219
+      "loc": 223
     },
     {
       "file": "tests/unit/api-docs/check.ts",
@@ -476,6 +490,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 187
+    },
+    {
+      "file": "tests/unit/server/close-context.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 59
     },
     {
       "file": "tests/unit/server/handle-tool-call-unknown-names.test.ts",

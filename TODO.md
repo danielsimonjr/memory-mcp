@@ -5,11 +5,11 @@ holds only what is still outstanding.
 
 ## Open
 
-- [ ] **Upgrade `@danielsimonjr/memoryjs` from `^5.3.1` to `^6.0.0`.** Version 6 widens the governance
+- [x] **Upgrade `@danielsimonjr/memoryjs` from `^5.3.1` to `^6.0.0`.** Version 6 widens the governance
       policy to batches, transactions, adapters, agent managers, exports and imports. It also changes
       behaviour that a client can see: an export of a restricted entity, and a create call that holds
       one name twice, now fail. Audit every call site, keep the bundle equal to a fresh build, and
-      release as a major version.
+      release as a major version. Landed as 14.0.0.
 
 - [x] **Add a `retrieve_context` tool for budgeted context retrieval.** memoryjs has
       `retrieveForContext` with `maxSlots`, `composeHops` and `summarizeExcluded`; no tool exposes it.
