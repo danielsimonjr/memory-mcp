@@ -109,7 +109,7 @@ The codebase is organized into the following modules:
 **External Dependencies:**
 | Package | Import |
 |---------|--------|
-| `@danielsimonjr/memoryjs` | `formatToolResponse, formatTextResponse, formatRawResponse, validateFilePath, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, DeleteRelationsSchema, AddObservationsInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, SearchQuerySchema, HybridSearchManager, QueryAnalyzer, QueryPlanner, ReflectionManager, ObservationNormalizer, RefIndex, FreshnessManager, ArtifactManager, CollaborativeSynthesis, FailureDistillation, CognitiveLoadAnalyzer, ConsolidationScheduler, DreamEngine, DistillationPipeline, DefaultDistillationPolicy, NoOpDistillationPolicy, computeEntropy, passesEntropyFilter, EntropyFilterStage, getRoleProfile, listRoleProfiles, QueryCostEstimator, ContradictionDetector, PiiRedactor, ManagerContext, AgentRole, ArtifactFilter, CollaborativeSynthesisConfig, FailureDistillationConfig, AuditFilter, SalienceContext, AgentEntity, DreamEngineConfig, DreamPhaseConfig, ForgetOptions, ConflictInfo, ConflictStrategy, DecisionManager, RankedSearch, RelationConsolidator, clearAllSearchCaches, getAllCacheStats, GraphStorage, RecordEventInput, EventQueryFilter, EventTimeRange, WhoDidWhatFilter, DialogueTurn, CTCGraphSnapshot` |
+| `@danielsimonjr/memoryjs` | `EntityNotFoundError, formatToolResponse, formatTextResponse, formatRawResponse, validateFilePath, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, DeleteRelationsSchema, AddObservationsInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, SearchQuerySchema, HybridSearchManager, QueryAnalyzer, QueryPlanner, ReflectionManager, ObservationNormalizer, RefIndex, FreshnessManager, ArtifactManager, CollaborativeSynthesis, FailureDistillation, CognitiveLoadAnalyzer, ConsolidationScheduler, DreamEngine, DistillationPipeline, DefaultDistillationPolicy, NoOpDistillationPolicy, computeEntropy, passesEntropyFilter, EntropyFilterStage, getRoleProfile, listRoleProfiles, QueryCostEstimator, ContradictionDetector, PiiRedactor, ManagerContext, AgentRole, ArtifactFilter, CollaborativeSynthesisConfig, FailureDistillationConfig, AuditFilter, SalienceContext, AgentEntity, DreamEngineConfig, DreamPhaseConfig, ForgetOptions, ConflictInfo, ConflictStrategy, DecisionManager, RankedSearch, RelationConsolidator, clearAllSearchCaches, getAllCacheStats, GraphStorage, RecordEventInput, EventQueryFilter, EventTimeRange, WhoDidWhatFilter, DialogueTurn, CTCGraphSnapshot` |
 | `zod` | `z` |
 
 **Node.js Built-in Dependencies:**
@@ -198,14 +198,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 82 |
+| Total Source Files | 85 |
 | Subsystems | 2 |
-| Total Lines of Code | 26383 |
-| Total Exports | 96 |
+| Total Lines of Code | 26930 |
+| Total Exports | 100 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
-| Total Interfaces | 11 |
-| Total Functions | 38 |
+| Total Interfaces | 12 |
+| Total Functions | 40 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
 | Type-only Imports | 9 |

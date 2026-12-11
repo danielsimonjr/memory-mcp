@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 82
+**Total files**: 85
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 2 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 65 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
-| `tool` | 10 | A file in a `tools/` or `scripts/` folder outside `src/`. |
+| `test` | 67 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `tool` | 11 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **82** | |
+| **Total** | **85** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 6 |
-| `tests` | 65 |
-| `tools` | 10 |
+| `tests` | 67 |
+| `tools` | 11 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 76 |
+| `(root)` | 79 |
 | `@danielsimonjr/memory-mcp` | 6 |
 
 ## All files
@@ -55,7 +55,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 112 |
 | `src/server/responseCompressor.ts` | @danielsimonjr/memory-mcp | src | reachable | 183 |
 | `src/server/toolDefinitions.ts` | @danielsimonjr/memory-mcp | src | reachable | 3754 |
-| `src/server/toolHandlers.ts` | @danielsimonjr/memory-mcp | src | reachable | 3713 |
+| `src/server/toolHandlers.ts` | @danielsimonjr/memory-mcp | src | reachable | 3833 |
 | `src/server/validation.ts` | @danielsimonjr/memory-mcp | src | reachable | 63 |
 | `tests/e2e/tools/advanced-tools.test.ts` | (root) | tests | test | 538 |
 | `tests/e2e/tools/artifact-tools.test.ts` | (root) | tests | test | 291 |
@@ -71,10 +71,13 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/e2e/tools/entity-tools.test.ts` | (root) | tests | test | 809 |
 | `tests/e2e/tools/entropy-tools.test.ts` | (root) | tests | test | 215 |
 | `tests/e2e/tools/exclusion-tools.test.ts` | (root) | tests | test | 128 |
-| `tests/e2e/tools/export-restricted.test.ts` | (root) | tests | test | 161 |
+| `tests/e2e/tools/export-restricted.test.ts` | (root) | tests | test | 163 |
+| `tests/e2e/tools/fixtures/governance-tool-args.ts` | (root) | tools | tool | 114 |
 | `tests/e2e/tools/freshness-tools.test.ts` | (root) | tests | test | 264 |
-| `tests/e2e/tools/governance-tools.test.ts` | (root) | tests | test | 239 |
-| `tests/e2e/tools/governance-writes.test.ts` | (root) | tests | test | 121 |
+| `tests/e2e/tools/governance-all-tools.test.ts` | (root) | tests | test | 165 |
+| `tests/e2e/tools/governance-tag-writes.test.ts` | (root) | tests | test | 103 |
+| `tests/e2e/tools/governance-tools.test.ts` | (root) | tests | test | 294 |
+| `tests/e2e/tools/governance-writes.test.ts` | (root) | tests | test | 122 |
 | `tests/e2e/tools/handler-smoke.test.ts` | (root) | tests | test | 729 |
 | `tests/e2e/tools/heuristic-tools.test.ts` | (root) | tests | test | 129 |
 | `tests/e2e/tools/maintenance-tools.test.ts` | (root) | tests | test | 325 |
@@ -88,7 +91,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/e2e/tools/procedural-memory-tools.test.ts` | (root) | tests | test | 159 |
 | `tests/e2e/tools/project-context-tools.test.ts` | (root) | tests | test | 181 |
 | `tests/e2e/tools/project-scope-tools.test.ts` | (root) | tests | test | 119 |
-| `tests/e2e/tools/ref-index-tools.test.ts` | (root) | tests | test | 285 |
+| `tests/e2e/tools/ref-index-tools.test.ts` | (root) | tests | test | 272 |
 | `tests/e2e/tools/relation-tools.test.ts` | (root) | tests | test | 529 |
 | `tests/e2e/tools/retrieve-context.test.ts` | (root) | tests | test | 72 |
 | `tests/e2e/tools/role-profile-tools.test.ts` | (root) | tests | test | 171 |

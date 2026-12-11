@@ -218,6 +218,7 @@
           {
             "package": "@danielsimonjr/memoryjs",
             "imports": [
+              "EntityNotFoundError",
               "formatToolResponse",
               "formatTextResponse",
               "formatRawResponse",

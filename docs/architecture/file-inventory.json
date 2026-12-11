@@ -1,24 +1,24 @@
 {
-  "totalFiles": 82,
+  "totalFiles": 85,
   "byDisposition": {
     "reachable": 4,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 65,
-    "tool": 10,
+    "test": 67,
+    "tool": 11,
     "config": 1,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "tools": 10,
+    "tools": 11,
     "src": 6,
-    "tests": 65,
+    "tests": 67,
     "config": 1
   },
   "byPackage": {
-    "(root)": 76,
+    "(root)": 79,
     "@danielsimonjr/memory-mcp": 6
   },
   "files": [
@@ -97,7 +97,7 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3713
+      "loc": 3833
     },
     {
       "file": "src/server/validation.ts",
@@ -209,7 +209,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 161
+      "loc": 163
+    },
+    {
+      "file": "tests/e2e/tools/fixtures/governance-tool-args.ts",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 114
     },
     {
       "file": "tests/e2e/tools/freshness-tools.test.ts",
@@ -219,18 +226,32 @@
       "loc": 264
     },
     {
+      "file": "tests/e2e/tools/governance-all-tools.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 165
+    },
+    {
+      "file": "tests/e2e/tools/governance-tag-writes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 103
+    },
+    {
       "file": "tests/e2e/tools/governance-tools.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 239
+      "loc": 294
     },
     {
       "file": "tests/e2e/tools/governance-writes.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 121
+      "loc": 122
     },
     {
       "file": "tests/e2e/tools/handler-smoke.test.ts",
@@ -328,7 +349,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 285
+      "loc": 272
     },
     {
       "file": "tests/e2e/tools/relation-tools.test.ts",

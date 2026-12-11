@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/memory-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 82
+  totalFiles: 85
   totalModules: 4
-  totalExports: 96
+  totalExports: 100
 modules:
   tools:
     scripts/build-bundle.mjs:
@@ -77,6 +77,15 @@ modules:
         - checkRegistry
         - parseArgs
         - runGuard
+    tests/e2e/tools/fixtures/governance-tool-args.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - ToolCase
+        - OVERRIDES
+        - collect
+        - synth
     tools/chunking-for-files/chunking-for-files.ts:
       externalDependencies: []
       nodeDependencies:
@@ -456,6 +465,45 @@ modules:
             - handleToolCall
           typeOnly: false
       exports: []
+    tests/e2e/tools/governance-all-tools.test.ts:
+      externalDependencies:
+        - '@danielsimonjr/memoryjs'
+        - vitest
+      nodeDependencies:
+        - node:crypto
+        - node:fs
+        - node:os
+        - node:path
+      internalDependencies:
+        - file: src/server/toolHandlers.ts
+          imports:
+            - handleToolCall
+          typeOnly: false
+        - file: src/server/toolDefinitions.ts
+          imports:
+            - toolDefinitions
+          typeOnly: false
+        - file: tests/e2e/tools/fixtures/governance-tool-args.ts
+          imports:
+            - OVERRIDES
+            - collect
+            - synth
+          typeOnly: false
+      exports: []
+    tests/e2e/tools/governance-tag-writes.test.ts:
+      externalDependencies:
+        - '@danielsimonjr/memoryjs'
+        - vitest
+      nodeDependencies:
+        - fs
+        - os
+        - path
+      internalDependencies:
+        - file: src/server/toolHandlers.ts
+          imports:
+            - handleToolCall
+          typeOnly: false
+      exports: []
     tests/e2e/tools/governance-tools.test.ts:
       externalDependencies:
         - '@danielsimonjr/memoryjs'
@@ -678,7 +726,6 @@ modules:
         - fs
         - os
         - path
-        - url
       internalDependencies:
         - file: src/server/toolHandlers.ts
           imports:
@@ -1238,11 +1285,11 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 82
-  totalSourceFiles: 82
+  totalTypeScriptFiles: 85
+  totalSourceFiles: 85
   totalModules: 4
-  totalLinesOfCode: 26383
-  totalExports: 96
+  totalLinesOfCode: 26930
+  totalExports: 100
   entryRoots: 2
   reachableFiles: 6
   dormantFiles: 0
@@ -1259,11 +1306,11 @@ statistics:
   runtimeFilesInCycles: 0
   typeOnlyFilesInCycles: 0
   totalClasses: 1
-  totalInterfaces: 11
-  totalFunctions: 38
+  totalInterfaces: 12
+  totalFunctions: 40
   totalTypeGuards: 1
   totalEnums: 0
-  totalConstants: 6
+  totalConstants: 7
   totalReExports: 0
 reachability:
   roots:
