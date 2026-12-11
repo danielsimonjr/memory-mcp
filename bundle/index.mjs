@@ -63724,6 +63724,7 @@ init_chunk_KHP4LHG4();
 
 // src/server/MCPServer.ts
 import { createRequire as createRequire2 } from "node:module";
+import { PassThrough } from "node:stream";
 
 // node_modules/@modelcontextprotocol/server/dist/chunk-Br0eD_fh.mjs
 var __create = Object.create;
@@ -102614,7 +102615,13 @@ var toolHandlers = {
     if (targetName !== void 0 && targetName !== entityNames[0] && await ctx.entityManager.getEntity(targetName)) {
       throw new Error(`Target entity "${targetName}" already exists. Use a new name or the first name of the list`);
     }
-    return formatToolResponse(await ctx.compressionManager.mergeEntities(entityNames, targetName));
+    const isMerged = new Set(entityNames);
+    const finalName = targetName ?? entityNames[0];
+    const keptLoops = new Set((await ctx.storage.loadGraph()).relations.filter((r) => r.from === r.to && isMerged.has(r.from)).map((r) => r.relationType));
+    const merged = await ctx.compressionManager.mergeEntities(entityNames, targetName);
+    const loops = (await ctx.storage.loadGraph()).relations.filter((r) => r.from === finalName && r.to === finalName && !keptLoops.has(r.relationType)).map(({ from, to, relationType }) => ({ from, to, relationType }));
+    if (loops.length > 0) await ctx.relationManager.deleteRelations(loops);
+    return formatToolResponse({ ...merged, selfRelationsDropped: loops.length });
   },
   compress_graph: async (ctx, args) => {
     const threshold = args.threshold !== void 0 ? validateWithSchema2(args.threshold, external_exports.number().min(0).max(1), "Invalid threshold") : void 0;
@@ -104877,9 +104884,19 @@ async function closeContext(ctx, flushTimeoutMs) {
     ctx.close();
   }
 }
+var DRAIN_QUIET_MS = 100;
 var MCPServer = class {
   ctx;
   stdioHandle = null;
+  /** The tool calls that have started and not yet finished. */
+  inFlight = /* @__PURE__ */ new Set();
+  /**
+   * The transport reads this stream, not stdin. Stdin ends into it only after `drain`, because
+   * the transport drops the messages it has not dispatched when its input ends.
+   */
+  input = new PassThrough();
+  /** Time of the last input chunk or finished call, for the quiet period of `drain`. */
+  lastActivity = Date.now();
   constructor(ctx) {
     this.ctx = ctx;
   }
@@ -104906,13 +104923,37 @@ var MCPServer = class {
     }));
     server.setRequestHandler("tools/call", async (request) => {
       const { name, arguments: args } = request.params;
-      return handleToolCall(name, args ?? {}, this.ctx);
+      const call = handleToolCall(name, args ?? {}, this.ctx);
+      this.inFlight.add(call);
+      void call.finally(() => {
+        this.inFlight.delete(call);
+        this.lastActivity = Date.now();
+      }).catch(() => void 0);
+      return call;
     });
     return server;
   }
   async start() {
-    this.stdioHandle = serveStdio(() => this.createServer());
+    process.stdin.on("data", () => {
+      this.lastActivity = Date.now();
+    });
+    process.stdin.pipe(this.input, { end: false });
+    this.stdioHandle = serveStdio(() => this.createServer(), { transport: new StdioServerTransport(this.input, process.stdout) });
     logger.info("Knowledge Graph MCP Server running on stdio (MCP 2026-07-28)");
+  }
+  /**
+   * Wait for the tool calls that the server has already read, at most `timeoutMs`.
+   *
+   * Stdin can close right after a request arrives. The first wait lets the transport dispatch a
+   * request that it read before the close; a call that starts while the server waits is awaited too.
+   */
+  async drain(timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    const quiet = () => this.inFlight.size === 0 && Date.now() - this.lastActivity >= DRAIN_QUIET_MS;
+    while (!quiet() && Date.now() < deadline) {
+      await new Promise((resolve3) => setTimeout(resolve3, 10));
+    }
+    this.input.end();
   }
   async close() {
     await this.stdioHandle?.close();
@@ -104932,8 +104973,9 @@ var shuttingDown = false;
 function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
-  mcpServer?.close().catch(() => void 0);
-  const closed = managerContext ? closeContext(managerContext, shutdownFlushTimeoutMs()) : Promise.resolve();
+  const timeoutMs = shutdownFlushTimeoutMs();
+  const drained = mcpServer ? mcpServer.drain(timeoutMs) : Promise.resolve();
+  const closed = drained.then(() => mcpServer?.close()).catch(() => void 0).then(() => managerContext ? closeContext(managerContext, timeoutMs) : void 0);
   closed.catch((error62) => logger.error("Error while closing the manager context:", error62)).finally(() => process.exit(0));
 }
 process.stdin.on("end", shutdown);

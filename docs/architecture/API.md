@@ -2349,8 +2349,39 @@ Merge multiple entities into one, combining observations and relations.
 
 **Returns:**
 ```typescript
-Entity
+{
+  // The merged Entity
+  name: string;
+  id?: string;
+  entityType: string;
+  observations: string[];
+  createdAt?: string;
+  lastModified?: string;
+  tags?: string[];
+  importance?: number;
+  parentId?: string;
+  ttl?: number;
+  confidence?: number;
+  freshnessScore?: number;
+  expiresAt?: string;
+  projectId?: string;
+  version?: number;
+  parentEntityName?: string;
+  rootEntityName?: string;
+  isLatest?: boolean;
+  supersededBy?: string;
+  causedByFailureId?: string;
+  contentHash?: string;
+  lifecycleStatus?: string;
+  validFrom?: string;
+  validUntil?: string;
+  observationMeta?: Array<{ content: string; validFrom?: string; validUntil?: string; recordedAt?: string; sourceRef?: string; meta?: Record<string, string[]> }>;
+  // Relations between merged entities that the merge dropped
+  selfRelationsDropped: number;
+}
 ```
+
+The result is the merged `Entity` with one more field, `selfRelationsDropped`: the count of relations between merged entities that the merge dropped.
 
 **Merge Logic:**
 - Observations: Combined (duplicates removed)

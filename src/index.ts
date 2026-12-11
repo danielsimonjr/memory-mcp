@@ -116,8 +116,14 @@ let shuttingDown = false;
 function shutdown(): void {
   if (shuttingDown) return;
   shuttingDown = true;
-  mcpServer?.close().catch(() => undefined);
-  const closed = managerContext ? closeContext(managerContext, shutdownFlushTimeoutMs()) : Promise.resolve();
+  // A tool call that the server read before stdin closed finishes first; the same bound applies
+  // to that wait and to the audit flush, so a stuck call cannot keep the process alive.
+  const timeoutMs = shutdownFlushTimeoutMs();
+  const drained = mcpServer ? mcpServer.drain(timeoutMs) : Promise.resolve();
+  const closed = drained
+    .then(() => mcpServer?.close())
+    .catch(() => undefined)
+    .then(() => (managerContext ? closeContext(managerContext, timeoutMs) : undefined));
   closed
     .catch((error) => logger.error("Error while closing the manager context:", error))
     .finally(() => process.exit(0));

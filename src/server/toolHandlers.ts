@@ -1087,7 +1087,19 @@ export const toolHandlers: Record<string, ToolHandler> = {
     if (targetName !== undefined && targetName !== entityNames[0] && await ctx.entityManager.getEntity(targetName)) {
       throw new Error(`Target entity "${targetName}" already exists. Use a new name or the first name of the list`);
     }
-    return formatToolResponse(await ctx.compressionManager.mergeEntities(entityNames, targetName));
+    // A relation between two merged entities would point from the result to itself. The tool drops
+    // such a relation and counts it; a self-relation that one entity held before stays.
+    const isMerged = new Set(entityNames);
+    const finalName = targetName ?? entityNames[0];
+    const keptLoops = new Set((await ctx.storage.loadGraph()).relations
+      .filter((r) => r.from === r.to && isMerged.has(r.from))
+      .map((r) => r.relationType));
+    const merged = await ctx.compressionManager.mergeEntities(entityNames, targetName);
+    const loops = (await ctx.storage.loadGraph()).relations
+      .filter((r) => r.from === finalName && r.to === finalName && !keptLoops.has(r.relationType))
+      .map(({ from, to, relationType }) => ({ from, to, relationType }));
+    if (loops.length > 0) await ctx.relationManager.deleteRelations(loops);
+    return formatToolResponse({ ...merged, selfRelationsDropped: loops.length });
   },
 
   compress_graph: async (ctx, args) => {

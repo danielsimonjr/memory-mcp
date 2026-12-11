@@ -717,7 +717,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 | `MEMORY_AUTO_INDEX_EMBEDDINGS` | Auto-index entities on creation | `false` |
 | `MEMORY_GOVERNANCE_ENABLED` | `true` makes every governed write ask the governance policy and write an audit entry. See [Governance](#governance) | unset (off) |
 | `MEMORY_GOVERNANCE_ADMIN_TOOLS` | `true` lets a client call `set_governance_policy` (tighten only) and `rollback_operation`. Set it only when every client is trusted to restrict the policy | unset (refused) |
-| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait, in milliseconds, for pending governance audit writes when the server stops | `5000` |
+| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait, in milliseconds, for the tool calls in progress and again for pending governance audit writes when the server stops | `5000` |
 
 ### Governance
 
@@ -727,6 +727,7 @@ With `MEMORY_GOVERNANCE_ENABLED=true`, each governed write asks the governance p
 - Every MCP client of one server shares one policy. A client is the agent that the policy restricts, so `set_governance_policy` and `rollback_operation` are refused unless the operator sets `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`.
 - `set_governance_policy` only adds restrictions. It never lifts one.
 - The policy covers entities, relations and observations. It does not cover the side files that hold no entity: saved searches, tag aliases, the ref index, the search indexes and the reconstructive-memory snapshot.
+- Exception: `reinforce_memory` records access statistics (`accessCount`, `lastAccessedAt`) before the policy refuses its update.
 
 ### Visibility
 
