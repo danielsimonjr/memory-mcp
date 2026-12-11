@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `rollback_operation` writes as a system writer and skips the policy. With `MEMORY_GOVERNANCE_ENABLED=true` it is refused unless the operator sets `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`.
 - `merge_entities` refuses a list that holds one name twice (`Entity "<name>" appears more than once in entityNames`) and a `targetName` that another entity holds (`Target entity "<name>" already exists`). Before, a repeated name deleted the merged entity, a `targetName` that matched a later entity deleted the merged entity, and a `targetName` that matched an unrelated entity left two entities of one name.
 
+### Upgrade from 13.x
+
+- Remove repeated names from a `create_entities` or `merge_entities` list. Give `merge_entities` a `targetName` that no entity holds, or the first name of the list.
+- Send `visibleFrom` and `visibleUntil` as UTC date-times such as `2026-01-02T03:04:05.000Z`.
+- Pass `includeRestricted: true` to `export_graph` to export a restricted entity in a format other than `json`. Read a CSV or GraphML export as format version 3.
+- Set `MEMORY_GOVERNANCE_ENABLED=true` and `MEMORY_GOVERNANCE_ADMIN_TOOLS=true` before a client calls `set_governance_policy` or, under governance, `rollback_operation`.
+- To check the upgrade, call `initialize` and read `14.0.0` in `serverInfo`. Then call `export_graph` with `format: "csv"`: a store with a restricted entity gives a tool error that names the option.
+
 ### Security
 
 - The governance policy of memoryjs 6 covers batches, transactions, adapters and the agent managers of the context. With governance on, a policy that denies a write stops each of these writes, and a write that passes leaves an audit entry. This release takes in that fix with the upgrade to memoryjs 6.0.0.
@@ -49,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every tool call loads the storage first. In JSONL segment mode (`MEMORY_STORAGE_SEGMENT_COUNT` of 2 or more) and in mmap mode (`MEMORY_USE_MMAP=true`), `get_heuristic`, `get_decision`, `get_project_context` and `get_tool_affordance_stats` failed on a fresh context with `Storage ... is not loaded`.
 - `normalize_observations` with `persist` writes all changed entities in one batch, so a refused or failed write changes none of them.
 - `sbom.json` is regenerated for this version with the CycloneDX tool that the repository used. The release procedure in `CLAUDE.md` regenerates it.
+- `register_agent` waits for its write. A refused or failed write gives a tool error; before, the tool reported success and the write could land after the reply.
 - `set_memory_visibility` stores `allowedRoles`, `visibleFrom` and `visibleUntil` when it promotes a plain entity. Those fields were lost on that path.
 - The refusal of `export_graph` for a restricted entity says that `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph` and a `json` export return the entity to every client. The descriptions of `set_memory_visibility`, `get_visible_memories`, `search_cross_agent` and `includeRestricted`, the README and `SECURITY.md` say which tools apply visibility. Visibility is not access control: no tool checks the agent id.
 - The refusal of `update_entity` for a bad window names its cause in the tool error. The error read `Invalid update data` only.
