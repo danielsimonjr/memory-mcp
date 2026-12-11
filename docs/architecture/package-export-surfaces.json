@@ -35,7 +35,8 @@
       "ensureMemoryFilePath"
     ],
     "server": [
-      "MCPServer"
+      "MCPServer",
+      "closeContext"
     ]
   }
 }

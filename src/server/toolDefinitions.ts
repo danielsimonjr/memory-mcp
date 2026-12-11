@@ -29,7 +29,7 @@ export const toolDefinitions: ToolDefinition[] = [
   // ==================== ENTITY TOOLS ====================
   {
     name: 'create_entities',
-    description: 'Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta).',
+    description: 'Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta). The call fails when one name appears more than once in the list, and nothing is created.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1003,12 +1003,12 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'merge_entities',
-    description: 'Merge multiple entities into one',
+    description: 'Merge multiple entities into the first one of the list. A name that appears twice in the list is refused, and so is a targetName that another entity already holds. A relation between two merged entities is dropped, and the result counts it in selfRelationsDropped.',
     inputSchema: {
       type: 'object',
       properties: {
         entityNames: { type: 'array', items: { type: 'string' }, description: 'Entities to merge' },
-        targetName: { type: 'string', description: 'Optional target entity name' },
+        targetName: { type: 'string', description: 'Optional new name for the merged entity. Must be a name that no entity holds, or the first name of entityNames' },
       },
       required: ['entityNames'],
       additionalProperties: false,
@@ -1198,6 +1198,11 @@ export const toolDefinitions: ToolDefinition[] = [
           type: 'string',
           description: 'File path for streaming export. Auto-enables streaming for graphs with >= 5000 entities.',
         },
+        includeRestricted: {
+          type: 'boolean',
+          default: false,
+          description: 'Every format except json refuses an entity that has an access restriction (a visibility other than public, allowedRoles, a visibility window, or an owner with no visibility), because a reader of the file can drop the restriction. Set true to export such entities all the same, for example for a backup. The file then shows every exported entity to each reader. The json format and the read tools (read_graph, open_nodes, search_nodes, visualize_graph) apply no visibility filter.',
+        },
       },
       required: ['format'],
       additionalProperties: false,
@@ -1339,7 +1344,7 @@ export const toolDefinitions: ToolDefinition[] = [
   // ==================== ARTIFACT ====================
   {
     name: 'create_artifact',
-    description: 'Create an artifact entity (tool output, code snippet, API response, etc.) with a stable auto-generated ref',
+    description: 'Create an artifact entity (tool output, code snippet, API response, etc.) with a stable auto-generated ref. The tool refuses a toolName that starts with profile- or diary-, because those prefixes name the profile and diary systems.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1508,13 +1513,13 @@ export const toolDefinitions: ToolDefinition[] = [
   // ==================== GOVERNANCE ====================
   {
     name: 'set_governance_policy',
-    description: 'Set the active governance policy controlling which write operations (create, update, delete) are permitted for future requests',
+    description: 'Restrict the write operations (create, update, delete) of the governance policy. The tool only adds restrictions: it refuses to lift one, and a restart of the server clears the policy. The tool is refused unless the operator sets MEMORY_GOVERNANCE_ENABLED=true and MEMORY_GOVERNANCE_ADMIN_TOOLS=true.',
     inputSchema: {
       type: 'object',
       properties: {
-        canCreate: { type: 'boolean', description: 'Whether entity creation is allowed (default: true)' },
-        canUpdate: { type: 'boolean', description: 'Whether entity updates are allowed (default: true)' },
-        canDelete: { type: 'boolean', description: 'Whether entity deletion is allowed (default: true)' },
+        canCreate: { type: 'boolean', description: 'false denies entity creation. true is refused when creation is denied. Omit to keep the current setting.' },
+        canUpdate: { type: 'boolean', description: 'false denies entity updates. true is refused when updates are denied. Omit to keep the current setting.' },
+        canDelete: { type: 'boolean', description: 'false denies entity deletion. true is refused when deletion is denied. Omit to keep the current setting.' },
       },
       additionalProperties: false,
     },
@@ -1553,7 +1558,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'rollback_operation',
-    description: 'Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot)',
+    description: 'Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot). A rollback skips the governance policy, so with MEMORY_GOVERNANCE_ENABLED=true the tool is refused unless the operator sets MEMORY_GOVERNANCE_ADMIN_TOOLS=true.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2262,7 +2267,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'search_cross_agent',
-    description: 'Search across agent memories with trust-weighted scoring and visibility filtering',
+    description: 'Search across agent memories with trust-weighted scoring and visibility filtering. The requesting agent id is not authenticated: a client can pass any id.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2276,7 +2281,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'set_memory_visibility',
-    description: 'Set the visibility of a memory entity for multi-agent access control. Auto-promotes plain entities to AgentEntity (stamps agentId/memoryType/etc.) instead of failing silently. Supports these extensions: allowedRoles (role gate), visibleFrom/visibleUntil (time-window gate).',
+    description: 'Set the visibility of a memory entity for the multi-agent tools. Auto-promotes plain entities to AgentEntity (stamps agentId/memoryType/etc.) instead of failing silently. Supports these extensions: allowedRoles (role gate), visibleFrom/visibleUntil (time-window gate). Only get_visible_memories and search_cross_agent apply visibility. read_graph, open_nodes, search_nodes, visualize_graph and a json export_graph return every entity to every client.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2290,11 +2295,11 @@ export const toolDefinitions: ToolDefinition[] = [
         },
         visibleFrom: {
           type: 'string',
-          description: 'ISO 8601. Memory becomes visible at this instant. Absent ⇒ visible since creation. Denies even the owner before this time.',
+          description: 'UTC date-time such as 2026-01-02T03:04:05.000Z, not later than visibleUntil. Memory becomes visible at this instant. Absent ⇒ visible since creation. Denies even the owner before this time. Another form of date is refused.',
         },
         visibleUntil: {
           type: 'string',
-          description: 'ISO 8601. Memory stops being visible at this instant. Useful for shared drafts that expire on a known handoff date.',
+          description: 'UTC date-time such as 2026-01-02T03:04:05.000Z, not earlier than visibleFrom. Memory stops being visible at this instant. Useful for shared drafts that expire on a known handoff date. Another form of date is refused.',
         },
       },
       required: ['memoryName', 'agentId', 'visibility'],
@@ -2303,7 +2308,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'get_visible_memories',
-    description: 'Get all memories visible to a specific agent based on visibility rules and trust levels',
+    description: 'Get all memories visible to a specific agent based on visibility rules and trust levels. The agent id is not authenticated: a client can pass any id.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2903,7 +2908,7 @@ export const toolDefinitions: ToolDefinition[] = [
         initialConfidence: { type: 'number', minimum: 0, maximum: 1, description: 'Default 0.5.' },
         importance: { type: 'number', minimum: 0, maximum: 10 },
         agentId: { type: 'string' },
-        id: { type: 'string', description: 'Optional explicit id for idempotent registration.' },
+        id: { type: 'string', description: 'Optional explicit id for idempotent registration. An id that starts with profile- or diary- is refused, because those prefixes name the profile and diary systems.' },
       },
       required: ['condition', 'action'],
       additionalProperties: false,

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memory-mcp",
-    "version": "13.2.0",
+    "version": "14.0.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -60,7 +60,8 @@
           {
             "file": "./server/MCPServer.js",
             "imports": [
-              "MCPServer"
+              "MCPServer",
+              "closeContext"
             ]
           }
         ],
@@ -118,6 +119,7 @@
             "package": "@modelcontextprotocol/server/stdio",
             "imports": [
               "serveStdio",
+              "StdioServerTransport",
               "StdioServerHandle"
             ]
           },
@@ -134,6 +136,12 @@
             "module": "module",
             "imports": [
               "createRequire"
+            ]
+          },
+          {
+            "module": "stream",
+            "imports": [
+              "PassThrough"
             ]
           }
         ],
@@ -153,10 +161,14 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "closeContext",
           "MCPServer"
         ],
         "classes": [
           "MCPServer"
+        ],
+        "functions": [
+          "closeContext"
         ]
       },
       "src/server/responseCompressor.ts": {
@@ -213,6 +225,7 @@
           {
             "package": "@danielsimonjr/memoryjs",
             "imports": [
+              "EntityNotFoundError",
               "formatToolResponse",
               "formatTextResponse",
               "formatRawResponse",
@@ -319,7 +332,8 @@
           {
             "file": "./validation.js",
             "imports": [
-              "validateWithSchema"
+              "validateWithSchema",
+              "withValidationDetail"
             ]
           }
         ],
@@ -351,12 +365,14 @@
         "internalDependencies": [],
         "workspaceDependencies": [],
         "exports": [
+          "withValidationDetail",
           "validateWithSchema"
         ],
         "interfaces": [
           "SchemaLike"
         ],
         "functions": [
+          "withValidationDetail",
           "validateWithSchema"
         ]
       }

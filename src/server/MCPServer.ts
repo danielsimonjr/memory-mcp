@@ -11,8 +11,9 @@
  */
 
 import { createRequire } from 'node:module';
+import { PassThrough } from 'node:stream';
 import { Server, type CallToolRequest, type ListToolsResult, type Tool } from '@modelcontextprotocol/server';
-import { serveStdio, type StdioServerHandle } from '@modelcontextprotocol/server/stdio';
+import { serveStdio, StdioServerTransport, type StdioServerHandle } from '@modelcontextprotocol/server/stdio';
 import { logger, type ManagerContext } from '@danielsimonjr/memoryjs';
 import { toolDefinitions } from './toolDefinitions.js';
 import { handleToolCall } from './toolHandlers.js';
@@ -35,12 +36,47 @@ const version: string =
     : (require('../../package.json') as { version: string }).version;
 
 /**
+ * Close a manager context after the governance audit appends that a write started have settled.
+ *
+ * `ctx.close()` does not wait for those appends, so an audit file or folder that goes away next
+ * could lose an entry. `flushAudits()` never rejects; a wait that passes `flushTimeoutMs` ends,
+ * so a stuck append cannot keep the process alive.
+ *
+ * @param ctx - The context to close.
+ * @param flushTimeoutMs - Longest wait for the audit appends, in milliseconds.
+ */
+export async function closeContext(ctx: ManagerContext, flushTimeoutMs: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, flushTimeoutMs);
+  });
+  try {
+    await Promise.race([ctx.flushAudits(), limit]);
+  } finally {
+    clearTimeout(timer);
+    ctx.close();
+  }
+}
+
+/** The time with no input and no running call after which `drain` ends, in milliseconds. */
+const DRAIN_QUIET_MS = 100;
+
+/**
  * MCP Server for Knowledge Graph operations.
  * Exposes tools for entity/relation management, search, and analysis.
  */
 export class MCPServer {
   private ctx: ManagerContext;
   private stdioHandle: StdioServerHandle | null = null;
+  /** The tool calls that have started and not yet finished. */
+  private readonly inFlight = new Set<Promise<unknown>>();
+  /**
+   * The transport reads this stream, not stdin. Stdin ends into it only after `drain`, because
+   * the transport drops the messages it has not dispatched when its input ends.
+   */
+  private readonly input = new PassThrough();
+  /** Time of the last input chunk or finished call, for the quiet period of `drain`. */
+  private lastActivity = Date.now();
 
   constructor(ctx: ManagerContext) {
     this.ctx = ctx;
@@ -71,15 +107,35 @@ export class MCPServer {
 
     server.setRequestHandler('tools/call', async (request: CallToolRequest) => {
       const { name, arguments: args } = request.params;
-      return handleToolCall(name, args ?? {}, this.ctx);
+      const call = handleToolCall(name, args ?? {}, this.ctx);
+      this.inFlight.add(call);
+      void call.finally(() => { this.inFlight.delete(call); this.lastActivity = Date.now(); }).catch(() => undefined);
+      return call;
     });
 
     return server;
   }
 
   async start() {
-    this.stdioHandle = serveStdio(() => this.createServer());
+    process.stdin.on('data', () => { this.lastActivity = Date.now(); });
+    process.stdin.pipe(this.input, { end: false });
+    this.stdioHandle = serveStdio(() => this.createServer(), { transport: new StdioServerTransport(this.input, process.stdout) });
     logger.info('Knowledge Graph MCP Server running on stdio (MCP 2026-07-28)');
+  }
+
+  /**
+   * Wait for the tool calls that the server has already read, at most `timeoutMs`.
+   *
+   * Stdin can close right after a request arrives. The first wait lets the transport dispatch a
+   * request that it read before the close; a call that starts while the server waits is awaited too.
+   */
+  async drain(timeoutMs: number): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    const quiet = () => this.inFlight.size === 0 && Date.now() - this.lastActivity >= DRAIN_QUIET_MS;
+    while (!quiet() && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    this.input.end();
   }
 
   async close() {

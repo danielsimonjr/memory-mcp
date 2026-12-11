@@ -419,7 +419,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 #### Governance (4 tools)
 | Tool | Description |
 |------|-------------|
-| `governance_transaction` | Execute a governed, audited graph transaction |
+| `set_governance_policy` | Add restrictions to the governance policy (operator-enabled, tighten only) |
 | `audit_query` | Query the audit log with filters |
 | `audit_history` | Retrieve full audit history for an entity |
 | `rollback_operation` | Roll back a previously recorded operation |
@@ -558,7 +558,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 | `predict_outcome` | Predict downstream effects of an action by walking the causal subgraph (delegates to `find_effects`) |
 
 #### Extended Tools
-- **`export_graph`** — Accepts `format: 'turtle' | 'rdf-xml' | 'json-ld'` for W3C Linked Data exports. Accepts `redactPii: true` to scrub PII (email / SSN / credit-card / phone / IPv4) from observations with the `PiiRedactor`.
+- **`export_graph`** — Accepts `format: 'turtle' | 'rdf-xml' | 'json-ld'` for W3C Linked Data exports. Accepts `redactPii: true` to scrub PII (email / SSN / credit-card / phone / IPv4) from observations with the `PiiRedactor`. Every format except `json` refuses an entity that has an access restriction; `includeRestricted: true` exports it all the same (for example for a backup).
 - **`create_entities`** — Accepts freshness fields (`ttl`, `confidence`), project scope (`projectId`), and bitemporal fields (`validFrom`, `validUntil`, `observationMeta`) per entity.
 - **`set_memory_visibility`** — Auto-promotes plain entities to `AgentEntity` (stamps `agentId` / `memoryType` / `confidence`) instead of silently returning `null`. Supports a time window and a role gate (`allowedRoles`, `visibleFrom`, `visibleUntil`).
 
@@ -715,6 +715,29 @@ Discrete facts about entities. Each observation should be atomic and independent
 | `MEMORY_EMBEDDING_MODEL` | Embedding model to use | `text-embedding-3-small` (OpenAI) / `Xenova/all-MiniLM-L6-v2` (local) / `llamacpp-local` (llamacpp) |
 | `MEMORY_EMBEDDING_BASE_URL` | Base URL of a local `llama-server` (used when provider is `llamacpp`) | `http://127.0.0.1:8080` |
 | `MEMORY_AUTO_INDEX_EMBEDDINGS` | Auto-index entities on creation | `false` |
+| `MEMORY_GOVERNANCE_ENABLED` | `true` makes every governed write ask the governance policy and write an audit entry. See [Governance](#governance) | unset (off) |
+| `MEMORY_GOVERNANCE_ADMIN_TOOLS` | `true` lets a client call `set_governance_policy` (tighten only) and `rollback_operation`. Set it only when every client is trusted to restrict the policy | unset (refused) |
+| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait, in milliseconds, for the tool calls in progress and again for pending governance audit writes when the server stops | `5000` |
+
+### Governance
+
+With `MEMORY_GOVERNANCE_ENABLED=true`, each governed write asks the governance policy and writes an audit entry. A denied write gives a tool error and stores nothing.
+
+- The policy is in memory. A restart of the server clears it.
+- Every MCP client of one server shares one policy. A client is the agent that the policy restricts, so `set_governance_policy` and `rollback_operation` are refused unless the operator sets `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`.
+- `set_governance_policy` only adds restrictions. It never lifts one.
+- The policy covers entities, relations and observations. It does not cover the side files that hold no entity: saved searches, tag aliases, the ref index, the search indexes and the reconstructive-memory snapshot.
+- Exception: `reinforce_memory` records access statistics (`accessCount`, `lastAccessedAt`) before the policy refuses its update.
+
+### Visibility
+
+Visibility is a filter of two multi-agent tools, not access control. A client passes any agent id, and no tool checks it.
+
+| Tool | Applies visibility |
+|------|--------------------|
+| `get_visible_memories`, `search_cross_agent` | Yes |
+| `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph`, `export_graph` (`json`) | No: every entity goes to every client |
+| `export_graph` (other formats) | Refuses a restricted entity unless `includeRestricted: true` |
 
 ### Storage Backends
 
@@ -854,7 +877,7 @@ memory-mcp/
 ### Dependencies
 
 **Production** (3 direct deps — everything else is transitive via memoryjs):
-- `@danielsimonjr/memoryjs`: ^5.3.1 — knowledge graph engine (storage, managers, search, embeddings, RBAC, OCC, bitemporal, causal, etc.)
+- `@danielsimonjr/memoryjs`: ^6.0.0 — knowledge graph engine (storage, managers, search, embeddings, RBAC, OCC, bitemporal, causal, etc.)
 - `@modelcontextprotocol/server`: ^2.0.0 — MCP protocol implementation (`Server` and the stdio transport)
 - `zod`: ^4.6.5 — runtime input validation (schemas re-exported from memoryjs)
 

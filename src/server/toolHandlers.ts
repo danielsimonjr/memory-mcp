@@ -10,6 +10,7 @@
 
 import path from 'node:path';
 import {
+  EntityNotFoundError,
   formatToolResponse,
   formatTextResponse,
   formatRawResponse,
@@ -82,14 +83,12 @@ import { promises as fs } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { z } from 'zod';
 import { maybeCompressResponse } from './responseCompressor.js';
-import { validateWithSchema } from './validation.js';
+import { validateWithSchema, withValidationDetail } from './validation.js';
 
 // ==================== SINGLETON INFRASTRUCTURE ====================
 // WeakMap-based singletons keyed on ManagerContext to avoid re-instantiation per request.
 // This file creates these managers on first use, once per ctx.
 
-const freshnessMap = new WeakMap<ManagerContext, FreshnessManager>();
-const artifactManagerMap = new WeakMap<ManagerContext, ArtifactManager>();
 const distillationPipelineMap = new WeakMap<ManagerContext, DistillationPipeline>();
 const failureDistillationMap = new WeakMap<ManagerContext, FailureDistillation>();
 const consolidationSchedulerMap = new WeakMap<ManagerContext, ConsolidationScheduler>();
@@ -116,26 +115,10 @@ export function getActiveProjectScope(ctx: ManagerContext): string | undefined {
 }
 
 function getStorageFilePath(ctx: ManagerContext): string {
-  // GraphStorage stores the path on `memoryFilePath` (private but reachable via
-  // type-cast). Older versions of this helper looked for `filePath` and
-  // silently fell back to 'memory.jsonl' — which made diag / size / reindex
-  // reports point at the wrong file. Try both field names defensively.
-  // SQLiteStorage exposes NEITHER field — it has a public `getFilePath()` accessor backed by
-  // `validatedDbFilePath`. Without this branch the helper fell through to the literal
-  // 'memory.jsonl', which resolves against cwd: diag then stat'd an unrelated file and reported
-  // it as your store (`exists: true` with that file's size) while writes went to memory.db.
-  const storage = ctx.storage as unknown as {
-    memoryFilePath?: string;
-    filePath?: string;
-    getFilePath?: () => string;
-  };
-  if (typeof storage.getFilePath === 'function') {
-    try {
-      const resolved = storage.getFilePath();
-      if (resolved) return resolved;
-    } catch { /* fall through to the field lookups below */ }
-  }
-  return storage.memoryFilePath ?? storage.filePath ?? 'memory.jsonl';
+  // Both storages (JSONL and SQLite) have a public `getFilePath()`. A cast to a private field
+  // reads as undefined through a governed storage view, and an invented fallback path would
+  // make diag, size and reindex report an unrelated file as the store.
+  return ctx.storage.getFilePath();
 }
 
 // Sidecar path for the serialized Cue–Tag–Content graph, following the
@@ -153,21 +136,138 @@ function getRefIndex(ctx: ManagerContext): RefIndex {
   return ctx.refIndex;
 }
 
-function getFreshnessManager(ctx: ManagerContext): FreshnessManager {
-  if (!freshnessMap.has(ctx)) {
-    freshnessMap.set(ctx, new FreshnessManager(ctx.storage));
+// Write rule of this file: every write goes through a manager of the context (`ctx.entityManager`,
+// `ctx.artifactManager`, `ctx.dreamEngine(...)`, ...). With `MEMORY_GOVERNANCE_ENABLED=true` those
+// managers ask the governance policy and write the audit entry. A write on `ctx.storage`
+// (`saveGraph`, `appendEntity`, `updateEntity`, ...) is raw and skips both.
+
+/**
+ * The reason to refuse `set_governance_policy`, or `undefined` when the call can go on.
+ *
+ * The client that calls a tool is the agent that the policy restricts, so the tool works only when
+ * the operator sets `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`. Without `MEMORY_GOVERNANCE_ENABLED=true`
+ * no policy applies to a write, and the tool says so instead of reporting a policy that does nothing.
+ */
+function policyChangeRefusal(): string | undefined {
+  if (process.env.MEMORY_GOVERNANCE_ENABLED !== 'true') {
+    return 'Refused: governance is off (MEMORY_GOVERNANCE_ENABLED is not "true"), so a policy has no effect on a write.';
   }
-  return freshnessMap.get(ctx)!;
+  if (process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS !== 'true') {
+    return 'Refused: a client cannot change the governance policy. The operator enables this tool with MEMORY_GOVERNANCE_ADMIN_TOOLS=true.';
+  }
+  return undefined;
 }
 
+/**
+ * The freshness manager of the context. Its methods that take a storage argument only read
+ * (`getStaleEntities`, `getExpiredEntities`, `generateReport`); `refresh_entity` writes through
+ * `ctx.entityManager`, never through `FreshnessManager.refreshEntity`, which writes raw.
+ */
+function getFreshnessManager(ctx: ManagerContext): FreshnessManager {
+  return ctx.freshnessManager;
+}
+
+const refIndexWired = new WeakSet<ManagerContext>();
+
 function getArtifactManager(ctx: ManagerContext): ArtifactManager {
-  if (!artifactManagerMap.has(ctx)) {
-    const refIndex = getRefIndex(ctx);
+  if (!refIndexWired.has(ctx)) {
     // EntityManager.registerRef() requires setRefIndex to be called first.
-    ctx.entityManager.setRefIndex(refIndex);
-    artifactManagerMap.set(ctx, new ArtifactManager(ctx.storage, ctx.entityManager, refIndex));
+    ctx.entityManager.setRefIndex(getRefIndex(ctx));
+    refIndexWired.add(ctx);
   }
-  return artifactManagerMap.get(ctx)!;
+  return ctx.artifactManager;
+}
+
+/**
+ * The storage that `FailureDistillation` writes to. The library has no governed accessor for that
+ * class, and the class stores its lesson entity with `storage.appendEntity`, which is a raw write.
+ * This view sends that one call through `ctx.entityManager.createEntities`, which asks the policy
+ * and writes the audit entry. Every other member forwards to the storage, and the class only
+ * reads through those.
+ */
+function governedFailureStorage(ctx: ManagerContext): GraphStorage {
+  return new Proxy(ctx.storage, {
+    get(target, prop) {
+      if (prop === 'appendEntity') {
+        return async (entity: Parameters<typeof ctx.entityManager.createEntities>[0][number]) => {
+          await ctx.entityManager.createEntities([entity]);
+        };
+      }
+      const value = Reflect.get(target, prop, target) as unknown;
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
+/** The read tools that apply no visibility filter, named in the refusal of `export_graph`. */
+const NO_READ_FILTER_NOTE = 'The restriction applies to the format of the file only: read_graph, open_nodes, '
+  + 'search_nodes, visualize_graph and a json export return the entity to every client of this server.';
+
+type EntityUpdates =Parameters<ManagerContext['entityManager']['updateEntity']>[1];
+
+type EntityUpdate = { name: string; updates: EntityUpdates };
+
+/**
+ * Read the store and write entity updates as one step that no other write can split.
+ *
+ * Rule of this file: a handler that reads state and writes state derived from it computes the
+ * updates inside `compute` and writes them here. The read and the write run under the graph mutex
+ * of the storage, which every memoryjs write also takes, so a concurrent tool call cannot change
+ * the entity between them. The write is one governed batch: the policy is asked for each update,
+ * the audit entries are written, and the batch stores every update or none.
+ *
+ * The mutex is not re-entrant and `ctx.batch` takes it, so the batch runs on a view of the context
+ * whose storage hides the mutex. An `expectedVersion` check cannot replace the lock: memoryjs
+ * changes `version` only on a write that passes `expectedVersion`, so other writes go unseen.
+ */
+async function atomicUpdates<T>(ctx: ManagerContext, compute: () => Promise<{ updates: EntityUpdate[]; result: T }>): Promise<T> {
+  const release = await ctx.storage.graphMutex.acquire();
+  try {
+    const { updates, result } = await compute();
+    if (updates.length > 0) {
+      const batch = await ctx.batch.call(lockHeldContext(ctx), (b) => {
+        for (const u of updates) b.updateEntity(u.name, u.updates);
+      });
+      if (!batch.success) throw new Error(batch.error ?? 'The batch failed');
+    }
+    return result;
+  } finally {
+    release();
+  }
+}
+
+/** The context with a storage view that has no `graphMutex`: for a batch whose caller holds the mutex. */
+function lockHeldContext(ctx: ManagerContext): ManagerContext {
+  const storage = new Proxy(ctx.storage, {
+    get(target, prop) {
+      if (prop === 'graphMutex') return undefined;
+      const value = Reflect.get(target, prop, target) as unknown;
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  return Object.create(ctx, { storage: { value: storage } }) as ManagerContext;
+}
+
+/** The entity of that name, or an `EntityNotFoundError`. */
+async function requireEntity(ctx: ManagerContext, name: string) {
+  const entity = await ctx.entityManager.getEntity(name);
+  if (!entity) throw new EntityNotFoundError(name);
+  return entity;
+}
+
+/** The new tag list of each entity that holds `fromTags`, as `replaceTag` and `mergeTags` of memoryjs compute it. */
+async function retagAll(
+  ctx: ManagerContext,
+  holds: (tags: readonly string[]) => boolean,
+  retag: (tags: readonly string[]) => string[],
+): Promise<{ affectedEntities: string[]; count: number }> {
+  return atomicUpdates(ctx, async () => {
+    const graph = await ctx.storage.loadGraph();
+    const updates = graph.entities
+      .filter((e) => e.tags !== undefined && holds(e.tags))
+      .map((e) => ({ name: e.name, updates: { tags: retag(e.tags!) } }));
+    return { updates, result: { affectedEntities: updates.map((u) => u.name), count: updates.length } };
+  });
 }
 
 function getDistillationPipeline(ctx: ManagerContext): DistillationPipeline {
@@ -179,7 +279,7 @@ function getDistillationPipeline(ctx: ManagerContext): DistillationPipeline {
 
 function getFailureDistillation(ctx: ManagerContext): FailureDistillation {
   if (!failureDistillationMap.has(ctx)) {
-    failureDistillationMap.set(ctx, new FailureDistillation(ctx.storage));
+    failureDistillationMap.set(ctx, new FailureDistillation(governedFailureStorage(ctx)));
   }
   return failureDistillationMap.get(ctx)!;
 }
@@ -487,55 +587,26 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const persist = args.persist !== undefined ? validateWithSchema(args.persist, z.boolean(), 'Invalid persist value') : false;
 
     const normalizer = new ObservationNormalizer();
-    // Use getGraphForMutation() to acquire the storage write lock — prevents
-    // concurrent calls from overwriting each other's persisted normalizations.
-    const graph = persist
-      ? await ctx.storage.getGraphForMutation()
-      : await ctx.storage.loadGraph();
-
-    const entities = entityName
-      ? graph.entities.filter(e => e.name === entityName)
-      : graph.entities;
-
-    if (entities.length === 0 && entityName) {
+    // With `persist`, the read and the write are one step (atomicUpdates): a concurrent write to
+    // the same entity cannot be lost. One batch writes every changed entity or none, asks the
+    // governance policy for each update and writes the audit entries. A preview only reads.
+    const run = async () => {
+      const graph = await ctx.storage.loadGraph();
+      const entities = entityName ? graph.entities.filter(e => e.name === entityName) : graph.entities;
+      const changed = entities
+        .map(entity => {
+          const { entity: normalized, results: changes } = normalizer.normalizeEntity(entity, options);
+          return { entityName: entity.name, changes: changes.filter(r => r.changes.length > 0), normalized: normalized.observations };
+        })
+        .filter(r => r.changes.length > 0);
+      const updates = persist ? changed.map(r => ({ name: r.entityName, updates: { observations: [...r.normalized] } })) : [];
+      return { updates, result: { found: entities.length > 0, processed: entities.length, changed } };
+    };
+    const out = persist ? await atomicUpdates(ctx, run) : (await run()).result;
+    if (!out.found && entityName) {
       return formatTextResponse(`Entity "${entityName}" not found`);
     }
-
-    const results = entities.map(entity => {
-      const { entity: normalized, results: changes } = normalizer.normalizeEntity(entity, options);
-      return {
-        entityName: entity.name,
-        changes: changes.filter(r => r.changes.length > 0),
-        normalized: normalized.observations,
-      };
-    });
-
-    if (persist) {
-      // TODO: This bypasses the manager layer and writes directly to storage.
-      // May leave in-memory cache stale. Ideally, normalization logic should
-      // be moved into a memoryjs manager method. See code review issue #3.
-      const updatedEntities = graph.entities.map(entity => {
-        const result = results.find(r => r.entityName === entity.name);
-        if (result && result.changes.length > 0) {
-          return {
-            ...entity,
-            observations: result.normalized,
-            lastModified: new Date().toISOString(),
-          };
-        }
-        return entity;
-      });
-      await ctx.storage.saveGraph({
-        entities: updatedEntities,
-        relations: [...graph.relations], // spread needed: graph.relations is readonly
-      });
-    }
-
-    return formatToolResponse({
-      entitiesProcessed: results.length,
-      persisted: persist,
-      results: results.filter(r => r.changes.length > 0),
-    });
+    return formatToolResponse({ entitiesProcessed: out.processed, persisted: persist, results: out.changed });
   },
 
   // ==================== SEARCH HANDLERS ====================
@@ -833,38 +904,80 @@ export const toolHandlers: Record<string, ToolHandler> = {
   add_tags: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
-    return formatToolResponse(await ctx.entityManager.addTags(entityName, tags));
+    // Same result as EntityManager.addTags, through a governed write.
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const existing = (await requireEntity(ctx, entityName)).tags ?? [];
+      const addedTags = tags.map((t) => t.toLowerCase()).filter((t) => !existing.includes(t));
+      const updates = addedTags.length > 0 ? [{ name: entityName, updates: { tags: [...existing, ...addedTags] } }] : [];
+      return { updates, result: { entityName, addedTags } };
+    }));
   },
 
   remove_tags: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
-    return formatToolResponse(await ctx.entityManager.removeTags(entityName, tags));
+    // Same result as EntityManager.removeTags, through a governed write.
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const existing = (await requireEntity(ctx, entityName)).tags;
+      if (!existing) return { updates: [], result: { entityName, removedTags: [] as string[] } };
+      const drop = tags.map((t) => t.toLowerCase());
+      const lower = existing.map((t) => t.toLowerCase());
+      const kept = existing.filter((t) => !drop.includes(t.toLowerCase()));
+      const updates = kept.length < existing.length ? [{ name: entityName, updates: { tags: kept } }] : [];
+      return { updates, result: { entityName, removedTags: drop.filter((t) => lower.includes(t)) } };
+    }));
   },
 
   set_importance: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const importance = validateWithSchema(args.importance, z.number().min(0).max(10), 'Invalid importance');
-    return formatToolResponse(await ctx.entityManager.setImportance(entityName, importance));
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      await requireEntity(ctx, entityName);
+      return { updates: [{ name: entityName, updates: { importance } }], result: { entityName, importance } };
+    }));
   },
 
   add_tags_to_multiple_entities: async (ctx, args) => {
     const entityNames = validateWithSchema(args.entityNames, z.array(z.string().min(1)), 'Invalid entity names');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
-    return formatToolResponse(await ctx.entityManager.addTagsToMultipleEntities(entityNames, tags));
+    // Same result as EntityManager.addTagsToMultipleEntities: a missing entity is skipped, and the
+    // write is one governed batch, so a denied entity leaves every entity as it was.
+    // An entity with no tags gets `tags: []` and keeps its lastModified, as in memoryjs.
+    const lowered = tags.map((t) => t.toLowerCase());
+    return formatToolResponse(await atomicUpdates(ctx, async () => {
+      const results: Array<{ entityName: string; addedTags: string[] }> = [];
+      const updates: EntityUpdate[] = [];
+      for (const name of entityNames) {
+        const entity = await ctx.entityManager.getEntity(name);
+        if (!entity) continue;
+        const existing = entity.tags ?? [];
+        const addedTags = lowered.filter((t) => !existing.includes(t));
+        if (addedTags.length > 0) updates.push({ name, updates: { tags: [...existing, ...addedTags] } });
+        else if (entity.tags === undefined) updates.push({ name, updates: { tags: [], lastModified: entity.lastModified } });
+        results.push({ entityName: name, addedTags });
+      }
+      return { updates, result: results };
+    }));
   },
 
   replace_tag: async (ctx, args) => {
     const oldTag = validateWithSchema(args.oldTag, z.string().min(1), 'Invalid old tag');
     const newTag = validateWithSchema(args.newTag, z.string().min(1), 'Invalid new tag');
-    return formatToolResponse(await ctx.entityManager.replaceTag(oldTag, newTag));
+    const from = oldTag.toLowerCase();
+    const to = newTag.toLowerCase();
+    return formatToolResponse(await retagAll(ctx, (t) => t.includes(from), (t) =>
+      t.includes(to) ? t.filter((x) => x !== from) : t.map((x) => (x === from ? to : x))));
   },
 
   merge_tags: async (ctx, args) => {
     const tag1 = validateWithSchema(args.tag1, z.string().min(1), 'Invalid first tag');
     const tag2 = validateWithSchema(args.tag2, z.string().min(1), 'Invalid second tag');
     const targetTag = validateWithSchema(args.targetTag, z.string().min(1), 'Invalid target tag');
-    return formatToolResponse(await ctx.entityManager.mergeTags(tag1, tag2, targetTag));
+    const [a, b, target] = [tag1, tag2, targetTag].map((t) => t.toLowerCase());
+    return formatToolResponse(await retagAll(ctx, (t) => t.includes(a) || t.includes(b), (t) => {
+      const kept = t.filter((x) => x !== a && x !== b);
+      return kept.includes(target) ? kept : [...kept, target];
+    }));
   },
 
   // ==================== TAG ALIAS HANDLERS ====================
@@ -964,7 +1077,29 @@ export const toolHandlers: Record<string, ToolHandler> = {
   merge_entities: async (ctx, args) => {
     const entityNames = validateWithSchema(args.entityNames, z.array(z.string().min(1)).min(2), 'Invalid entity names');
     const targetName = args.targetName !== undefined ? validateWithSchema(args.targetName, z.string().min(1), 'Invalid target name') : undefined;
-    return formatToolResponse(await ctx.compressionManager.mergeEntities(entityNames, targetName));
+    // The library keeps the first entity and deletes the others. A name that the list holds twice
+    // deletes the entity that the merge keeps, and a `targetName` that another entity holds leaves
+    // two entities of one name or deletes the merged one. Refuse both before any write.
+    const repeated = entityNames.find((name, i) => entityNames.indexOf(name) !== i);
+    if (repeated !== undefined) {
+      throw new Error(`Entity "${repeated}" appears more than once in entityNames`);
+    }
+    if (targetName !== undefined && targetName !== entityNames[0] && await ctx.entityManager.getEntity(targetName)) {
+      throw new Error(`Target entity "${targetName}" already exists. Use a new name or the first name of the list`);
+    }
+    // A relation between two merged entities would point from the result to itself. The tool drops
+    // such a relation and counts it; a self-relation that one entity held before stays.
+    const isMerged = new Set(entityNames);
+    const finalName = targetName ?? entityNames[0];
+    const keptLoops = new Set((await ctx.storage.loadGraph()).relations
+      .filter((r) => r.from === r.to && isMerged.has(r.from))
+      .map((r) => r.relationType));
+    const merged = await ctx.compressionManager.mergeEntities(entityNames, targetName);
+    const loops = (await ctx.storage.loadGraph()).relations
+      .filter((r) => r.from === finalName && r.to === finalName && !keptLoops.has(r.relationType))
+      .map(({ from, to, relationType }) => ({ from, to, relationType }));
+    if (loops.length > 0) await ctx.relationManager.deleteRelations(loops);
+    return formatToolResponse({ ...merged, selfRelationsDropped: loops.length });
   },
 
   compress_graph: async (ctx, args) => {
@@ -1111,6 +1246,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
       : undefined;
     const streaming = args.streaming !== undefined ? validateWithSchema(args.streaming, z.boolean(), 'Invalid streaming value') : undefined;
     const redactPii = args.redactPii !== undefined ? validateWithSchema(args.redactPii, z.boolean(), 'Invalid redactPii value') : false;
+    // memoryjs 6 refuses a restricted entity in every format except JSON, because a reader of the
+    // file can drop the restriction. The default stays "refuse"; the owner of the store passes
+    // `includeRestricted: true` to export (for example to back up) every entity all the same.
+    const includeRestricted = args.includeRestricted !== undefined
+      ? validateWithSchema(args.includeRestricted, z.boolean(), 'Invalid includeRestricted value')
+      : false;
     const rawOutputPath = args.outputPath !== undefined ? validateWithSchema(args.outputPath, z.string(), 'Invalid outputPath value') : undefined;
     // Validate outputPath to prevent path traversal attacks
     const outputPath = rawOutputPath !== undefined ? validateFilePath(rawOutputPath) : undefined;
@@ -1140,6 +1281,13 @@ export const toolHandlers: Record<string, ToolHandler> = {
       compressionQuality,
       streaming,
       outputPath,
+      includeRestricted,
+    }).catch((error: unknown) => {
+      // The refusal must not suggest that the server hides the entity elsewhere: it does not.
+      if (error instanceof Error && /cannot be exported as/.test(error.message)) {
+        error.message += ` ${NO_READ_FILTER_NOTE}`;
+      }
+      throw error;
     });
 
     // Return streamed result with metadata
@@ -1424,7 +1572,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
   refresh_entity: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entityName');
     const fm = getFreshnessManager(ctx);
-    const updated = await fm.refreshEntity(entityName, ctx.storage);
+    // FreshnessManager.refreshEntity writes raw; this write asks the governance policy instead.
+    if (!(await ctx.entityManager.getEntity(entityName))) {
+      throw new Error(`Entity not found: ${entityName}`);
+    }
+    const refreshed = await ctx.entityManager.updateEntity(entityName, { confidence: 1 });
+    const updated = fm.annotateEntity(refreshed);
     return formatToolResponse({ updated, freshnessScore: fm.calculateFreshness(updated) });
   },
 
@@ -1447,22 +1600,28 @@ export const toolHandlers: Record<string, ToolHandler> = {
   // ==================== GOVERNANCE HANDLERS ====================
   set_governance_policy: async (ctx, args) => {
     const gm = ctx.governanceManager;
-    // GovernancePolicy uses function callbacks; we translate boolean args into allow/deny functions
-    const allowCreate = args.canCreate !== undefined
-      ? validateWithSchema(args.canCreate, z.boolean(), 'Invalid canCreate')
-      : true;
-    const allowUpdate = args.canUpdate !== undefined
-      ? validateWithSchema(args.canUpdate, z.boolean(), 'Invalid canUpdate')
-      : true;
-    const allowDelete = args.canDelete !== undefined
-      ? validateWithSchema(args.canDelete, z.boolean(), 'Invalid canDelete')
-      : true;
-    gm.setPolicy({
-      canCreate: allowCreate ? undefined : () => false,
-      canUpdate: allowUpdate ? undefined : () => false,
-      canDelete: allowDelete ? undefined : () => false,
-    });
-    return formatTextResponse(`Governance policy set: canCreate=${allowCreate}, canUpdate=${allowUpdate}, canDelete=${allowDelete}`);
+    // GovernancePolicy uses function callbacks: `false` sets a deny callback, `true` asks for no
+    // callback, and an omitted argument keeps the current setting.
+    const ops = ['canCreate', 'canUpdate', 'canDelete'] as const;
+    const asked = ops.map((op) => [op, args[op] !== undefined
+      ? validateWithSchema(args[op], z.boolean(), `Invalid ${op}`)
+      : undefined] as const);
+    const refusal = policyChangeRefusal();
+    if (refusal) return { content: [{ type: 'text', text: refusal }], isError: true };
+    // Tighten only: a client never lifts a restriction that the current policy holds.
+    const current = gm.getPolicy();
+    const lifted = asked.filter(([op, allow]) => allow === true && current[op] !== undefined).map(([op]) => op);
+    if (lifted.length > 0) {
+      return {
+        content: [{ type: 'text', text: `Refused: the current policy restricts ${lifted.join(', ')}, and this tool cannot lift a restriction. Restart the server to clear the policy.` }],
+        isError: true,
+      };
+    }
+    const next = { ...current };
+    for (const [op, allow] of asked) if (allow === false) next[op] = () => false;
+    gm.setPolicy(next);
+    const state = ops.map((op) => `${op}=${next[op] === undefined}`).join(', ');
+    return formatTextResponse(`Governance policy set: ${state}`);
   },
 
   audit_query: async (ctx, args) => {
@@ -1505,6 +1664,14 @@ export const toolHandlers: Record<string, ToolHandler> = {
 
   rollback_operation: async (ctx, args) => {
     const auditEntryId = validateWithSchema(args.auditEntryId, z.string().min(1), 'Invalid auditEntryId');
+    // A rollback writes as a system writer and skips the policy, so it needs the operator flag
+    // whenever a policy can apply.
+    if (process.env.MEMORY_GOVERNANCE_ENABLED === 'true' && process.env.MEMORY_GOVERNANCE_ADMIN_TOOLS !== 'true') {
+      return {
+        content: [{ type: 'text', text: 'Refused: rollback_operation skips the governance policy. The operator enables it with MEMORY_GOVERNANCE_ADMIN_TOOLS=true.' }],
+        isError: true,
+      };
+    }
     const gm = ctx.governanceManager;
     await gm.rollback(auditEntryId);
     return formatTextResponse(`Operation "${auditEntryId}" rolled back successfully`);
@@ -1655,14 +1822,14 @@ export const toolHandlers: Record<string, ToolHandler> = {
 
     let engine = dreamEngineMap.get(ctx);
     if (!engine) {
-      const agentMem = ctx.agentMemory();
       const config: DreamEngineConfig = {
         ...(intervalMs !== undefined && { intervalMs }),
         ...(runOnSessionEnd !== undefined && { runOnSessionEnd }),
         ...(maxDurationMs !== undefined && { maxDurationMs }),
         ...(phases !== undefined && { phases }),
       };
-      engine = new DreamEngine(ctx.storage, agentMem.consolidationPipeline, config);
+      // The engine of the context writes through a governed storage; `new DreamEngine(ctx.storage, ...)` would not.
+      engine = ctx.dreamEngine(config);
       dreamEngineMap.set(ctx, engine);
     }
     engine.start();
@@ -1699,11 +1866,10 @@ export const toolHandlers: Record<string, ToolHandler> = {
     // Use the per-ctx singleton if available, otherwise create a one-off engine.
     let engine = dreamEngineMap.get(ctx);
     if (!engine) {
-      const agentMem = ctx.agentMemory();
       const config: DreamEngineConfig = {
         ...(phases !== undefined && { phases }),
       };
-      engine = new DreamEngine(ctx.storage, agentMem.consolidationPipeline, config);
+      engine = ctx.dreamEngine(config);
     }
     const result = await engine.runDreamCycle();
     return formatToolResponse(result);
@@ -1786,7 +1952,7 @@ export const toolHandlers: Record<string, ToolHandler> = {
       config.maxCauseChainLength = validateWithSchema(args.maxCauseChainLength, z.number().int().min(1).max(20), 'Invalid maxCauseChainLength');
     }
     const fd = Object.keys(config).length > 0
-      ? new FailureDistillation(ctx.storage, config)
+      ? new FailureDistillation(governedFailureStorage(ctx), config)
       : getFailureDistillation(ctx);
     const result = await fd.distillFromSession(sessionId);
     return formatToolResponse(result);
@@ -1803,21 +1969,13 @@ export const toolHandlers: Record<string, ToolHandler> = {
       ? validateWithSchema(args.distillFailures, z.boolean(), 'Invalid distillFailures')
       : true;
 
-    // Use getGraphForMutation() to acquire the storage write lock — prevents
-    // concurrent end_session calls from clobbering each other's outcome writes.
-    const graph = await ctx.storage.getGraphForMutation();
-    const sessionEntity = graph.entities.find(e => e.name === sessionId);
-    if (!sessionEntity) {
+    if (!(await ctx.entityManager.getEntity(sessionId))) {
       return formatTextResponse(`Session "${sessionId}" not found`);
     }
 
-    // Update session outcome
-    const updatedEntities = graph.entities.map(e =>
-      e.name === sessionId
-        ? { ...e, observations: [...e.observations, `outcome: ${outcome}`], lastModified: new Date().toISOString() }
-        : e
-    );
-    await ctx.storage.saveGraph({ entities: updatedEntities, relations: [...graph.relations] });
+    // Update session outcome. The observation manager appends under its own lock and asks the
+    // governance policy; a raw `saveGraph` would skip the policy and the audit entry.
+    await ctx.observationManager.addObservations([{ entityName: sessionId, contents: [`outcome: ${outcome}`] }]);
 
     let distillationResult = null;
     if (outcome === 'failure' && distillFailures) {
@@ -2124,7 +2282,10 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const trustLevel = args.trustLevel !== undefined ? validateWithSchema(args.trustLevel, z.number().min(0).max(1), 'Invalid trustLevel') : 0.5;
     const capabilities = args.capabilities !== undefined ? validateWithSchema(args.capabilities, z.array(z.string()), 'Invalid capabilities') : [];
     const amm = ctx.agentMemory();
-    amm.registerAgent(agentId, { name: agentId, type, trustLevel, capabilities });
+    // AgentMemoryManager.registerAgent does not wait for the write and logs a failure, so a refused
+    // or failed write was reported as success. The multi-agent manager returns the write.
+    await amm.multiAgentManager.registerAgent(agentId, { name: agentId, type, trustLevel, capabilities });
+    amm.emit('agent:registered', { agentId });
     return formatTextResponse(`Agent '${agentId}' registered (type: ${type}, trust: ${trustLevel})`);
   },
 
@@ -2148,34 +2309,50 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const visibleFrom = args.visibleFrom !== undefined ? validateWithSchema(args.visibleFrom, z.string(), 'Invalid visibleFrom') : undefined;
     const visibleUntil = args.visibleUntil !== undefined ? validateWithSchema(args.visibleUntil, z.string(), 'Invalid visibleUntil') : undefined;
 
+    // Every write goes through EntityManager.updateEntity. The library checks the visibility
+    // window there (UTC date-times, `visibleFrom` not later than `visibleUntil`) and asks the
+    // governance policy. A direct `saveGraph` would skip both.
+    const entity = await ctx.entityManager.getEntity(memoryName) as Record<string, unknown> | null;
+    if (!entity) {
+      return {
+        content: [{ type: 'text', text: `Entity '${memoryName}' not found — cannot set visibility` }],
+        isError: true,
+      };
+    }
+    // η.5.5.b extension fields go first: a refused window then leaves the entity as it was.
+    const accessFields = {
+      ...(allowedRoles !== undefined ? { allowedRoles } : {}),
+      ...(visibleFrom !== undefined ? { visibleFrom } : {}),
+      ...(visibleUntil !== undefined ? { visibleUntil } : {}),
+    };
+    if (Object.keys(accessFields).length > 0) {
+      await withValidationDetail(() => ctx.entityManager.updateEntity(
+        memoryName,
+        accessFields as Parameters<typeof ctx.entityManager.updateEntity>[1],
+      ));
+    }
+
     const amm = ctx.agentMemory();
     const result = await amm.multiAgentManager.setMemoryVisibility(memoryName, agentId, visibility);
 
-    // Bug 3 fix: previously returned null silently when entity wasn't an
-    // AgentEntity. Auto-promote: stamp agentId + memoryType + role/window
-    // fields so the visibility takes effect. Error if the entity doesn't
-    // exist at all.
+    // Bug 3 fix: the library returns null when the entity is not an AgentEntity of this agent.
+    // Auto-promote: stamp agentId + memoryType so the visibility takes effect.
     if (result === null) {
-      const graph = await ctx.storage.getGraphForMutation();
-      const entity = graph.entities.find(e => e.name === memoryName) as Record<string, unknown> | undefined;
-      if (!entity) {
+      // The defaults come from the entity as it is under the lock, so a concurrent write is kept.
+      await withValidationDetail(() => atomicUpdates(ctx, async () => {
+        const live = await requireEntity(ctx, memoryName) as unknown as Record<string, unknown>;
         return {
-          content: [{ type: 'text', text: `Entity '${memoryName}' not found — cannot set visibility` }],
-          isError: true,
+          updates: [{ name: memoryName, updates: {
+            agentId,
+            visibility,
+            memoryType: live.memoryType ?? 'semantic',
+            confidence: live.confidence ?? 0.8,
+            confirmationCount: live.confirmationCount ?? 0,
+            accessCount: live.accessCount ?? 0,
+          } as unknown as EntityUpdates }],
+          result: undefined,
         };
-      }
-      // Promote plain Entity → AgentEntity by stamping multi-agent fields
-      entity.agentId = agentId;
-      entity.visibility = visibility;
-      if (entity.memoryType === undefined) entity.memoryType = 'semantic';
-      if (entity.confidence === undefined) entity.confidence = 0.8;
-      if (entity.confirmationCount === undefined) entity.confirmationCount = 0;
-      if (entity.accessCount === undefined) entity.accessCount = 0;
-      // η.5.5.b extension fields
-      if (allowedRoles !== undefined) entity.allowedRoles = allowedRoles;
-      if (visibleFrom !== undefined) entity.visibleFrom = visibleFrom;
-      if (visibleUntil !== undefined) entity.visibleUntil = visibleUntil;
-      await ctx.storage.saveGraph(graph);
+      }));
       return formatToolResponse({
         memoryName,
         agentId,
@@ -2186,18 +2363,6 @@ export const toolHandlers: Record<string, ToolHandler> = {
         promoted: true,
         message: 'Plain entity auto-promoted to AgentEntity with visibility set',
       });
-    }
-
-    // Already an AgentEntity — apply η.5.5.b extension fields if provided
-    if (allowedRoles !== undefined || visibleFrom !== undefined || visibleUntil !== undefined) {
-      const graph = await ctx.storage.getGraphForMutation();
-      const entity = graph.entities.find(e => e.name === memoryName) as Record<string, unknown> | undefined;
-      if (entity) {
-        if (allowedRoles !== undefined) entity.allowedRoles = allowedRoles;
-        if (visibleFrom !== undefined) entity.visibleFrom = visibleFrom;
-        if (visibleUntil !== undefined) entity.visibleUntil = visibleUntil;
-        await ctx.storage.saveGraph(graph);
-      }
     }
 
     return formatToolResponse(result);
@@ -2295,7 +2460,11 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const ended = args.ended !== undefined
       ? validateWithSchema(args.ended, z.string(), 'Invalid ended')
       : undefined;
-    await ctx.entityManager.invalidateEntity(name, ended);
+    // EntityManager.invalidateEntity writes raw; this write asks the governance policy.
+    await atomicUpdates(ctx, async () => {
+      await requireEntity(ctx, name);
+      return { updates: [{ name, updates: { validUntil: ended ?? new Date().toISOString() } }], result: undefined };
+    });
     return formatTextResponse(`Invalidated entity '${name}' (ended: ${ended ?? 'now'})`);
   },
 
@@ -2341,11 +2510,12 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const expectedVersion = args.expectedVersion !== undefined
       ? validateWithSchema(args.expectedVersion, z.number().int().positive(), 'Invalid expectedVersion')
       : undefined;
-    const updated = await ctx.entityManager.updateEntity(
+    // A refused visibility window (`visibleFrom`, `visibleUntil`) names its cause in the tool error.
+    const updated = await withValidationDetail(() => ctx.entityManager.updateEntity(
       name,
       updates as Parameters<typeof ctx.entityManager.updateEntity>[1],
       expectedVersion !== undefined ? { expectedVersion } : undefined,
-    );
+    ));
     return formatToolResponse(updated);
   },
 
@@ -3687,6 +3857,10 @@ export async function handleToolCall(
     };
   }
   try {
+    // A sync reader of the library (`heuristicManager.get`, `decisionManager.get`, ...) throws
+    // `StorageNotLoadedError` on a context that has not loaded its file, in JSONL segment mode and
+    // in mmap mode. Loading first makes every tool safe in those modes; it is a no-op afterwards.
+    await ctx.storage?.ensureLoaded?.();
     return await handler(ctx, args);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

@@ -164,13 +164,17 @@ describe('real handlers', () => {
     expect([...Object.keys(entityInput), ...COMPUTED].sort()).toEqual(bare(documented('Entity')));
   });
 
-  it('create_entities rejects a computed key', async () => {
-    for (const key of COMPUTED) {
-      const value = key === 'expiresAt' ? '2099-01-01T00:00:00.000Z' : 0.5;
-      const r = await handleToolCall('create_entities', { entities: [{ name: `X-${key}`, entityType: 't', observations: ['o'], [key]: value }] }, ctx);
-      expect(r.isError, key).toBe(true);
-      expect(r.content[0].text).toBe('Error: Invalid entities data');
-    }
+  it('create_entities rejects freshnessScore, which no backend stores', async () => {
+    const r = await handleToolCall('create_entities', { entities: [{ name: 'X-freshnessScore', entityType: 't', observations: ['o'], freshnessScore: 0.5 }] }, ctx);
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toBe('Error: Invalid entities data');
+  });
+
+  it('create_entities stores expiresAt as sent, because memoryjs 6 persists it', async () => {
+    const r = await handleToolCall('create_entities', { entities: [{ name: 'X-expiresAt', entityType: 't', observations: ['o'], expiresAt: '2099-01-01T00:00:00.000Z' }] }, ctx);
+    expect(r.isError).toBeUndefined();
+    const opened = await handleToolCall('open_nodes', { names: ['X-expiresAt'] }, ctx);
+    expect(JSON.parse(opened.content[0].text).entities[0].expiresAt).toBe('2099-01-01T00:00:00.000Z');
   });
 
   it('check_freshness returns the computed keys, and ttl is in milliseconds', async () => {

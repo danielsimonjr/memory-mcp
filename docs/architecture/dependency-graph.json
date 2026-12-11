@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 76,
+    "totalFiles": 88,
     "totalModules": 4,
-    "totalExports": 94
+    "totalExports": 101
   },
   "modules": {
     "tools": {
@@ -96,6 +96,18 @@
           "runGuard"
         ]
       },
+      "tests/e2e/tools/fixtures/governance-tool-args.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "ToolCase",
+          "WRITER_SEED",
+          "OVERRIDES",
+          "collect",
+          "synth"
+        ]
+      },
       "tools/chunking-for-files/chunking-for-files.ts": {
         "externalDependencies": [],
         "nodeDependencies": [
@@ -147,7 +159,8 @@
           {
             "file": "src/server/MCPServer.ts",
             "imports": [
-              "MCPServer"
+              "MCPServer",
+              "closeContext"
             ],
             "typeOnly": false
           }
@@ -194,7 +207,8 @@
           "@modelcontextprotocol/server/stdio"
         ],
         "nodeDependencies": [
-          "node:module"
+          "node:module",
+          "node:stream"
         ],
         "internalDependencies": [
           {
@@ -213,6 +227,7 @@
           }
         ],
         "exports": [
+          "closeContext",
           "MCPServer"
         ]
       },
@@ -261,7 +276,8 @@
           {
             "file": "src/server/validation.ts",
             "imports": [
-              "validateWithSchema"
+              "validateWithSchema",
+              "withValidationDetail"
             ],
             "typeOnly": false
           }
@@ -282,6 +298,7 @@
         "internalDependencies": [],
         "exports": [
           "SchemaLike",
+          "withValidationDetail",
           "validateWithSchema"
         ]
       }
@@ -359,6 +376,48 @@
           "fs",
           "os",
           "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/cold-storage-modes.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/concurrent-writes.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path"
         ],
         "internalDependencies": [
           {
@@ -567,6 +626,34 @@
         ],
         "exports": []
       },
+      "tests/e2e/tools/export-restricted.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/e2e/tools/freshness-tools.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -588,7 +675,88 @@
         ],
         "exports": []
       },
+      "tests/e2e/tools/governance-all-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:crypto",
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "tests/e2e/tools/fixtures/governance-tool-args.ts",
+            "imports": [
+              "OVERRIDES",
+              "WRITER_SEED",
+              "collect",
+              "synth"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/governance-tag-writes.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/e2e/tools/governance-tools.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/governance-writes.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
           "vitest"
@@ -672,6 +840,55 @@
         ],
         "exports": []
       },
+      "tests/e2e/tools/memoryjs-6-audit.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/memoryjs-6-writes.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/e2e/tools/memoryjs-v3-tools.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -681,6 +898,27 @@
           "fs",
           "os",
           "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/merge-self-relations.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path"
         ],
         "internalDependencies": [
           {
@@ -848,8 +1086,7 @@
         "nodeDependencies": [
           "fs",
           "os",
-          "path",
-          "url"
+          "path"
         ],
         "internalDependencies": [
           {
@@ -1092,6 +1329,19 @@
             "typeOnly": false
           }
         ],
+        "exports": []
+      },
+      "tests/integration/shutdown-drain.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [],
         "exports": []
       },
       "tests/knowledge-graph.test.ts": {
@@ -1544,6 +1794,27 @@
         ],
         "exports": []
       },
+      "tests/unit/server/close-context.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/MCPServer.ts",
+            "imports": [
+              "closeContext"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/unit/server/handle-tool-call-unknown-names.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -1667,11 +1938,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 76,
-    "totalSourceFiles": 76,
+    "totalTypeScriptFiles": 88,
+    "totalSourceFiles": 88,
     "totalModules": 4,
-    "totalLinesOfCode": 25405,
-    "totalExports": 94,
+    "totalLinesOfCode": 27284,
+    "totalExports": 101,
     "entryRoots": 2,
     "reachableFiles": 6,
     "dormantFiles": 0,
@@ -1688,11 +1959,11 @@
     "runtimeFilesInCycles": 0,
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 1,
-    "totalInterfaces": 11,
-    "totalFunctions": 36,
+    "totalInterfaces": 12,
+    "totalFunctions": 40,
     "totalTypeGuards": 1,
     "totalEnums": 0,
-    "totalConstants": 6,
+    "totalConstants": 8,
     "totalReExports": 0
   },
   "reachability": {

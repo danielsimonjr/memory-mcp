@@ -40,7 +40,7 @@ bun run tools:build   # Build all standalone tools
 
 ## Architecture Overview
 
-This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **243 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^5.3.1`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. A later release added `retrieve_context` (budgeted context retrieval), for 243. Latest: v13.2.0 (plugin), on memoryjs `^5.3.1`. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`.
+This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **243 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^6.0.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. A later release added `retrieve_context` (budgeted context retrieval), for 243. Latest: v14.0.0 (plugin), on memoryjs `^6.0.0`. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`. On memoryjs 6, `export_graph` refuses a restricted entity unless `includeRestricted: true`, `create_entities` refuses a repeated name, and every visibility write goes through `updateEntity`, which checks the window.
 
 **npm:** `@danielsimonjr/memory-mcp` | **Core lib:** `@danielsimonjr/memoryjs` (versions in package.json)
 
@@ -168,10 +168,11 @@ New categories (v1.8.0/v1.9.0/Phase 14/Phase 15/Phase 16/v12.3.2/v12.5.0, bold a
 | `MEMORY_EMBEDDING_MODEL` | Embedding model name | `text-embedding-3-small` / `Xenova/all-MiniLM-L6-v2` / `llamacpp-local` |
 | `MEMORY_EMBEDDING_BASE_URL` | `llama-server` base URL (when provider is `llamacpp`) | `http://127.0.0.1:8080` |
 | `MEMORY_AUTO_INDEX_EMBEDDINGS` | Auto-index on entity creation | `false` |
+| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait in ms for pending governance audit writes at shutdown (`ctx.flushAudits()` runs before `ctx.close()`) | `5000` |
 
 ## Test Structure
 
-51 test files, 1242 tests, ~86% statement coverage (verified via `coverage/coverage-summary.json`: statements 85.93%, lines 87.23%, functions 86.01%, branches 73.14%). Core graph tests — and the bulk of coverage — live in the memoryjs package.
+59 test files, 1337 tests, ~88% statement coverage (verified via `coverage/coverage-summary.json`: statements 87.65%, lines 88.61%, functions 87.83%, branches 77.56%). Core graph tests — and the bulk of coverage — live in the memoryjs package.
 
 Tests are organized in three tiers:
 - **Unit** (`tests/unit/`): Isolated module tests (e.g., response compressor). The API.md Returns gate (`tests/unit/api-docs/`) compares each Returns block of `docs/architecture/API.md` with the return type of the handler.
@@ -229,12 +230,15 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
 
 2. Choose the new version with semantic versioning. Change the version in `package.json` and in `.claude-plugin/plugin.json`. Change the sentence "Latest: vX.Y.Z" in the Architecture Overview of this file. Change `description` in `package.json` when the tool surface changes.
 3. In `CHANGELOG.md`, change the heading `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`. Add an empty `## [Unreleased]` heading above it.
-4. Build the plugin bundle and the architecture reports. The reports hold the version.
+4. Build the plugin bundle, the architecture reports and the SBOM. The reports and the SBOM hold the version.
 
    ```bash
    node scripts/build-bundle.mjs
    bun run docs:deps
+   npx --yes @cyclonedx/cyclonedx-npm@4.2.1 --spec-version 1.6 --output-format JSON --output-file sbom.json --ignore-npm-errors
    ```
+
+   The SBOM tool reads `node_modules`, so run `bun install --frozen-lockfile` first. Check that `sbom.json` holds no machine path.
 
 5. Find each place that still holds the previous version. Read each match. Change a match that states the version of this package.
 
@@ -316,7 +320,7 @@ A dependency update also changes the bundle. Rebuild the bundle in the same pull
 
 ## Gotchas
 
-- **memoryjs is a published dep** (v12.2.3+): `@danielsimonjr/memoryjs` resolves from npm at `^5.3.1`. For active dual-repo dev (editing memoryjs alongside memory-mcp), temporarily switch to `file:<path-to-your-memoryjs-clone>` in package.json so changes are picked up on `npm install` without a publish — but **bump back to a registry version before `npm publish`**. The `release: bump @danielsimonjr/memoryjs file: → ^x.y.z (publishable)` commits in `git log` exist for exactly this swap. While in `file:` mode, `npm install` will fail on any machine without that path.
+- **memoryjs is a published dep** (v12.2.3+): `@danielsimonjr/memoryjs` resolves from npm at `^6.0.0`. For active dual-repo dev (editing memoryjs alongside memory-mcp), temporarily switch to `file:<path-to-your-memoryjs-clone>` in package.json so changes are picked up on `npm install` without a publish — but **bump back to a registry version before `npm publish`**. The `release: bump @danielsimonjr/memoryjs file: → ^x.y.z (publishable)` commits in `git log` exist for exactly this swap. While in `file:` mode, `npm install` will fail on any machine without that path.
 - **Data files are gitignored**: `*.jsonl` and `memory.db` are in `.gitignore` — test runs create/modify these in the project root but they won't appear in `git status`.
 - **Error handling in dispatch**: `handleToolCall` catches exceptions from handlers and returns them as MCP-formatted error responses (not thrown). Check MCP response `isError` field when debugging.
 - **TypeScript target**: ES2022 with Node16 module resolution. The `prepare` script runs `npm run build`. That script removes `dist/` and then runs `tsc`, so `dist/` never holds output of a deleted source file.

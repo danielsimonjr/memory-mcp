@@ -7,9 +7,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-11
+
+### Breaking
+
+- `create_entities` fails when one name appears more than once in the list. The tool error reads `Entity "<name>" appears more than once in one call`, and the call creates no entity. Before, the tool kept the first entity and dropped the others without a message. A client that sent a list with repeated names must remove the repeats first.
+- `export_graph` refuses an entity that has an access restriction (a visibility other than `public`, `allowedRoles`, a visibility window, or an owner with no visibility) in every format except `json`. The tool error names the first entities and the option. The new argument `includeRestricted: true` exports such entities all the same, for example for a backup. A reader of a CSV, GraphML or other file can drop a restriction, so the default is to refuse.
+- `set_memory_visibility` and `update_entity` refuse a `visibleFrom` or `visibleUntil` that is not a UTC date-time such as `2026-01-02T03:04:05.000Z`, and a `visibleFrom` that is later than `visibleUntil`. The tool error names the cause. A date such as `2026-01-02` was stored before.
+- The text of an export changes. The CSV and GraphML exports are format version 3: they start with a format marker, carry `agentId`, `visibility`, `allowedRoles`, `visibleFrom` and `visibleUntil`, and escape a backslash and a semicolon in a list. The DOT export breaks a node label with `\n` where it wrote `\\n`. The Mermaid, Markdown, GEXF and RDF/XML exports escape special characters in names in another way. A client that parses the exported text must read the new form. `import_graph` still reads a version 1 or 2 file.
+- `create_entities`, `create_relations` and `import_graph` refuse an entity name, entity type, tag, relation endpoint or relation type that holds white space only.
+- `import_graph` refuses a CSV or GraphML `visibility` outside `private`, `team`, `org`, `shared` and `public`, and a window date that is not a UTC date-time.
+- `create_artifact` refuses a `toolName` that starts with `profile-` or `diary-`, and `add_heuristic` refuses such an `id`. Those prefixes name the profile and diary systems, and memoryjs 6 refuses them for artifacts, heuristics and sessions. The tool error reads `Entity name '<name>' is reserved for the <system> system`. `session_start` takes no session id from the client and is not affected.
+- `set_governance_policy` is refused unless the operator sets `MEMORY_GOVERNANCE_ENABLED=true` and `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`. With both set, the tool only adds restrictions: `false` denies an operation, `true` is refused when the operation is denied, and an omitted argument keeps the current setting. Before, any client could replace a deny policy with allow-all, and with governance off the tool reported a policy that had no effect.
+- `rollback_operation` writes as a system writer and skips the policy. With `MEMORY_GOVERNANCE_ENABLED=true` it is refused unless the operator sets `MEMORY_GOVERNANCE_ADMIN_TOOLS=true`.
+- `merge_entities` refuses a list that holds one name twice (`Entity "<name>" appears more than once in entityNames`) and a `targetName` that another entity holds (`Target entity "<name>" already exists`). Before, a repeated name deleted the merged entity, a `targetName` that matched a later entity deleted the merged entity, and a `targetName` that matched an unrelated entity left two entities of one name.
+
+### Upgrade from 13.x
+
+- Remove repeated names from a `create_entities` or `merge_entities` list. Give `merge_entities` a `targetName` that no entity holds, or the first name of the list.
+- Send `visibleFrom` and `visibleUntil` as UTC date-times such as `2026-01-02T03:04:05.000Z`.
+- Pass `includeRestricted: true` to `export_graph` to export a restricted entity in a format other than `json`. Read a CSV or GraphML export as format version 3.
+- Set `MEMORY_GOVERNANCE_ENABLED=true` and `MEMORY_GOVERNANCE_ADMIN_TOOLS=true` before a client calls `set_governance_policy` or, under governance, `rollback_operation`.
+- To check the upgrade, call `initialize` and read `14.0.0` in `serverInfo`. Then call `export_graph` with `format: "csv"`: a store with a restricted entity gives a tool error that names the option.
+
+### Security
+
+- The governance policy of memoryjs 6 covers batches, transactions, adapters and the agent managers of the context. With governance on, a policy that denies a write stops each of these writes, and a write that passes leaves an audit entry. This release takes in that fix with the upgrade to memoryjs 6.0.0.
+- The governance policy of memoryjs 6 covers exports and imports. An export refuses a restricted entity unless the caller opts in, and an import asks the policy for each create and update, also in a dry run. The governed storage view serves a fixed list of members, and a visibility window is checked on every write. This release takes in that fix with the upgrade to memoryjs 6.0.0.
+
+- Every write of entity content (entities, relations, observations) goes through a governed manager of the library. The policy does not cover the side files that hold no entity (saved searches, tag aliases, the ref index, the search indexes, the reconstructive-memory snapshot), nor the access statistics that `reinforce_memory` records before the policy refuses its update. With `MEMORY_GOVERNANCE_ENABLED=true`, `normalize_observations` (with `persist`), `end_session`, `refresh_entity`, `create_artifact`, `dream_start`, `dream_run_now` and `distill_failure` now ask the policy and write the audit entry. A write on `ctx.storage` did neither. A policy that denies the write gives a tool error and stores nothing. The dream engine skips a denied entity and reports it.
+- `add_tags`, `remove_tags`, `set_importance`, `add_tags_to_multiple_entities`, `replace_tag`, `merge_tags` and `invalidate_entity` ask the policy and write the audit entry. The memoryjs methods behind them write on the raw storage, so these tools changed the store under a deny policy. The bulk tools write every entity or none: a policy that denies one entity gives a tool error and changes no entity.
+
+### Added
+
+- `export_graph` accepts `includeRestricted` (boolean, default `false`).
+- The result of `import_graph` has a `warnings` list. It names a field that the JSON import ignores. A warning does not block the import.
+- `create_entities` accepts the stored fields that the memoryjs 6 create schema lists, for example `expiresAt`, `sessionId` and `isWorkingMemory`. `freshnessScore` is still refused.
+- The environment variable `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` (default `5000`) sets the longest wait for pending governance audit writes when the server stops.
+
 ### Changed
 
+- The dependency `@danielsimonjr/memoryjs` is `^6.0.0`.
+- The server calls `ctx.flushAudits()` before `ctx.close()` when stdin closes, so a governance audit write that is in flight is not lost.
 - The legacy npm name `@danielsimonjr/enhanced-memory-mcp` is deprecated, and its message points to `@danielsimonjr/memory-mcp`. 13.2.0 is the last version of the legacy name. The release procedure in `CLAUDE.md` publishes one name and waits for the registry to process the version.
+
+### Fixed
+
+- `set_memory_visibility` changed an entity in place and saved the whole graph. That route skipped the check of the visibility window and the governance policy, so a bad window such as `visibleUntil: "2020-01-01"` was stored. The tool now writes through `update_entity`, and a refused window leaves the entity as it was.
+- Every tool call loads the storage first. In JSONL segment mode (`MEMORY_STORAGE_SEGMENT_COUNT` of 2 or more) and in mmap mode (`MEMORY_USE_MMAP=true`), `get_heuristic`, `get_decision`, `get_project_context` and `get_tool_affordance_stats` failed on a fresh context with `Storage ... is not loaded`.
+- `normalize_observations` with `persist` writes all changed entities in one batch, so a refused or failed write changes none of them.
+- `sbom.json` is regenerated for this version with the CycloneDX tool that the repository used. The release procedure in `CLAUDE.md` regenerates it.
+- `normalize_observations` (with `persist`), `add_tags`, `remove_tags`, `set_importance`, `add_tags_to_multiple_entities`, `replace_tag`, `merge_tags` and `invalidate_entity` read and write as one step under the write lock of the storage. A concurrent tool call on the same entity no longer loses its change.
+- `merge_entities` drops a relation between two merged entities, which pointed from the result to itself, and reports the number as `selfRelationsDropped`. A self-relation that a merged entity held before stays.
+- When stdin closes, the server finishes the tool calls that it has already read, then exits. The wait has the bound `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS`. Before, the transport dropped such a call and the server exited without a reply.
+- `register_agent` waits for its write. A refused or failed write gives a tool error; before, the tool reported success and the write could land after the reply.
+- `set_memory_visibility` stores `allowedRoles`, `visibleFrom` and `visibleUntil` when it promotes a plain entity. Those fields were lost on that path.
+- The refusal of `export_graph` for a restricted entity says that `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph` and a `json` export return the entity to every client. The descriptions of `set_memory_visibility`, `get_visible_memories`, `search_cross_agent` and `includeRestricted`, the README and `SECURITY.md` say which tools apply visibility. Visibility is not access control: no tool checks the agent id.
+- The refusal of `update_entity` for a bad window names its cause in the tool error. The error read `Invalid update data` only.
+- `diag`, `graph_size`, `reindex` and the snapshot tools of reconstructive memory read the path of the store from the public `getFilePath()` of the storage, not from a cast to a private field.
 
 ## [13.2.0] - 2026-12-09
 

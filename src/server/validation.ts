@@ -30,6 +30,25 @@ function formatIssues(issues: ReadonlyArray<Issue>): string[] {
   });
 }
 
+/**
+ * Run a library call and add the detail of a `ValidationError` to its message.
+ *
+ * A `ValidationError` keeps its issues apart from its message, and the tool error shows the
+ * message only. This wrapper joins the issues that the message does not already hold, so a client
+ * reads the cause (for example "visibleFrom: must be a UTC date-time such as ...").
+ */
+export async function withValidationDetail<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      const detail = error.errors.filter((issue) => !error.message.includes(issue));
+      if (detail.length > 0) throw new Error(`${error.message}: ${detail.join('; ')}`);
+    }
+    throw error;
+  }
+}
+
 /** Validate `data` against `schema`; throw `ValidationError` with formatted messages on failure. */
 export function validateWithSchema<T>(
   data: unknown,

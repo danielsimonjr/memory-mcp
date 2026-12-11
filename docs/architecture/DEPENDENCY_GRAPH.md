@@ -4,7 +4,7 @@
 
 # @danielsimonjr/memory-mcp - Dependency Graph
 
-**Version**: 13.2.0
+**Version**: 14.0.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -47,7 +47,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./server/MCPServer.js` | `MCPServer` | Import |
+| `./server/MCPServer.js` | `MCPServer, closeContext` | Import |
 
 **Exports:**
 
@@ -63,13 +63,14 @@ The codebase is organized into the following modules:
 | Package | Import |
 |---------|--------|
 | `@modelcontextprotocol/server` | `Server, CallToolRequest, ListToolsResult, Tool` |
-| `@modelcontextprotocol/server/stdio` | `serveStdio, StdioServerHandle` |
+| `@modelcontextprotocol/server/stdio` | `serveStdio, StdioServerTransport, StdioServerHandle` |
 | `@danielsimonjr/memoryjs` | `logger, ManagerContext` |
 
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
 | `module` | `createRequire` |
+| `stream` | `PassThrough` |
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -79,6 +80,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Classes: `MCPServer`
+- Functions: `closeContext`
 
 ---
 
@@ -108,7 +110,7 @@ The codebase is organized into the following modules:
 **External Dependencies:**
 | Package | Import |
 |---------|--------|
-| `@danielsimonjr/memoryjs` | `formatToolResponse, formatTextResponse, formatRawResponse, validateFilePath, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, DeleteRelationsSchema, AddObservationsInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, SearchQuerySchema, HybridSearchManager, QueryAnalyzer, QueryPlanner, ReflectionManager, ObservationNormalizer, RefIndex, FreshnessManager, ArtifactManager, CollaborativeSynthesis, FailureDistillation, CognitiveLoadAnalyzer, ConsolidationScheduler, DreamEngine, DistillationPipeline, DefaultDistillationPolicy, NoOpDistillationPolicy, computeEntropy, passesEntropyFilter, EntropyFilterStage, getRoleProfile, listRoleProfiles, QueryCostEstimator, ContradictionDetector, PiiRedactor, ManagerContext, AgentRole, ArtifactFilter, CollaborativeSynthesisConfig, FailureDistillationConfig, AuditFilter, SalienceContext, AgentEntity, DreamEngineConfig, DreamPhaseConfig, ForgetOptions, ConflictInfo, ConflictStrategy, DecisionManager, RankedSearch, RelationConsolidator, clearAllSearchCaches, getAllCacheStats, GraphStorage, RecordEventInput, EventQueryFilter, EventTimeRange, WhoDidWhatFilter, DialogueTurn, CTCGraphSnapshot` |
+| `@danielsimonjr/memoryjs` | `EntityNotFoundError, formatToolResponse, formatTextResponse, formatRawResponse, validateFilePath, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, DeleteRelationsSchema, AddObservationsInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, SearchQuerySchema, HybridSearchManager, QueryAnalyzer, QueryPlanner, ReflectionManager, ObservationNormalizer, RefIndex, FreshnessManager, ArtifactManager, CollaborativeSynthesis, FailureDistillation, CognitiveLoadAnalyzer, ConsolidationScheduler, DreamEngine, DistillationPipeline, DefaultDistillationPolicy, NoOpDistillationPolicy, computeEntropy, passesEntropyFilter, EntropyFilterStage, getRoleProfile, listRoleProfiles, QueryCostEstimator, ContradictionDetector, PiiRedactor, ManagerContext, AgentRole, ArtifactFilter, CollaborativeSynthesisConfig, FailureDistillationConfig, AuditFilter, SalienceContext, AgentEntity, DreamEngineConfig, DreamPhaseConfig, ForgetOptions, ConflictInfo, ConflictStrategy, DecisionManager, RankedSearch, RelationConsolidator, clearAllSearchCaches, getAllCacheStats, GraphStorage, RecordEventInput, EventQueryFilter, EventTimeRange, WhoDidWhatFilter, DialogueTurn, CTCGraphSnapshot` |
 | `zod` | `z` |
 
 **Node.js Built-in Dependencies:**
@@ -122,7 +124,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./responseCompressor.js` | `maybeCompressResponse` | Import |
-| `./validation.js` | `validateWithSchema` | Import |
+| `./validation.js` | `validateWithSchema, withValidationDetail` | Import |
 
 **Exports:**
 - Types: `ToolResponse`, `ToolHandler`
@@ -140,7 +142,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Interfaces: `SchemaLike`
-- Functions: `validateWithSchema`
+- Functions: `withValidationDetail`, `validateWithSchema`
 
 ---
 
@@ -197,14 +199,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 76 |
+| Total Source Files | 88 |
 | Subsystems | 2 |
-| Total Lines of Code | 25405 |
-| Total Exports | 94 |
+| Total Lines of Code | 27284 |
+| Total Exports | 101 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
-| Total Interfaces | 11 |
-| Total Functions | 36 |
+| Total Interfaces | 12 |
+| Total Functions | 40 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
 | Type-only Imports | 9 |
@@ -215,4 +217,4 @@ graph TD
 
 ---
 
-*Version*: 13.2.0
+*Version*: 14.0.0

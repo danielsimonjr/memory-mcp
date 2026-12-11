@@ -45,7 +45,7 @@ import {
   type FailureDistillationResult,
   type DistilledLesson,
 } from '@danielsimonjr/memoryjs';
-import { MCPServer } from './server/MCPServer.js';
+import { MCPServer, closeContext } from './server/MCPServer.js';
 
 // Re-export path utilities for backward compatibility
 export { defaultMemoryPath, ensureMemoryFilePath };
@@ -97,12 +97,36 @@ let managerContext: ManagerContext;
 // process alive as an orphan until manually killed.
 // ctx.close() (memoryjs v3) releases storage handles before exit; it is a
 // no-op for JSONL but closes the SQLite handle when MEMORY_STORAGE_TYPE=sqlite.
+// ctx.flushAudits() (memoryjs v6) first waits for the governance audit appends that a write
+// started; ctx.close() does not wait for them.
 let mcpServer: MCPServer | undefined;
 
-function shutdown(): never {
-  void mcpServer?.close();
-  managerContext?.close();
-  process.exit(0);
+/** Default longest wait for the audit appends at shutdown; `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` overrides it. */
+const DEFAULT_SHUTDOWN_FLUSH_TIMEOUT_MS = 5000;
+
+function shutdownFlushTimeoutMs(): number {
+  const configured = Number(process.env.MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS);
+  return process.env.MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS !== undefined && Number.isFinite(configured) && configured >= 0
+    ? configured
+    : DEFAULT_SHUTDOWN_FLUSH_TIMEOUT_MS;
+}
+
+let shuttingDown = false;
+
+function shutdown(): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  // A tool call that the server read before stdin closed finishes first; the same bound applies
+  // to that wait and to the audit flush, so a stuck call cannot keep the process alive.
+  const timeoutMs = shutdownFlushTimeoutMs();
+  const drained = mcpServer ? mcpServer.drain(timeoutMs) : Promise.resolve();
+  const closed = drained
+    .then(() => mcpServer?.close())
+    .catch(() => undefined)
+    .then(() => (managerContext ? closeContext(managerContext, timeoutMs) : undefined));
+  closed
+    .catch((error) => logger.error("Error while closing the manager context:", error))
+    .finally(() => process.exit(0));
 }
 process.stdin.on("end", shutdown);
 process.stdin.on("close", shutdown);

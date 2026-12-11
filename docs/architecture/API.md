@@ -150,7 +150,7 @@ A tool omits a key that has no value. A client must treat each key with `?` as o
   ttl?: number;                  // Time to live in milliseconds
   confidence?: number;           // Belief strength, 0 to 1
   freshnessScore?: number;       // Computed, 0 to 1. Never stored
-  expiresAt?: string;            // Computed, ISO 8601. Never stored
+  expiresAt?: string;            // ISO 8601. create_entities stores it as sent; check_freshness computes it from createdAt plus ttl
   projectId?: string;            // Project scope. No value means global
   version?: number;              // Version number in the version chain. Starts at 1
   parentEntityName?: string;     // Name of the previous version
@@ -177,7 +177,7 @@ Keys of `Entity` by source:
 
 - `create_entities` declares these keys in its inputSchema: `name`, `entityType`, `observations`, `tags`, `importance`, `parentId`, `ttl`, `confidence`, `projectId`, `validFrom`, `validUntil` and `observationMeta`. The inputSchema declares `content`, `validFrom`, `validUntil` and `recordedAt` for each `observationMeta` entry.
 - `create_entities` also accepts and stores as sent: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName`, `rootEntityName`, `causedByFailureId`, and `sourceRef` and `meta` in an `observationMeta` entry. The inputSchema does not declare them. They are system fields, and a client normally omits them.
-- `freshnessScore` and `expiresAt` are computed. `create_entities` rejects them with `Error: Invalid entities data`. No tool stores them. `check_freshness` returns them in the `annotated` entity.
+- `freshnessScore` is computed. `create_entities` rejects it with `Error: Invalid entities data`. No tool stores it. `check_freshness` returns it in the `annotated` entity. `expiresAt` is stored as sent when a client passes it to `create_entities`. `check_freshness` returns an `expiresAt` that it computes from `createdAt` plus `ttl`.
 - `ttl` is in milliseconds. The library computes `expiresAt` as `createdAt` plus `ttl`.
 - With the SQLite backend, `create_entities` fails when `parentId` names an entity that does not exist (`FOREIGN KEY constraint failed`). The JSONL backend stores any value.
 
@@ -257,6 +257,8 @@ Create one or more entities in the knowledge graph.
 ```typescript
 Entity[]
 ```
+
+A call that holds one name more than once fails with `Error: Entity "<name>" appears more than once in one call`. The tool creates no entity from that call. A name that already exists in the graph is not a repeat in this sense.
 
 **Example:**
 ```json
@@ -2335,7 +2337,7 @@ The graph has the entities Alice Smith and Alice_Smith (with the same observatio
 
 ### merge_entities
 
-Merge multiple entities into one, combining observations and relations.
+Merge multiple entities into one, combining observations and relations. A relation between two merged entities is dropped, and the result counts it in `selfRelationsDropped`.
 
 **Parameters:**
 ```typescript
@@ -2347,8 +2349,39 @@ Merge multiple entities into one, combining observations and relations.
 
 **Returns:**
 ```typescript
-Entity
+{
+  // The merged Entity
+  name: string;
+  id?: string;
+  entityType: string;
+  observations: string[];
+  createdAt?: string;
+  lastModified?: string;
+  tags?: string[];
+  importance?: number;
+  parentId?: string;
+  ttl?: number;
+  confidence?: number;
+  freshnessScore?: number;
+  expiresAt?: string;
+  projectId?: string;
+  version?: number;
+  parentEntityName?: string;
+  rootEntityName?: string;
+  isLatest?: boolean;
+  supersededBy?: string;
+  causedByFailureId?: string;
+  contentHash?: string;
+  lifecycleStatus?: string;
+  validFrom?: string;
+  validUntil?: string;
+  observationMeta?: Array<{ content: string; validFrom?: string; validUntil?: string; recordedAt?: string; sourceRef?: string; meta?: Record<string, string[]> }>;
+  // Relations between merged entities that the merge dropped
+  selfRelationsDropped: number;
+}
 ```
+
+The result is the merged `Entity` with one more field, `selfRelationsDropped`: the count of relations between merged entities that the merge dropped.
 
 **Merge Logic:**
 - Observations: Combined (duplicates removed)
@@ -2464,8 +2497,11 @@ Export the knowledge graph in specified format.
   streaming?: boolean;          // Stream the export to outputPath. Without outputPath, the tool ignores this field.
   outputPath?: string;          // File to write. With 5000 or more entities, the tool streams the export to this file.
   redactPii?: boolean;          // Scrub PII from the observations before the export (default: false)
+  includeRestricted?: boolean;  // Export entities that have an access restriction, in every format except json (default: false)
 }
 ```
+
+Every format except `json` refuses an entity that has an access restriction: a visibility other than `public`, `allowedRoles`, a visibility window (`visibleFrom`, `visibleUntil`), or an owner (`agentId`) with no visibility. A reader of such a file can drop the restriction. The refusal is a tool error that names the first ten entities and the option, for example `Error: 1 restricted entity ("SecretNote") cannot be exported as csv: ... Pass includeRestricted: true to export them all the same.` The tool writes no file for a refused streamed export. Set `includeRestricted: true` to export every entity all the same, for example for a backup. The file then shows each exported entity to each reader. The `json` format always exports the restriction fields and needs no option. The refusal adds that the read tools return the entity: the restriction applies to the format of the file only.
 
 **Returns:**
 ```typescript
@@ -2534,8 +2570,11 @@ Import entities and relations from external data.
   relationsAdded: number;    // Number of new relations added
   relationsSkipped: number;  // Number of relations skipped (duplicates or invalid)
   errors: string[];          // Array of error messages encountered during import
+  warnings: string[];        // Notes that do not block the import, for example a JSON field that the import ignores
 }
 ```
+
+The CSV and GraphML formats are at version 3: each entity also carries `agentId`, `visibility`, `allowedRoles`, `visibleFrom` and `visibleUntil`, so an import keeps each restriction. The import reads a version 1 or 2 file as before. An import refuses a `visibility` outside `private`, `team`, `org`, `shared` and `public`, and a `visibleFrom` or `visibleUntil` that is not a UTC date-time.
 
 **Merge Strategies:**
 - `replace`: Overwrite existing entities
@@ -3302,6 +3341,7 @@ Predict downstream effects of an action by walking the causal subgraph. Delegate
 | `format: 'rdf-xml'` | RDF 1.1 XML | Statement reification for non-NCName predicates |
 | `format: 'json-ld'` | JSON-LD 1.1 | `@context` mapping to RDFS + DCTerms |
 | `redactPii?: boolean` | Default `false` | Scrubs email / SSN / credit-card / phone / IPv4 from observations using the default pattern bank of `PiiRedactor` |
+| `includeRestricted?: boolean` | Default `false` | Every format except `json` refuses an entity that has an access restriction. `true` exports it all the same |
 
 ### create_entities (extended)
 
@@ -3318,15 +3358,17 @@ Predict downstream effects of an action by walking the causal subgraph. Delegate
 
 ### set_memory_visibility (extended)
 
+Only `get_visible_memories` and `search_cross_agent` apply visibility, and they do not authenticate the agent id. `read_graph`, `open_nodes`, `search_nodes`, `visualize_graph` and a `json` export return every entity to every client.
+
 `set_memory_visibility` also accepts a time window and a role gate:
 
 | Field | Type | Notes |
 |---|---|---|
 | `allowedRoles?: string[]` | array | Role gate AND-combined with the visibility level check |
-| `visibleFrom?: string` | ISO 8601 | Memory becomes visible at this instant |
-| `visibleUntil?: string` | ISO 8601 | Memory stops being visible at this instant |
+| `visibleFrom?: string` | UTC date-time | Memory becomes visible at this instant. The form is `2026-01-02T03:04:05.000Z`. It must not be later than `visibleUntil` |
+| `visibleUntil?: string` | UTC date-time | Memory stops being visible at this instant. The form is `2026-01-02T03:04:05.000Z` |
 
-The handler promotes a plain `Entity` that is not yet an `AgentEntity`. During the promotion, the handler stamps `agentId`, `memoryType: 'semantic'`, `confidence: 0.8`, `confirmationCount: 0` and `accessCount: 0` before it applies visibility. After the promotion, the handler returns `{promoted: true, memoryName, agentId, visibility, ...}`, so callers can detect the promotion.
+The tool writes through `update_entity`, so the library checks the window on each write. A date in another form, or a `visibleFrom` later than `visibleUntil`, gives a tool error that names the cause, and the entity stays as it was. The handler promotes a plain `Entity` that is not yet an `AgentEntity`. During the promotion, the handler stamps `agentId`, `memoryType: 'semantic'`, `confidence: 0.8`, `confirmationCount: 0` and `accessCount: 0` before it applies visibility. After the promotion, the handler returns `{promoted: true, memoryName, agentId, visibility, ...}`, so callers can detect the promotion.
 
 ---
 
@@ -3528,7 +3570,7 @@ Decompose a natural language query into a structured search plan and return matc
 
 ### set_governance_policy
 
-Set the active governance policy controlling which write operations (create, update, delete) are permitted for future requests
+Restrict the write operations (create, update, delete) of the governance policy. The tool only adds restrictions: it refuses to lift one, and a restart of the server clears the policy. The tool is refused unless the operator sets MEMORY_GOVERNANCE_ENABLED=true and MEMORY_GOVERNANCE_ADMIN_TOOLS=true.
 
 **Parameters:**
 ```typescript
@@ -3568,7 +3610,7 @@ Get the full audit history for a specific entity in chronological order
 
 ### rollback_operation
 
-Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot)
+Reverse a specific committed operation using its audit entry ID (restores entity to before-snapshot). A rollback skips the governance policy, so with MEMORY_GOVERNANCE_ENABLED=true the tool is refused unless the operator sets MEMORY_GOVERNANCE_ADMIN_TOOLS=true.
 
 **Parameters:**
 ```typescript
@@ -4118,7 +4160,7 @@ Register an agent for multi-agent operations with identity metadata. Unlike set_
 
 ### search_cross_agent
 
-Search across agent memories with trust-weighted scoring and visibility filtering
+Search across agent memories with trust-weighted scoring and visibility filtering. The requesting agent id is not authenticated: a client can pass any id.
 
 **Parameters:**
 ```typescript
@@ -4131,7 +4173,7 @@ Search across agent memories with trust-weighted scoring and visibility filterin
 
 ### get_visible_memories
 
-Get all memories visible to a specific agent based on visibility rules and trust levels
+Get all memories visible to a specific agent based on visibility rules and trust levels. The agent id is not authenticated: a client can pass any id.
 
 **Parameters:**
 ```typescript
@@ -4164,8 +4206,8 @@ Set the visibility of a memory for an agent. If the entity is a plain entity, th
   agentId: string;
   visibility: 'private' | 'team' | 'org' | 'shared' | 'public';
   allowedRoles?: string[];
-  visibleFrom?: string;   // ISO 8601
-  visibleUntil?: string;  // ISO 8601
+  visibleFrom?: string;   // UTC date-time, for example 2026-01-02T03:04:05.000Z. Not later than visibleUntil
+  visibleUntil?: string;  // UTC date-time, for example 2026-01-02T03:04:05.000Z
 }
 ```
 
@@ -5345,7 +5387,7 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 94 | repo-tools map (whole repository) |
+| totalExports | 101 | repo-tools map (whole repository) |
 | unusedExportsCount | 34 | repo-tools map (whole repository) |
 
 **`unusedExportsCount` is not a deletion list.** The count covers exports that have no importer inside this repository.
