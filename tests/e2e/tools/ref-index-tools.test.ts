@@ -10,25 +10,12 @@ import { handleToolCall } from '../../../src/server/toolHandlers.js';
 import { promises as fs } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = join(__dirname, '../../..');
-
-// getStorageFilePath() in toolHandlers falls back to 'memory.jsonl' in cwd when
-// storage.filePath is undefined. RefIndex, AuditLog, etc. are therefore written
-// to the project root. We must reset those shared files between tests.
-const SHARED_REF_INDEX = join(PROJECT_ROOT, 'memory-ref-index.jsonl');
 
 let manager: KnowledgeGraphManager;
 let testDir: string;
 let memoryPath: string;
 
 beforeEach(async () => {
-  // Truncate the shared ref-index file so each test starts clean
-  await fs.writeFile(SHARED_REF_INDEX, '');
   testDir = await fs.mkdtemp(join(tmpdir(), 'ref-index-tools-'));
   memoryPath = join(testDir, 'memory.jsonl');
   await fs.writeFile(memoryPath, '');
