@@ -54,6 +54,12 @@ const PAIRS: Array<{ name: string; a: (i: number) => Call; b: (i: number) => Cal
     b: () => ['merge_tags', { tag1: 'x', tag2: 'y', targetTag: 'z' }],
     check: (e) => { expect(e.validUntil).toBe('2030-01-01T00:00:00.000Z'); expect(e.tags).toContain('z'); },
   },
+  {
+    name: 'set_memory_visibility (promote) + update_entity',
+    a: () => ['set_memory_visibility', { memoryName: 'Alice', agentId: 'a1', visibility: 'team' }],
+    b: () => ['update_entity', { name: 'Alice', updates: { confidence: 0.3 } }],
+    check: (e) => { const r = e as unknown as Record<string, unknown>; expect(r.confidence).toBe(0.3); expect(r.visibility).toBe('team'); },
+  },
 ];
 
 const CONFIGS = [

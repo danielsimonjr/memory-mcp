@@ -103591,13 +103591,19 @@ var toolHandlers = {
     const amm = ctx.agentMemory();
     const result = await amm.multiAgentManager.setMemoryVisibility(memoryName, agentId, visibility);
     if (result === null) {
-      await withValidationDetail(() => ctx.entityManager.updateEntity(memoryName, {
-        agentId,
-        visibility,
-        memoryType: entity.memoryType ?? "semantic",
-        confidence: entity.confidence ?? 0.8,
-        confirmationCount: entity.confirmationCount ?? 0,
-        accessCount: entity.accessCount ?? 0
+      await withValidationDetail(() => atomicUpdates(ctx, async () => {
+        const live = await requireEntity(ctx, memoryName);
+        return {
+          updates: [{ name: memoryName, updates: {
+            agentId,
+            visibility,
+            memoryType: live.memoryType ?? "semantic",
+            confidence: live.confidence ?? 0.8,
+            confirmationCount: live.confirmationCount ?? 0,
+            accessCount: live.accessCount ?? 0
+          } }],
+          result: void 0
+        };
       }));
       return formatToolResponse({
         memoryName,

@@ -2326,14 +2326,21 @@ export const toolHandlers: Record<string, ToolHandler> = {
     // Bug 3 fix: the library returns null when the entity is not an AgentEntity of this agent.
     // Auto-promote: stamp agentId + memoryType so the visibility takes effect.
     if (result === null) {
-      await withValidationDetail(() => ctx.entityManager.updateEntity(memoryName, {
-        agentId,
-        visibility,
-        memoryType: entity.memoryType ?? 'semantic',
-        confidence: entity.confidence ?? 0.8,
-        confirmationCount: entity.confirmationCount ?? 0,
-        accessCount: entity.accessCount ?? 0,
-      } as unknown as Parameters<typeof ctx.entityManager.updateEntity>[1]));
+      // The defaults come from the entity as it is under the lock, so a concurrent write is kept.
+      await withValidationDetail(() => atomicUpdates(ctx, async () => {
+        const live = await requireEntity(ctx, memoryName) as unknown as Record<string, unknown>;
+        return {
+          updates: [{ name: memoryName, updates: {
+            agentId,
+            visibility,
+            memoryType: live.memoryType ?? 'semantic',
+            confidence: live.confidence ?? 0.8,
+            confirmationCount: live.confirmationCount ?? 0,
+            accessCount: live.accessCount ?? 0,
+          } as unknown as EntityUpdates }],
+          result: undefined,
+        };
+      }));
       return formatToolResponse({
         memoryName,
         agentId,
