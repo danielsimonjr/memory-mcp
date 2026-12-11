@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The governance policy of memoryjs 6 covers exports and imports. An export refuses a restricted entity unless the caller opts in, and an import asks the policy for each create and update, also in a dry run. The governed storage view serves a fixed list of members, and a visibility window is checked on every write. This release takes in that fix with the upgrade to memoryjs 6.0.0.
 
 - Every write of the server goes through a governed manager of the library. With `MEMORY_GOVERNANCE_ENABLED=true`, `normalize_observations` (with `persist`), `end_session`, `refresh_entity`, `create_artifact`, `dream_start`, `dream_run_now` and `distill_failure` now ask the policy and write the audit entry. A write on `ctx.storage` did neither. A policy that denies the write gives a tool error and stores nothing. The dream engine skips a denied entity and reports it.
+- `add_tags`, `remove_tags`, `set_importance`, `add_tags_to_multiple_entities`, `replace_tag`, `merge_tags` and `invalidate_entity` ask the policy and write the audit entry. The memoryjs methods behind them write on the raw storage, so these tools changed the store under a deny policy. The bulk tools write every entity or none: a policy that denies one entity gives a tool error and changes no entity.
 
 ### Added
 

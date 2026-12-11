@@ -101973,6 +101973,24 @@ function governedFailureStorage(ctx) {
     }
   });
 }
+async function governedUpdates(ctx, updates) {
+  if (updates.length === 0) return;
+  const result = await ctx.batch((b) => {
+    for (const u of updates) b.updateEntity(u.name, u.updates);
+  });
+  if (!result.success) throw new Error(result.error ?? "The batch failed");
+}
+async function requireEntity(ctx, name) {
+  const entity = await ctx.entityManager.getEntity(name);
+  if (!entity) throw new EntityNotFoundError(name);
+  return entity;
+}
+async function retagAll(ctx, holds, retag) {
+  const graph = await ctx.storage.loadGraph();
+  const updates = graph.entities.filter((e) => e.tags !== void 0 && holds(e.tags)).map((e) => ({ name: e.name, updates: { tags: retag(e.tags) } }));
+  await governedUpdates(ctx, updates);
+  return { affectedEntities: updates.map((u) => u.name), count: updates.length };
+}
 function getDistillationPipeline(ctx) {
   if (!distillationPipelineMap.has(ctx)) {
     distillationPipelineMap.set(ctx, new DistillationPipeline());
@@ -102441,33 +102459,62 @@ var toolHandlers = {
   add_tags: async (ctx, args) => {
     const entityName = validateWithSchema2(args.entityName, external_exports.string().min(1), "Invalid entity name");
     const tags = validateWithSchema2(args.tags, external_exports.array(external_exports.string().min(1)), "Invalid tags");
-    return formatToolResponse(await ctx.entityManager.addTags(entityName, tags));
+    const existing = (await requireEntity(ctx, entityName)).tags ?? [];
+    const addedTags = tags.map((t) => t.toLowerCase()).filter((t) => !existing.includes(t));
+    if (addedTags.length > 0) await governedUpdates(ctx, [{ name: entityName, updates: { tags: [...existing, ...addedTags] } }]);
+    return formatToolResponse({ entityName, addedTags });
   },
   remove_tags: async (ctx, args) => {
     const entityName = validateWithSchema2(args.entityName, external_exports.string().min(1), "Invalid entity name");
     const tags = validateWithSchema2(args.tags, external_exports.array(external_exports.string().min(1)), "Invalid tags");
-    return formatToolResponse(await ctx.entityManager.removeTags(entityName, tags));
+    const existing = (await requireEntity(ctx, entityName)).tags;
+    if (!existing) return formatToolResponse({ entityName, removedTags: [] });
+    const drop = tags.map((t) => t.toLowerCase());
+    const lower = existing.map((t) => t.toLowerCase());
+    const kept = existing.filter((t) => !drop.includes(t.toLowerCase()));
+    if (kept.length < existing.length) await governedUpdates(ctx, [{ name: entityName, updates: { tags: kept } }]);
+    return formatToolResponse({ entityName, removedTags: drop.filter((t) => lower.includes(t)) });
   },
   set_importance: async (ctx, args) => {
     const entityName = validateWithSchema2(args.entityName, external_exports.string().min(1), "Invalid entity name");
     const importance = validateWithSchema2(args.importance, external_exports.number().min(0).max(10), "Invalid importance");
-    return formatToolResponse(await ctx.entityManager.setImportance(entityName, importance));
+    await requireEntity(ctx, entityName);
+    await governedUpdates(ctx, [{ name: entityName, updates: { importance } }]);
+    return formatToolResponse({ entityName, importance });
   },
   add_tags_to_multiple_entities: async (ctx, args) => {
     const entityNames = validateWithSchema2(args.entityNames, external_exports.array(external_exports.string().min(1)), "Invalid entity names");
     const tags = validateWithSchema2(args.tags, external_exports.array(external_exports.string().min(1)), "Invalid tags");
-    return formatToolResponse(await ctx.entityManager.addTagsToMultipleEntities(entityNames, tags));
+    const lowered = tags.map((t) => t.toLowerCase());
+    const results = [];
+    const updates = [];
+    for (const name of entityNames) {
+      const entity = await ctx.entityManager.getEntity(name);
+      if (!entity) continue;
+      const existing = entity.tags ?? [];
+      const addedTags = lowered.filter((t) => !existing.includes(t));
+      if (addedTags.length > 0) updates.push({ name, updates: { tags: [...existing, ...addedTags] } });
+      results.push({ entityName: name, addedTags });
+    }
+    await governedUpdates(ctx, updates);
+    return formatToolResponse(results);
   },
   replace_tag: async (ctx, args) => {
     const oldTag = validateWithSchema2(args.oldTag, external_exports.string().min(1), "Invalid old tag");
     const newTag = validateWithSchema2(args.newTag, external_exports.string().min(1), "Invalid new tag");
-    return formatToolResponse(await ctx.entityManager.replaceTag(oldTag, newTag));
+    const from = oldTag.toLowerCase();
+    const to = newTag.toLowerCase();
+    return formatToolResponse(await retagAll(ctx, (t) => t.includes(from), (t) => t.includes(to) ? t.filter((x) => x !== from) : t.map((x) => x === from ? to : x)));
   },
   merge_tags: async (ctx, args) => {
     const tag1 = validateWithSchema2(args.tag1, external_exports.string().min(1), "Invalid first tag");
     const tag2 = validateWithSchema2(args.tag2, external_exports.string().min(1), "Invalid second tag");
     const targetTag = validateWithSchema2(args.targetTag, external_exports.string().min(1), "Invalid target tag");
-    return formatToolResponse(await ctx.entityManager.mergeTags(tag1, tag2, targetTag));
+    const [a, b, target] = [tag1, tag2, targetTag].map((t) => t.toLowerCase());
+    return formatToolResponse(await retagAll(ctx, (t) => t.includes(a) || t.includes(b), (t) => {
+      const kept = t.filter((x) => x !== a && x !== b);
+      return kept.includes(target) ? kept : [...kept, target];
+    }));
   },
   // ==================== TAG ALIAS HANDLERS ====================
   add_tag_alias: async (ctx, args) => {
@@ -103625,7 +103672,8 @@ var toolHandlers = {
   invalidate_entity: async (ctx, args) => {
     const name = validateWithSchema2(args.name, external_exports.string().min(1), "Invalid name");
     const ended = args.ended !== void 0 ? validateWithSchema2(args.ended, external_exports.string(), "Invalid ended") : void 0;
-    await ctx.entityManager.invalidateEntity(name, ended);
+    await requireEntity(ctx, name);
+    await governedUpdates(ctx, [{ name, updates: { validUntil: ended ?? (/* @__PURE__ */ new Date()).toISOString() } }]);
     return formatTextResponse(`Invalidated entity '${name}' (ended: ${ended ?? "now"})`);
   },
   entity_as_of: async (ctx, args) => {

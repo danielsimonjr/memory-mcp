@@ -10,6 +10,7 @@
 
 import path from 'node:path';
 import {
+  EntityNotFoundError,
   formatToolResponse,
   formatTextResponse,
   formatRawResponse,
@@ -196,6 +197,45 @@ function governedFailureStorage(ctx: ManagerContext): GraphStorage {
       return typeof value === 'function' ? value.bind(target) : value;
     },
   });
+}
+
+type EntityUpdates = Parameters<ManagerContext['entityManager']['updateEntity']>[1];
+
+/**
+ * Write entity updates in one governed batch: every update or none.
+ *
+ * The memoryjs methods `addTags`, `removeTags`, `setImportance`, `addTagsToMultipleEntities`,
+ * `replaceTag`, `mergeTags` and `invalidateEntity` write on the raw storage and skip the policy.
+ * The tools compute the same updates and write them here. A batch asks the policy for each update
+ * and writes the audit entries. An empty list writes nothing.
+ */
+async function governedUpdates(ctx: ManagerContext, updates: Array<{ name: string; updates: EntityUpdates }>): Promise<void> {
+  if (updates.length === 0) return;
+  const result = await ctx.batch((b) => {
+    for (const u of updates) b.updateEntity(u.name, u.updates);
+  });
+  if (!result.success) throw new Error(result.error ?? 'The batch failed');
+}
+
+/** The entity of that name, or an `EntityNotFoundError`. */
+async function requireEntity(ctx: ManagerContext, name: string) {
+  const entity = await ctx.entityManager.getEntity(name);
+  if (!entity) throw new EntityNotFoundError(name);
+  return entity;
+}
+
+/** The new tag list of each entity that holds `fromTags`, as `replaceTag` and `mergeTags` of memoryjs compute it. */
+async function retagAll(
+  ctx: ManagerContext,
+  holds: (tags: readonly string[]) => boolean,
+  retag: (tags: readonly string[]) => string[],
+): Promise<{ affectedEntities: string[]; count: number }> {
+  const graph = await ctx.storage.loadGraph();
+  const updates = graph.entities
+    .filter((e) => e.tags !== undefined && holds(e.tags))
+    .map((e) => ({ name: e.name, updates: { tags: retag(e.tags!) } }));
+  await governedUpdates(ctx, updates);
+  return { affectedEntities: updates.map((u) => u.name), count: updates.length };
 }
 
 function getDistillationPipeline(ctx: ManagerContext): DistillationPipeline {
@@ -850,38 +890,72 @@ export const toolHandlers: Record<string, ToolHandler> = {
   add_tags: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
-    return formatToolResponse(await ctx.entityManager.addTags(entityName, tags));
+    // Same result as EntityManager.addTags, through a governed write.
+    const existing = (await requireEntity(ctx, entityName)).tags ?? [];
+    const addedTags = tags.map((t) => t.toLowerCase()).filter((t) => !existing.includes(t));
+    if (addedTags.length > 0) await governedUpdates(ctx, [{ name: entityName, updates: { tags: [...existing, ...addedTags] } }]);
+    return formatToolResponse({ entityName, addedTags });
   },
 
   remove_tags: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
-    return formatToolResponse(await ctx.entityManager.removeTags(entityName, tags));
+    // Same result as EntityManager.removeTags, through a governed write.
+    const existing = (await requireEntity(ctx, entityName)).tags;
+    if (!existing) return formatToolResponse({ entityName, removedTags: [] });
+    const drop = tags.map((t) => t.toLowerCase());
+    const lower = existing.map((t) => t.toLowerCase());
+    const kept = existing.filter((t) => !drop.includes(t.toLowerCase()));
+    if (kept.length < existing.length) await governedUpdates(ctx, [{ name: entityName, updates: { tags: kept } }]);
+    return formatToolResponse({ entityName, removedTags: drop.filter((t) => lower.includes(t)) });
   },
 
   set_importance: async (ctx, args) => {
     const entityName = validateWithSchema(args.entityName, z.string().min(1), 'Invalid entity name');
     const importance = validateWithSchema(args.importance, z.number().min(0).max(10), 'Invalid importance');
-    return formatToolResponse(await ctx.entityManager.setImportance(entityName, importance));
+    await requireEntity(ctx, entityName);
+    await governedUpdates(ctx, [{ name: entityName, updates: { importance } }]);
+    return formatToolResponse({ entityName, importance });
   },
 
   add_tags_to_multiple_entities: async (ctx, args) => {
     const entityNames = validateWithSchema(args.entityNames, z.array(z.string().min(1)), 'Invalid entity names');
     const tags = validateWithSchema(args.tags, z.array(z.string().min(1)), 'Invalid tags');
-    return formatToolResponse(await ctx.entityManager.addTagsToMultipleEntities(entityNames, tags));
+    // Same result as EntityManager.addTagsToMultipleEntities: a missing entity is skipped, and the
+    // write is one governed batch, so a denied entity leaves every entity as it was.
+    const lowered = tags.map((t) => t.toLowerCase());
+    const results: Array<{ entityName: string; addedTags: string[] }> = [];
+    const updates: Array<{ name: string; updates: EntityUpdates }> = [];
+    for (const name of entityNames) {
+      const entity = await ctx.entityManager.getEntity(name);
+      if (!entity) continue;
+      const existing = entity.tags ?? [];
+      const addedTags = lowered.filter((t) => !existing.includes(t));
+      if (addedTags.length > 0) updates.push({ name, updates: { tags: [...existing, ...addedTags] } });
+      results.push({ entityName: name, addedTags });
+    }
+    await governedUpdates(ctx, updates);
+    return formatToolResponse(results);
   },
 
   replace_tag: async (ctx, args) => {
     const oldTag = validateWithSchema(args.oldTag, z.string().min(1), 'Invalid old tag');
     const newTag = validateWithSchema(args.newTag, z.string().min(1), 'Invalid new tag');
-    return formatToolResponse(await ctx.entityManager.replaceTag(oldTag, newTag));
+    const from = oldTag.toLowerCase();
+    const to = newTag.toLowerCase();
+    return formatToolResponse(await retagAll(ctx, (t) => t.includes(from), (t) =>
+      t.includes(to) ? t.filter((x) => x !== from) : t.map((x) => (x === from ? to : x))));
   },
 
   merge_tags: async (ctx, args) => {
     const tag1 = validateWithSchema(args.tag1, z.string().min(1), 'Invalid first tag');
     const tag2 = validateWithSchema(args.tag2, z.string().min(1), 'Invalid second tag');
     const targetTag = validateWithSchema(args.targetTag, z.string().min(1), 'Invalid target tag');
-    return formatToolResponse(await ctx.entityManager.mergeTags(tag1, tag2, targetTag));
+    const [a, b, target] = [tag1, tag2, targetTag].map((t) => t.toLowerCase());
+    return formatToolResponse(await retagAll(ctx, (t) => t.includes(a) || t.includes(b), (t) => {
+      const kept = t.filter((x) => x !== a && x !== b);
+      return kept.includes(target) ? kept : [...kept, target];
+    }));
   },
 
   // ==================== TAG ALIAS HANDLERS ====================
@@ -2336,7 +2410,9 @@ export const toolHandlers: Record<string, ToolHandler> = {
     const ended = args.ended !== undefined
       ? validateWithSchema(args.ended, z.string(), 'Invalid ended')
       : undefined;
-    await ctx.entityManager.invalidateEntity(name, ended);
+    // EntityManager.invalidateEntity writes raw; this write asks the governance policy.
+    await requireEntity(ctx, name);
+    await governedUpdates(ctx, [{ name, updates: { validUntil: ended ?? new Date().toISOString() } }]);
     return formatTextResponse(`Invalidated entity '${name}' (ended: ${ended ?? 'now'})`);
   },
 
