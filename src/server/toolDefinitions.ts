@@ -1003,12 +1003,12 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'merge_entities',
-    description: 'Merge multiple entities into one',
+    description: 'Merge multiple entities into the first one of the list. A name that appears twice in the list is refused, and so is a targetName that another entity already holds.',
     inputSchema: {
       type: 'object',
       properties: {
         entityNames: { type: 'array', items: { type: 'string' }, description: 'Entities to merge' },
-        targetName: { type: 'string', description: 'Optional target entity name' },
+        targetName: { type: 'string', description: 'Optional new name for the merged entity. Must be a name that no entity holds, or the first name of entityNames' },
       },
       required: ['entityNames'],
       additionalProperties: false,
@@ -1344,7 +1344,7 @@ export const toolDefinitions: ToolDefinition[] = [
   // ==================== ARTIFACT ====================
   {
     name: 'create_artifact',
-    description: 'Create an artifact entity (tool output, code snippet, API response, etc.) with a stable auto-generated ref',
+    description: 'Create an artifact entity (tool output, code snippet, API response, etc.) with a stable auto-generated ref. The tool refuses a toolName that starts with profile- or diary-, because those prefixes name the profile and diary systems.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2908,7 +2908,7 @@ export const toolDefinitions: ToolDefinition[] = [
         initialConfidence: { type: 'number', minimum: 0, maximum: 1, description: 'Default 0.5.' },
         importance: { type: 'number', minimum: 0, maximum: 10 },
         agentId: { type: 'string' },
-        id: { type: 'string', description: 'Optional explicit id for idempotent registration.' },
+        id: { type: 'string', description: 'Optional explicit id for idempotent registration. An id that starts with profile- or diary- is refused, because those prefixes name the profile and diary systems.' },
       },
       required: ['condition', 'action'],
       additionalProperties: false,

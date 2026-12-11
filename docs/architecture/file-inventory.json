@@ -1,11 +1,11 @@
 {
-  "totalFiles": 79,
+  "totalFiles": 82,
   "byDisposition": {
     "reachable": 4,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 62,
+    "test": 65,
     "tool": 10,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 10,
     "src": 6,
-    "tests": 62,
+    "tests": 65,
     "config": 1
   },
   "byPackage": {
-    "(root)": 73,
+    "(root)": 76,
     "@danielsimonjr/memory-mcp": 6
   },
   "files": [
@@ -97,7 +97,7 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3687
+      "loc": 3713
     },
     {
       "file": "src/server/validation.ts",
@@ -133,6 +133,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 240
+    },
+    {
+      "file": "tests/e2e/tools/cold-storage-modes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 70
     },
     {
       "file": "tests/e2e/tools/consolidation-tools.test.ts",
@@ -202,7 +209,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 154
+      "loc": 161
     },
     {
       "file": "tests/e2e/tools/freshness-tools.test.ts",
@@ -217,6 +224,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 239
+    },
+    {
+      "file": "tests/e2e/tools/governance-writes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 121
     },
     {
       "file": "tests/e2e/tools/handler-smoke.test.ts",
@@ -238,6 +252,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 325
+    },
+    {
+      "file": "tests/e2e/tools/memoryjs-6-audit.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 203
     },
     {
       "file": "tests/e2e/tools/memoryjs-6-writes.test.ts",

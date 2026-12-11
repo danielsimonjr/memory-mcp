@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 6,
-    "totalTestFiles": 56,
+    "totalTestFiles": 59,
     "testedCount": 6,
     "untestedCount": 0,
     "coveragePercent": "100.0",
@@ -41,6 +41,7 @@
     "src/server/toolDefinitions.ts": [
       "tests/e2e/tools/declared-parameters.test.ts",
       "tests/e2e/tools/export-restricted.test.ts",
+      "tests/e2e/tools/memoryjs-6-audit.test.ts",
       "tests/integration/mcp-2-protocol.test.ts",
       "tests/integration/server.test.ts",
       "tests/unit/api-docs/api-examples.test.ts",
@@ -54,6 +55,7 @@
       "tests/e2e/tools/artifact-tools.test.ts",
       "tests/e2e/tools/boolean-flag-validation.test.ts",
       "tests/e2e/tools/cognitive-load-tools.test.ts",
+      "tests/e2e/tools/cold-storage-modes.test.ts",
       "tests/e2e/tools/consolidation-tools.test.ts",
       "tests/e2e/tools/decay-salience-tools.test.ts",
       "tests/e2e/tools/decision-tools.test.ts",
@@ -66,9 +68,11 @@
       "tests/e2e/tools/export-restricted.test.ts",
       "tests/e2e/tools/freshness-tools.test.ts",
       "tests/e2e/tools/governance-tools.test.ts",
+      "tests/e2e/tools/governance-writes.test.ts",
       "tests/e2e/tools/handler-smoke.test.ts",
       "tests/e2e/tools/heuristic-tools.test.ts",
       "tests/e2e/tools/maintenance-tools.test.ts",
+      "tests/e2e/tools/memoryjs-6-audit.test.ts",
       "tests/e2e/tools/memoryjs-6-writes.test.ts",
       "tests/e2e/tools/memoryjs-v3-tools.test.ts",
       "tests/e2e/tools/multi-agent-tools.test.ts",
@@ -111,6 +115,9 @@
     "tests/e2e/tools/cognitive-load-tools.test.ts": [
       "src/server/toolHandlers.ts"
     ],
+    "tests/e2e/tools/cold-storage-modes.test.ts": [
+      "src/server/toolHandlers.ts"
+    ],
     "tests/e2e/tools/consolidation-tools.test.ts": [
       "src/server/toolHandlers.ts"
     ],
@@ -149,6 +156,9 @@
     "tests/e2e/tools/governance-tools.test.ts": [
       "src/server/toolHandlers.ts"
     ],
+    "tests/e2e/tools/governance-writes.test.ts": [
+      "src/server/toolHandlers.ts"
+    ],
     "tests/e2e/tools/handler-smoke.test.ts": [
       "src/server/toolHandlers.ts"
     ],
@@ -157,6 +167,10 @@
     ],
     "tests/e2e/tools/maintenance-tools.test.ts": [
       "src/server/toolHandlers.ts"
+    ],
+    "tests/e2e/tools/memoryjs-6-audit.test.ts": [
+      "src/server/toolHandlers.ts",
+      "src/server/toolDefinitions.ts"
     ],
     "tests/e2e/tools/memoryjs-6-writes.test.ts": [
       "src/server/toolHandlers.ts"

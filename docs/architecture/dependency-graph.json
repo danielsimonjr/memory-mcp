@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 79,
+    "totalFiles": 82,
     "totalModules": 4,
     "totalExports": 96
   },
@@ -375,6 +375,27 @@
         ],
         "exports": []
       },
+      "tests/e2e/tools/cold-storage-modes.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/e2e/tools/consolidation-tools.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -641,6 +662,27 @@
         ],
         "exports": []
       },
+      "tests/e2e/tools/governance-writes.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/e2e/tools/handler-smoke.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -698,6 +740,34 @@
             "file": "src/server/toolHandlers.ts",
             "imports": [
               "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/memoryjs-6-audit.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/toolDefinitions.ts",
+            "imports": [
+              "toolDefinitions"
             ],
             "typeOnly": false
           }
@@ -1741,10 +1811,10 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 79,
-    "totalSourceFiles": 79,
+    "totalTypeScriptFiles": 82,
+    "totalSourceFiles": 82,
     "totalModules": 4,
-    "totalLinesOfCode": 25956,
+    "totalLinesOfCode": 26383,
     "totalExports": 96,
     "entryRoots": 2,
     "reachableFiles": 6,

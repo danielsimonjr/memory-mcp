@@ -99174,12 +99174,12 @@ var toolDefinitions = [
   },
   {
     name: "merge_entities",
-    description: "Merge multiple entities into one",
+    description: "Merge multiple entities into the first one of the list. A name that appears twice in the list is refused, and so is a targetName that another entity already holds.",
     inputSchema: {
       type: "object",
       properties: {
         entityNames: { type: "array", items: { type: "string" }, description: "Entities to merge" },
-        targetName: { type: "string", description: "Optional target entity name" }
+        targetName: { type: "string", description: "Optional new name for the merged entity. Must be a name that no entity holds, or the first name of entityNames" }
       },
       required: ["entityNames"],
       additionalProperties: false
@@ -99509,7 +99509,7 @@ var toolDefinitions = [
   // ==================== ARTIFACT ====================
   {
     name: "create_artifact",
-    description: "Create an artifact entity (tool output, code snippet, API response, etc.) with a stable auto-generated ref",
+    description: "Create an artifact entity (tool output, code snippet, API response, etc.) with a stable auto-generated ref. The tool refuses a toolName that starts with profile- or diary-, because those prefixes name the profile and diary systems.",
     inputSchema: {
       type: "object",
       properties: {
@@ -101043,7 +101043,7 @@ var toolDefinitions = [
         initialConfidence: { type: "number", minimum: 0, maximum: 1, description: "Default 0.5." },
         importance: { type: "number", minimum: 0, maximum: 10 },
         agentId: { type: "string" },
-        id: { type: "string", description: "Optional explicit id for idempotent registration." }
+        id: { type: "string", description: "Optional explicit id for idempotent registration. An id that starts with profile- or diary- is refused, because those prefixes name the profile and diary systems." }
       },
       required: ["condition", "action"],
       additionalProperties: false
@@ -102538,6 +102538,13 @@ var toolHandlers = {
   merge_entities: async (ctx, args) => {
     const entityNames = validateWithSchema2(args.entityNames, external_exports.array(external_exports.string().min(1)).min(2), "Invalid entity names");
     const targetName = args.targetName !== void 0 ? validateWithSchema2(args.targetName, external_exports.string().min(1), "Invalid target name") : void 0;
+    const repeated = entityNames.find((name, i) => entityNames.indexOf(name) !== i);
+    if (repeated !== void 0) {
+      throw new Error(`Entity "${repeated}" appears more than once in entityNames`);
+    }
+    if (targetName !== void 0 && targetName !== entityNames[0] && await ctx.entityManager.getEntity(targetName)) {
+      throw new Error(`Target entity "${targetName}" already exists. Use a new name or the first name of the list`);
+    }
     return formatToolResponse(await ctx.compressionManager.mergeEntities(entityNames, targetName));
   },
   compress_graph: async (ctx, args) => {

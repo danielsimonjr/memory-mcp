@@ -17,11 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The text of an export changes. The CSV and GraphML exports are format version 3: they start with a format marker, carry `agentId`, `visibility`, `allowedRoles`, `visibleFrom` and `visibleUntil`, and escape a backslash and a semicolon in a list. The DOT export breaks a node label with `\n` where it wrote `\\n`. The Mermaid, Markdown, GEXF and RDF/XML exports escape special characters in names in another way. A client that parses the exported text must read the new form. `import_graph` still reads a version 1 or 2 file.
 - `create_entities`, `create_relations` and `import_graph` refuse an entity name, entity type, tag, relation endpoint or relation type that holds white space only.
 - `import_graph` refuses a CSV or GraphML `visibility` outside `private`, `team`, `org`, `shared` and `public`, and a window date that is not a UTC date-time.
+- `create_artifact` refuses a `toolName` that starts with `profile-` or `diary-`, and `add_heuristic` refuses such an `id`. Those prefixes name the profile and diary systems, and memoryjs 6 refuses them for artifacts, heuristics and sessions. The tool error reads `Entity name '<name>' is reserved for the <system> system`. `session_start` takes no session id from the client and is not affected.
+- `merge_entities` refuses a list that holds one name twice (`Entity "<name>" appears more than once in entityNames`) and a `targetName` that another entity holds (`Target entity "<name>" already exists`). Before, a repeated name deleted the merged entity, a `targetName` that matched a later entity deleted the merged entity, and a `targetName` that matched an unrelated entity left two entities of one name.
 
 ### Security
 
 - The governance policy of memoryjs 6 covers batches, transactions, adapters and the agent managers of the context. With governance on, a policy that denies a write stops each of these writes, and a write that passes leaves an audit entry. This release takes in that fix with the upgrade to memoryjs 6.0.0.
 - The governance policy of memoryjs 6 covers exports and imports. An export refuses a restricted entity unless the caller opts in, and an import asks the policy for each create and update, also in a dry run. The governed storage view serves a fixed list of members, and a visibility window is checked on every write. This release takes in that fix with the upgrade to memoryjs 6.0.0.
+
+- Every write of the server goes through a governed manager of the library. With `MEMORY_GOVERNANCE_ENABLED=true`, `normalize_observations` (with `persist`), `end_session`, `refresh_entity`, `create_artifact`, `dream_start`, `dream_run_now` and `distill_failure` now ask the policy and write the audit entry. A write on `ctx.storage` did neither. A policy that denies the write gives a tool error and stores nothing. The dream engine skips a denied entity and reports it.
 
 ### Added
 
@@ -39,8 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `set_memory_visibility` changed an entity in place and saved the whole graph. That route skipped the check of the visibility window and the governance policy, so a bad window such as `visibleUntil: "2020-01-01"` was stored. The tool now writes through `update_entity`, and a refused window leaves the entity as it was.
+- Every tool call loads the storage first. In JSONL segment mode (`MEMORY_STORAGE_SEGMENT_COUNT` of 2 or more) and in mmap mode (`MEMORY_USE_MMAP=true`), `get_heuristic`, `get_decision`, `get_project_context` and `get_tool_affordance_stats` failed on a fresh context with `Storage ... is not loaded`.
+- `normalize_observations` with `persist` writes all changed entities in one batch, so a refused or failed write changes none of them.
+- `sbom.json` is regenerated for this version with the CycloneDX tool that the repository used. The release procedure in `CLAUDE.md` regenerates it.
 - The refusal of `update_entity` for a bad window names its cause in the tool error. The error read `Invalid update data` only.
-- `diag`, `graph_size`, `reindex` and the snapshot tools of reconstructive memory read the path of the store from the public `getFilePath()` of the storage. A cast to a private field read as undefined through a governed storage view.
+- `diag`, `graph_size`, `reindex` and the snapshot tools of reconstructive memory read the path of the store from the public `getFilePath()` of the storage, not from a cast to a private field.
 
 ## [13.2.0] - 2026-12-09
 

@@ -6,7 +6,7 @@
  * offers `includeRestricted: true` for an owner who wants the export all the same.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ManagerContext } from '@danielsimonjr/memoryjs';
 import { handleToolCall } from '../../../src/server/toolHandlers.js';
 import { toolDefinitions } from '../../../src/server/toolDefinitions.js';
@@ -123,9 +123,14 @@ describe('export_graph with restricted entities', () => {
   });
 
   it('refuses a streamed export to a file, and writes it with includeRestricted: true', async () => {
-    // The tool confines `outputPath` to the working directory, so this folder lives there.
-    const outDir = join(process.cwd(), `.test-export-restricted-${Math.random().toString(36).slice(2)}`);
+    // The tool confines `outputPath` to the working directory. The test points the working
+    // directory at its own temp folder, so nothing is written under the repository root.
+    const root = process.cwd();
+    const listRoot = async () => (await fs.readdir(root)).filter((n) => !/^(memory|coverage|test-results|\.vitest)/.test(n)).sort();
+    const rootBefore = await listRoot();
+    const outDir = join(dir, 'out');
     await fs.mkdir(outDir, { recursive: true });
+    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(dir);
     try {
       for (const format of ['csv', 'gexf']) {
         const outputPath = join(outDir, `export.${format}`);
@@ -140,8 +145,10 @@ describe('export_graph with restricted entities', () => {
         expect(await fs.readFile(outputPath, 'utf-8')).toContain('SecretNote');
       }
     } finally {
-      await fs.rm(outDir, { recursive: true, force: true });
+      cwd.mockRestore();
     }
+    expect(process.cwd()).toBe(root);
+    expect(await listRoot()).toEqual(rootBefore);
   });
 
   it('refuses a compressed export, and compresses it with includeRestricted: true', async () => {

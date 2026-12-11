@@ -964,6 +964,16 @@ export const toolHandlers: Record<string, ToolHandler> = {
   merge_entities: async (ctx, args) => {
     const entityNames = validateWithSchema(args.entityNames, z.array(z.string().min(1)).min(2), 'Invalid entity names');
     const targetName = args.targetName !== undefined ? validateWithSchema(args.targetName, z.string().min(1), 'Invalid target name') : undefined;
+    // The library keeps the first entity and deletes the others. A name that the list holds twice
+    // deletes the entity that the merge keeps, and a `targetName` that another entity holds leaves
+    // two entities of one name or deletes the merged one. Refuse both before any write.
+    const repeated = entityNames.find((name, i) => entityNames.indexOf(name) !== i);
+    if (repeated !== undefined) {
+      throw new Error(`Entity "${repeated}" appears more than once in entityNames`);
+    }
+    if (targetName !== undefined && targetName !== entityNames[0] && await ctx.entityManager.getEntity(targetName)) {
+      throw new Error(`Target entity "${targetName}" already exists. Use a new name or the first name of the list`);
+    }
     return formatToolResponse(await ctx.compressionManager.mergeEntities(entityNames, targetName));
   },
 

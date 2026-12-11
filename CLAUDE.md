@@ -172,7 +172,7 @@ New categories (v1.8.0/v1.9.0/Phase 14/Phase 15/Phase 16/v12.3.2/v12.5.0, bold a
 
 ## Test Structure
 
-56 test files, 1302 tests, ~87% statement coverage (verified via `coverage/coverage-summary.json`: statements 87.4%, lines 88.36%, functions 86.86%, branches 76.76%). Core graph tests — and the bulk of coverage — live in the memoryjs package.
+59 test files, 1337 tests, ~88% statement coverage (verified via `coverage/coverage-summary.json`: statements 87.65%, lines 88.61%, functions 87.83%, branches 77.56%). Core graph tests — and the bulk of coverage — live in the memoryjs package.
 
 Tests are organized in three tiers:
 - **Unit** (`tests/unit/`): Isolated module tests (e.g., response compressor). The API.md Returns gate (`tests/unit/api-docs/`) compares each Returns block of `docs/architecture/API.md` with the return type of the handler.
@@ -230,12 +230,15 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
 
 2. Choose the new version with semantic versioning. Change the version in `package.json` and in `.claude-plugin/plugin.json`. Change the sentence "Latest: vX.Y.Z" in the Architecture Overview of this file. Change `description` in `package.json` when the tool surface changes.
 3. In `CHANGELOG.md`, change the heading `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`. Add an empty `## [Unreleased]` heading above it.
-4. Build the plugin bundle and the architecture reports. The reports hold the version.
+4. Build the plugin bundle, the architecture reports and the SBOM. The reports and the SBOM hold the version.
 
    ```bash
    node scripts/build-bundle.mjs
    bun run docs:deps
+   npx --yes @cyclonedx/cyclonedx-npm@4.2.1 --spec-version 1.6 --output-format JSON --output-file sbom.json --ignore-npm-errors
    ```
+
+   The SBOM tool reads `node_modules`, so run `bun install --frozen-lockfile` first. Check that `sbom.json` holds no machine path.
 
 5. Find each place that still holds the previous version. Read each match. Change a match that states the version of this package.
 

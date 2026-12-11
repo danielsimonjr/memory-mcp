@@ -361,7 +361,7 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 79 | repo-tools map (whole repository) |
+| totalSourceFiles | 82 | repo-tools map (whole repository) |
 | totalExports | 96 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 6 | repo-tools map (whole repository) |
