@@ -179,9 +179,9 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 85 | repo-tools map (whole repository) |
-| totalLinesOfCode | 26930 | repo-tools map (whole repository) |
-| totalExports | 100 | repo-tools map (whole repository) |
+| totalSourceFiles | 88 | repo-tools map (whole repository) |
+| totalLinesOfCode | 27284 | repo-tools map (whole repository) |
+| totalExports | 101 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 6 | repo-tools map (whole repository) |
 | orphanedFiles | 0 | repo-tools map (whole repository) |

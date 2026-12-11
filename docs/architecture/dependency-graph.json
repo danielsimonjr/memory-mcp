@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 85,
+    "totalFiles": 88,
     "totalModules": 4,
-    "totalExports": 100
+    "totalExports": 101
   },
   "modules": {
     "tools": {
@@ -102,6 +102,7 @@
         "internalDependencies": [],
         "exports": [
           "ToolCase",
+          "WRITER_SEED",
           "OVERRIDES",
           "collect",
           "synth"
@@ -206,7 +207,8 @@
           "@modelcontextprotocol/server/stdio"
         ],
         "nodeDependencies": [
-          "node:module"
+          "node:module",
+          "node:stream"
         ],
         "internalDependencies": [
           {
@@ -395,6 +397,27 @@
           "fs",
           "os",
           "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/concurrent-writes.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path"
         ],
         "internalDependencies": [
           {
@@ -682,6 +705,7 @@
             "file": "tests/e2e/tools/fixtures/governance-tool-args.ts",
             "imports": [
               "OVERRIDES",
+              "WRITER_SEED",
               "collect",
               "synth"
             ],
@@ -874,6 +898,27 @@
           "fs",
           "os",
           "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "tests/e2e/tools/merge-self-relations.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path"
         ],
         "internalDependencies": [
           {
@@ -1284,6 +1329,19 @@
             "typeOnly": false
           }
         ],
+        "exports": []
+      },
+      "tests/integration/shutdown-drain.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:child_process",
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [],
         "exports": []
       },
       "tests/knowledge-graph.test.ts": {
@@ -1880,11 +1938,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 85,
-    "totalSourceFiles": 85,
+    "totalTypeScriptFiles": 88,
+    "totalSourceFiles": 88,
     "totalModules": 4,
-    "totalLinesOfCode": 26930,
-    "totalExports": 100,
+    "totalLinesOfCode": 27284,
+    "totalExports": 101,
     "entryRoots": 2,
     "reachableFiles": 6,
     "dormantFiles": 0,
@@ -1905,7 +1963,7 @@
     "totalFunctions": 40,
     "totalTypeGuards": 1,
     "totalEnums": 0,
-    "totalConstants": 7,
+    "totalConstants": 8,
     "totalReExports": 0
   },
   "reachability": {

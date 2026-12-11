@@ -1,11 +1,11 @@
 {
-  "totalFiles": 85,
+  "totalFiles": 88,
   "byDisposition": {
     "reachable": 4,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 67,
+    "test": 70,
     "tool": 11,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 11,
     "src": 6,
-    "tests": 67,
+    "tests": 70,
     "config": 1
   },
   "byPackage": {
-    "(root)": 79,
+    "(root)": 82,
     "@danielsimonjr/memory-mcp": 6
   },
   "files": [
@@ -69,14 +69,14 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 149
+      "loc": 155
     },
     {
       "file": "src/server/MCPServer.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 112
+      "loc": 145
     },
     {
       "file": "src/server/responseCompressor.ts",
@@ -97,7 +97,7 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3833
+      "loc": 3872
     },
     {
       "file": "src/server/validation.ts",
@@ -140,6 +140,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 70
+    },
+    {
+      "file": "tests/e2e/tools/concurrent-writes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 125
     },
     {
       "file": "tests/e2e/tools/consolidation-tools.test.ts",
@@ -216,7 +223,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 114
+      "loc": 130
     },
     {
       "file": "tests/e2e/tools/freshness-tools.test.ts",
@@ -230,7 +237,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 165
+      "loc": 202
     },
     {
       "file": "tests/e2e/tools/governance-tag-writes.test.ts",
@@ -294,6 +301,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 339
+    },
+    {
+      "file": "tests/e2e/tools/merge-self-relations.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 45
     },
     {
       "file": "tests/e2e/tools/multi-agent-tools.test.ts",
@@ -420,6 +434,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 420
+    },
+    {
+      "file": "tests/integration/shutdown-drain.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 53
     },
     {
       "file": "tests/knowledge-graph.test.ts",

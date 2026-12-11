@@ -119,6 +119,7 @@
             "package": "@modelcontextprotocol/server/stdio",
             "imports": [
               "serveStdio",
+              "StdioServerTransport",
               "StdioServerHandle"
             ]
           },
@@ -135,6 +136,12 @@
             "module": "module",
             "imports": [
               "createRequire"
+            ]
+          },
+          {
+            "module": "stream",
+            "imports": [
+              "PassThrough"
             ]
           }
         ],

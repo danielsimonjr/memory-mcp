@@ -1003,7 +1003,7 @@ export const toolDefinitions: ToolDefinition[] = [
   },
   {
     name: 'merge_entities',
-    description: 'Merge multiple entities into the first one of the list. A name that appears twice in the list is refused, and so is a targetName that another entity already holds.',
+    description: 'Merge multiple entities into the first one of the list. A name that appears twice in the list is refused, and so is a targetName that another entity already holds. A relation between two merged entities is dropped, and the result counts it in selfRelationsDropped.',
     inputSchema: {
       type: 'object',
       properties: {

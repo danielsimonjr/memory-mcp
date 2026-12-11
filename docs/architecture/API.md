@@ -2337,7 +2337,7 @@ The graph has the entities Alice Smith and Alice_Smith (with the same observatio
 
 ### merge_entities
 
-Merge multiple entities into one, combining observations and relations.
+Merge multiple entities into one, combining observations and relations. A relation between two merged entities is dropped, and the result counts it in `selfRelationsDropped`.
 
 **Parameters:**
 ```typescript
@@ -5387,7 +5387,7 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 100 | repo-tools map (whole repository) |
+| totalExports | 101 | repo-tools map (whole repository) |
 | unusedExportsCount | 34 | repo-tools map (whole repository) |
 
 **`unusedExportsCount` is not a deletion list.** The count covers exports that have no importer inside this repository.

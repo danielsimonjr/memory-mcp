@@ -63,13 +63,14 @@ The codebase is organized into the following modules:
 | Package | Import |
 |---------|--------|
 | `@modelcontextprotocol/server` | `Server, CallToolRequest, ListToolsResult, Tool` |
-| `@modelcontextprotocol/server/stdio` | `serveStdio, StdioServerHandle` |
+| `@modelcontextprotocol/server/stdio` | `serveStdio, StdioServerTransport, StdioServerHandle` |
 | `@danielsimonjr/memoryjs` | `logger, ManagerContext` |
 
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
 | `module` | `createRequire` |
+| `stream` | `PassThrough` |
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -198,10 +199,10 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 85 |
+| Total Source Files | 88 |
 | Subsystems | 2 |
-| Total Lines of Code | 26930 |
-| Total Exports | 100 |
+| Total Lines of Code | 27284 |
+| Total Exports | 101 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
 | Total Interfaces | 12 |

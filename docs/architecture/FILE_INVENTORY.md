@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 85
+**Total files**: 88
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 2 | A `src`-area file that is an entry root. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 67 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 70 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 11 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **85** | |
+| **Total** | **88** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 6 |
-| `tests` | 67 |
+| `tests` | 70 |
 | `tools` | 11 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 79 |
+| `(root)` | 82 |
 | `@danielsimonjr/memory-mcp` | 6 |
 
 ## All files
@@ -51,17 +51,18 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/check-pack-list.mjs` | (root) | tools | tool | 197 |
 | `scripts/clean.mjs` | (root) | tools | tool | 7 |
 | `scripts/publish-version-guard.mjs` | (root) | tools | tool | 207 |
-| `src/index.ts` | @danielsimonjr/memory-mcp | src | build-entry | 149 |
-| `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 112 |
+| `src/index.ts` | @danielsimonjr/memory-mcp | src | build-entry | 155 |
+| `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 145 |
 | `src/server/responseCompressor.ts` | @danielsimonjr/memory-mcp | src | reachable | 183 |
 | `src/server/toolDefinitions.ts` | @danielsimonjr/memory-mcp | src | reachable | 3754 |
-| `src/server/toolHandlers.ts` | @danielsimonjr/memory-mcp | src | reachable | 3833 |
+| `src/server/toolHandlers.ts` | @danielsimonjr/memory-mcp | src | reachable | 3872 |
 | `src/server/validation.ts` | @danielsimonjr/memory-mcp | src | reachable | 63 |
 | `tests/e2e/tools/advanced-tools.test.ts` | (root) | tests | test | 538 |
 | `tests/e2e/tools/artifact-tools.test.ts` | (root) | tests | test | 291 |
 | `tests/e2e/tools/boolean-flag-validation.test.ts` | (root) | tests | test | 218 |
 | `tests/e2e/tools/cognitive-load-tools.test.ts` | (root) | tests | test | 240 |
 | `tests/e2e/tools/cold-storage-modes.test.ts` | (root) | tests | test | 70 |
+| `tests/e2e/tools/concurrent-writes.test.ts` | (root) | tests | test | 125 |
 | `tests/e2e/tools/consolidation-tools.test.ts` | (root) | tests | test | 191 |
 | `tests/e2e/tools/decay-salience-tools.test.ts` | (root) | tests | test | 199 |
 | `tests/e2e/tools/decision-tools.test.ts` | (root) | tests | test | 174 |
@@ -72,9 +73,9 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/e2e/tools/entropy-tools.test.ts` | (root) | tests | test | 215 |
 | `tests/e2e/tools/exclusion-tools.test.ts` | (root) | tests | test | 128 |
 | `tests/e2e/tools/export-restricted.test.ts` | (root) | tests | test | 163 |
-| `tests/e2e/tools/fixtures/governance-tool-args.ts` | (root) | tools | tool | 114 |
+| `tests/e2e/tools/fixtures/governance-tool-args.ts` | (root) | tools | tool | 130 |
 | `tests/e2e/tools/freshness-tools.test.ts` | (root) | tests | test | 264 |
-| `tests/e2e/tools/governance-all-tools.test.ts` | (root) | tests | test | 165 |
+| `tests/e2e/tools/governance-all-tools.test.ts` | (root) | tests | test | 202 |
 | `tests/e2e/tools/governance-tag-writes.test.ts` | (root) | tests | test | 103 |
 | `tests/e2e/tools/governance-tools.test.ts` | (root) | tests | test | 294 |
 | `tests/e2e/tools/governance-writes.test.ts` | (root) | tests | test | 122 |
@@ -84,6 +85,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/e2e/tools/memoryjs-6-audit.test.ts` | (root) | tests | test | 203 |
 | `tests/e2e/tools/memoryjs-6-writes.test.ts` | (root) | tests | test | 281 |
 | `tests/e2e/tools/memoryjs-v3-tools.test.ts` | (root) | tests | test | 339 |
+| `tests/e2e/tools/merge-self-relations.test.ts` | (root) | tests | test | 45 |
 | `tests/e2e/tools/multi-agent-tools.test.ts` | (root) | tests | test | 264 |
 | `tests/e2e/tools/observability-tools.test.ts` | (root) | tests | test | 166 |
 | `tests/e2e/tools/observation-dedup-tools.test.ts` | (root) | tests | test | 77 |
@@ -102,6 +104,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/file-path.test.ts` | (root) | tests | test | 188 |
 | `tests/integration/mcp-2-protocol.test.ts` | (root) | tests | test | 157 |
 | `tests/integration/server.test.ts` | (root) | tests | test | 420 |
+| `tests/integration/shutdown-drain.test.ts` | (root) | tests | test | 53 |
 | `tests/knowledge-graph.test.ts` | (root) | tests | test | 399 |
 | `tests/unit/api-docs/api-examples.test.ts` | (root) | tests | test | 287 |
 | `tests/unit/api-docs/api-returns.test.ts` | (root) | tests | test | 184 |

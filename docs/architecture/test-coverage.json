@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 6,
-    "totalTestFiles": 61,
+    "totalTestFiles": 64,
     "testedCount": 6,
     "untestedCount": 0,
     "coveragePercent": "100.0",
@@ -57,6 +57,7 @@
       "tests/e2e/tools/boolean-flag-validation.test.ts",
       "tests/e2e/tools/cognitive-load-tools.test.ts",
       "tests/e2e/tools/cold-storage-modes.test.ts",
+      "tests/e2e/tools/concurrent-writes.test.ts",
       "tests/e2e/tools/consolidation-tools.test.ts",
       "tests/e2e/tools/decay-salience-tools.test.ts",
       "tests/e2e/tools/decision-tools.test.ts",
@@ -78,6 +79,7 @@
       "tests/e2e/tools/memoryjs-6-audit.test.ts",
       "tests/e2e/tools/memoryjs-6-writes.test.ts",
       "tests/e2e/tools/memoryjs-v3-tools.test.ts",
+      "tests/e2e/tools/merge-self-relations.test.ts",
       "tests/e2e/tools/multi-agent-tools.test.ts",
       "tests/e2e/tools/observability-tools.test.ts",
       "tests/e2e/tools/observation-dedup-tools.test.ts",
@@ -119,6 +121,9 @@
       "src/server/toolHandlers.ts"
     ],
     "tests/e2e/tools/cold-storage-modes.test.ts": [
+      "src/server/toolHandlers.ts"
+    ],
+    "tests/e2e/tools/concurrent-writes.test.ts": [
       "src/server/toolHandlers.ts"
     ],
     "tests/e2e/tools/consolidation-tools.test.ts": [
@@ -188,6 +193,9 @@
     "tests/e2e/tools/memoryjs-v3-tools.test.ts": [
       "src/server/toolHandlers.ts"
     ],
+    "tests/e2e/tools/merge-self-relations.test.ts": [
+      "src/server/toolHandlers.ts"
+    ],
     "tests/e2e/tools/multi-agent-tools.test.ts": [
       "src/server/toolHandlers.ts"
     ],
@@ -245,6 +253,7 @@
       "src/server/toolDefinitions.ts",
       "src/server/toolHandlers.ts"
     ],
+    "tests/integration/shutdown-drain.test.ts": [],
     "tests/knowledge-graph.test.ts": [
       "src/index.ts"
     ],
