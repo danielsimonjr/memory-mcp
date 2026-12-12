@@ -5,6 +5,8 @@ holds only what is still outstanding.
 
 ## Open
 
+- [x] **Release 14.0.1: closeAsync on shutdown (PR 270).** Bump the version in `package.json` and `.claude-plugin/plugin.json`, the bundle and `sbom.json`. Date the CHANGELOG section. Run the gates. Done: version 14.0.1 set; gates green, 1721 passed, 4 skipped, 0 failed.
+
 - [x] **Close the memoryjs context with `closeAsync()` at shutdown.** `closeContext` waits for
       `flushAudits()` and then calls the synchronous `close()`. memoryjs 6.1.0 adds `closeAsync()`,
       which also waits for the other pending writes. Raise the dependency to `^6.1.0`, use
