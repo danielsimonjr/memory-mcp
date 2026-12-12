@@ -5387,7 +5387,7 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 101 | repo-tools map (whole repository) |
+| totalExports | 102 | repo-tools map (whole repository) |
 | unusedExportsCount | 34 | repo-tools map (whole repository) |
 
 **`unusedExportsCount` is not a deletion list.** The count covers exports that have no importer inside this repository.

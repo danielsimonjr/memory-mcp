@@ -61,7 +61,7 @@
             "file": "./server/MCPServer.js",
             "imports": [
               "MCPServer",
-              "closeContext"
+              "shutdownSequence"
             ]
           }
         ],
@@ -162,13 +162,15 @@
         "workspaceDependencies": [],
         "exports": [
           "closeContext",
+          "shutdownSequence",
           "MCPServer"
         ],
         "classes": [
           "MCPServer"
         ],
         "functions": [
-          "closeContext"
+          "closeContext",
+          "shutdownSequence"
         ]
       },
       "src/server/responseCompressor.ts": {

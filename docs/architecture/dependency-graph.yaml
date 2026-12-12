@@ -2,9 +2,9 @@ metadata:
   name: '@danielsimonjr/memory-mcp'
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 88
+  totalFiles: 89
   totalModules: 4
-  totalExports: 101
+  totalExports: 102
 modules:
   tools:
     scripts/build-bundle.mjs:
@@ -127,7 +127,7 @@ modules:
         - file: src/server/MCPServer.ts
           imports:
             - MCPServer
-            - closeContext
+            - shutdownSequence
           typeOnly: false
       exports:
         - defaultMemoryPath
@@ -181,6 +181,7 @@ modules:
           typeOnly: false
       exports:
         - closeContext
+        - shutdownSequence
         - MCPServer
     src/server/responseCompressor.ts:
       externalDependencies:
@@ -1261,6 +1262,17 @@ modules:
             - toolDefinitions
           typeOnly: false
       exports: []
+    tests/unit/server/shutdown-sequence.test.ts:
+      externalDependencies:
+        - '@danielsimonjr/memoryjs'
+        - vitest
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/server/MCPServer.ts
+          imports:
+            - shutdownSequence
+          typeOnly: false
+      exports: []
     tests/unit/server/tool-definitions.test.ts:
       externalDependencies:
         - vitest
@@ -1326,11 +1338,11 @@ modules:
       internalDependencies: []
       exports: []
 statistics:
-  totalTypeScriptFiles: 88
-  totalSourceFiles: 88
+  totalTypeScriptFiles: 89
+  totalSourceFiles: 89
   totalModules: 4
-  totalLinesOfCode: 27284
-  totalExports: 101
+  totalLinesOfCode: 27483
+  totalExports: 102
   entryRoots: 2
   reachableFiles: 6
   dormantFiles: 0
@@ -1348,7 +1360,7 @@ statistics:
   typeOnlyFilesInCycles: 0
   totalClasses: 1
   totalInterfaces: 12
-  totalFunctions: 40
+  totalFunctions: 41
   totalTypeGuards: 1
   totalEnums: 0
   totalConstants: 8
