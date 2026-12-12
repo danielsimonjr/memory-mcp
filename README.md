@@ -717,7 +717,7 @@ Discrete facts about entities. Each observation should be atomic and independent
 | `MEMORY_AUTO_INDEX_EMBEDDINGS` | Auto-index entities on creation | `false` |
 | `MEMORY_GOVERNANCE_ENABLED` | `true` makes every governed write ask the governance policy and write an audit entry. See [Governance](#governance) | unset (off) |
 | `MEMORY_GOVERNANCE_ADMIN_TOOLS` | `true` lets a client call `set_governance_policy` (tighten only) and `rollback_operation`. Set it only when every client is trusted to restrict the policy | unset (refused) |
-| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait, in milliseconds, for the tool calls in progress and again for pending governance audit writes when the server stops | `5000` |
+| `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` | Longest wait, in milliseconds, for the tool calls in progress and again for the manager context to close (`closeAsync()`) when the server stops | `5000` |
 
 ### Governance
 
@@ -877,7 +877,7 @@ memory-mcp/
 ### Dependencies
 
 **Production** (3 direct deps — everything else is transitive via memoryjs):
-- `@danielsimonjr/memoryjs`: ^6.0.0 — knowledge graph engine (storage, managers, search, embeddings, RBAC, OCC, bitemporal, causal, etc.)
+- `@danielsimonjr/memoryjs`: ^6.1.0 — knowledge graph engine (storage, managers, search, embeddings, RBAC, OCC, bitemporal, causal, etc.)
 - `@modelcontextprotocol/server`: ^2.0.0 — MCP protocol implementation (`Server` and the stdio transport)
 - `zod`: ^4.6.5 — runtime input validation (schemas re-exported from memoryjs)
 

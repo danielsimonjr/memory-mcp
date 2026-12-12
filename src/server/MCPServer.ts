@@ -36,25 +36,38 @@ const version: string =
     : (require('../../package.json') as { version: string }).version;
 
 /**
- * Close a manager context after the governance audit appends that a write started have settled.
+ * Close a manager context with `closeAsync()`, which waits for the writes that the context still has
+ * pending (governance audit and ledger appends, the fire-and-forget writes of the agent managers and
+ * the storage writes) and then closes the storage.
  *
- * `ctx.close()` does not wait for those appends, so an audit file or folder that goes away next
- * could lose an entry. `flushAudits()` never rejects; a wait that passes `flushTimeoutMs` ends,
- * so a stuck append cannot keep the process alive.
+ * One time limit, `timeoutMs`, bounds the wait. It goes to `closeAsync()` as its own `timeoutMs`, and a
+ * second timer of the same length guards against a promise that never settles. When the limit ends, or
+ * `closeAsync()` fails (its contract says it never rejects), this function logs the error and calls the
+ * synchronous `ctx.close()`, so that no storage handle stays open and a stuck write cannot keep the
+ * process alive. `ctx.close()` is idempotent.
  *
  * @param ctx - The context to close.
- * @param flushTimeoutMs - Longest wait for the audit appends, in milliseconds.
+ * @param timeoutMs - Longest wait for the context to close, in milliseconds.
  */
-export async function closeContext(ctx: ManagerContext, flushTimeoutMs: number): Promise<void> {
+export async function closeContext(ctx: ManagerContext, timeoutMs: number): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const limit = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, flushTimeoutMs);
+  const limit = new Promise<'timeout'>((resolve) => {
+    timer = setTimeout(() => resolve('timeout'), timeoutMs);
   });
   try {
-    await Promise.race([ctx.flushAudits(), limit]);
+    const closing = ctx.closeAsync({ timeoutMs }).then(() => 'closed' as const);
+    // A rejection that comes after the limit won the race has no other handler.
+    closing.catch(() => undefined);
+    const outcome = await Promise.race([closing, limit]);
+    if (outcome === 'timeout') {
+      logger.error(`The manager context did not close within ${timeoutMs} ms; closing it without waiting.`);
+      ctx.close();
+    }
+  } catch (error) {
+    logger.error('The manager context failed to close; closing it without waiting.', error);
+    ctx.close();
   } finally {
     clearTimeout(timer);
-    ctx.close();
   }
 }
 

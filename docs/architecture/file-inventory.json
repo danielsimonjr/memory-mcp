@@ -76,7 +76,7 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 145
+      "loc": 158
     },
     {
       "file": "src/server/responseCompressor.ts",
@@ -559,7 +559,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 59
+      "loc": 94
     },
     {
       "file": "tests/unit/server/handle-tool-call-unknown-names.test.ts",

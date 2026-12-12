@@ -7317,7 +7317,7 @@ var init_chunk_GKXNR4O2 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-MUT4VFMJ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-W5UIED6Y.js
 import { AsyncLocalStorage } from "async_hooks";
 function withGovernanceActor(agentId, fn) {
   if (!agentId) return fn();
@@ -7796,8 +7796,8 @@ async function ensureLoaded(storage) {
   if (storage.isLoaded?.() !== true) await storage.ensureLoaded();
 }
 var GATE, GOVERNED_VIEW_INTERCEPTED, GOVERNED_VIEW_FORWARDED, FORWARDED, INTERCEPTED, OBJECT_BASICS, callerActor, readGuards, MAX_PATCHED_ENTITIES, frozenEventViews;
-var init_chunk_MUT4VFMJ = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-MUT4VFMJ.js"() {
+var init_chunk_W5UIED6Y = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-W5UIED6Y.js"() {
     init_chunk_GKXNR4O2();
     init_chunk_OGSJSZCW();
     init_chunk_BAWTVXYT();
@@ -7835,6 +7835,7 @@ var init_chunk_MUT4VFMJ = __esm({
       "clearCache",
       "flush",
       "close",
+      "whenWritesSettled",
       "hasEntity",
       "getEntityTypes",
       "getLowercased",
@@ -8693,7 +8694,7 @@ var init_chunk_SRQXD335 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-4DI6PGOG.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-ZKV2BTB6.js
 import { existsSync } from "fs";
 import { createRequire } from "module";
 import { dirname as dirname4 } from "path";
@@ -8974,6 +8975,16 @@ function createNodeSqliteDatabaseCtor() {
     }
   };
 }
+function trackWriteMethods(proto, writes) {
+  const target = proto;
+  for (const name of TRACKED_WRITE_METHODS) {
+    const original = target[name];
+    if (typeof original !== "function") continue;
+    target[name] = function(...args) {
+      return writes(this).track(() => original.apply(this, args));
+    };
+  }
+}
 function loadDatabaseCtor() {
   if (cachedDatabaseCtor !== void 0) return cachedDatabaseCtor;
   if (!isNodeSqliteAvailable()) {
@@ -9005,9 +9016,9 @@ function isStaleFtsPostingError(error62) {
 function syncReadBusyTimeoutMs() {
   return readEnvPositiveIntOrDefault("MEMORY_SQLITE_SYNC_OPEN_BUSY_TIMEOUT_MS", SYNC_OPEN_BUSY_TIMEOUT_MS);
 }
-var nodeRequire, SQLITE_CODES, SqliteError, UNBINDABLE, INT64_MAX, INT64_MIN, NO_RETURN_DATA, MISSING_DB_DIR, GraphEventEmitter, cachedDatabaseCtor, OPEN_BUSY_TIMEOUT_MS, SYNC_OPEN_BUSY_TIMEOUT_MS, SQLiteStorage;
-var init_chunk_4DI6PGOG = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-4DI6PGOG.js"() {
+var nodeRequire, SQLITE_CODES, SqliteError, UNBINDABLE, INT64_MAX, INT64_MIN, NO_RETURN_DATA, MISSING_DB_DIR, InFlightWrites, TRACKED_WRITE_METHODS, GraphEventEmitter, cachedDatabaseCtor, OPEN_BUSY_TIMEOUT_MS, SYNC_OPEN_BUSY_TIMEOUT_MS, SQLiteStorage;
+var init_chunk_ZKV2BTB6 = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-ZKV2BTB6.js"() {
     init_chunk_SRQXD335();
     init_chunk_ZARZXP7X();
     init_chunk_OGSJSZCW();
@@ -9069,6 +9080,52 @@ var init_chunk_4DI6PGOG = __esm({
     INT64_MIN = -9223372036854775808n;
     NO_RETURN_DATA = "This statement does not return data. Use run() instead";
     MISSING_DB_DIR = "Cannot open database because the directory does not exist";
+    InFlightWrites = class {
+      #count = 0;
+      #waiters = [];
+      /**
+       * Count `run()` until its promise settles.
+       *
+       * @param run - Starts the write and returns its promise.
+       * @returns The promise of `run()`, unchanged.
+       */
+      track(run) {
+        this.#count++;
+        let result;
+        try {
+          result = Promise.resolve(run());
+        } catch (error62) {
+          result = Promise.reject(error62);
+        }
+        const done = () => {
+          if (--this.#count === 0) for (const wake of this.#waiters.splice(0)) wake();
+        };
+        result.then(done, done);
+        return result;
+      }
+      /**
+       * Wait until no counted write is pending.
+       *
+       * @returns A promise that never rejects.
+       */
+      whenIdle() {
+        if (this.#count === 0) return Promise.resolve();
+        return new Promise((resolve3) => this.#waiters.push(resolve3));
+      }
+    };
+    TRACKED_WRITE_METHODS = [
+      "saveGraph",
+      "appendEntity",
+      "appendEntities",
+      "appendRelation",
+      "appendRelations",
+      "updateEntity",
+      "updateEntities",
+      "deleteEntities",
+      "deleteRelations",
+      "renameEntity",
+      "compact"
+    ];
     GraphEventEmitter = class {
       /**
        * Map of event types to their registered listeners. The Set stores
@@ -9364,6 +9421,19 @@ var init_chunk_4DI6PGOG = __esm({
     OPEN_BUSY_TIMEOUT_MS = 5e3;
     SYNC_OPEN_BUSY_TIMEOUT_MS = 250;
     SQLiteStorage = class _SQLiteStorage {
+      /** Write calls that have not settled; {@link whenWritesSettled} waits for them. */
+      #writes = new InFlightWrites();
+      static {
+        trackWriteMethods(_SQLiteStorage.prototype, (self) => self.#writes);
+      }
+      /**
+       * Wait until every write call that started before this call has settled. Opens nothing.
+       *
+       * @returns A promise that never rejects.
+       */
+      whenWritesSettled() {
+        return this.#writes.whenIdle();
+      }
       /**
        * Mutex for thread-safe access to storage operations.
        * Prevents concurrent writes from corrupting the cache.
@@ -12651,7 +12721,7 @@ var init_ObservationManager_S7KQQZLN = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-XSGSEKKM.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-SQVYYVWT.js
 import { randomBytes as randomBytes3 } from "crypto";
 function matches(condition, observation, context) {
   const c = condition;
@@ -12696,9 +12766,9 @@ function observationFromEntity(entity) {
   return entity.observations[0] ?? "";
 }
 var MAX_LISTED_DENIALS, ProspectiveMemoryManager;
-var init_chunk_XSGSEKKM = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-XSGSEKKM.js"() {
-    init_chunk_MUT4VFMJ();
+var init_chunk_SQVYYVWT = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-SQVYYVWT.js"() {
+    init_chunk_W5UIED6Y();
     init_chunk_GKXNR4O2();
     init_chunk_ATMCMUKT();
     init_chunk_BAWTVXYT();
@@ -13125,15 +13195,15 @@ var init_chunk_XSGSEKKM = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-23M4FESZ.js
-var ProspectiveMemoryManager_23M4FESZ_exports = {};
-__export(ProspectiveMemoryManager_23M4FESZ_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-HEU5FHES.js
+var ProspectiveMemoryManager_HEU5FHES_exports = {};
+__export(ProspectiveMemoryManager_HEU5FHES_exports, {
   ProspectiveMemoryManager: () => ProspectiveMemoryManager
 });
-var init_ProspectiveMemoryManager_23M4FESZ = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-23M4FESZ.js"() {
-    init_chunk_XSGSEKKM();
-    init_chunk_MUT4VFMJ();
+var init_ProspectiveMemoryManager_HEU5FHES = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-HEU5FHES.js"() {
+    init_chunk_SQVYYVWT();
+    init_chunk_W5UIED6Y();
     init_chunk_GKXNR4O2();
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
@@ -13445,6 +13515,9 @@ function fillDefaults(source, defaults) {
   }
   return result;
 }
+
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-5BLEFNTC.js
+var MAX_TIMER_MS = 2147483647;
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-BE7VAGOA.js
 init_chunk_ATMCMUKT();
@@ -14250,7 +14323,7 @@ function splitList(text) {
   return items;
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BVFLJI2O.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-BXZUAJEI.js
 init_chunk_BAWTVXYT();
 var KEY_SOURCE = "[A-Za-z][\\w-]*";
 var KEY_PATTERN = new RegExp(`^${KEY_SOURCE}$`);
@@ -14282,7 +14355,7 @@ var AMR_COMMIT_MESSAGE_MAX_CHARS = 500;
 var RELATION_TYPE = /^[^\s[\]\\\x00-\x1f\x7f]+$/;
 var RELATION_BULLET = new RegExp(`^(${RELATION_TYPE.source.slice(1, -1)})\\s+\\[\\[([^[\\]\\n]+)\\]\\]$`);
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-Y2KB2I7J.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-UKYHQ2IP.js
 init_chunk_BAWTVXYT();
 var DEFAULT_MAX_BYTES = 64 * 1024;
 var MAX_TEXT_CHARS = 2e5;
@@ -14381,8 +14454,8 @@ var exportSchema = z.object({ apply: z.boolean().optional(), types: typesSchema,
 var importSchema = z.object({ apply: z.boolean().optional(), mode: modeSchema }).strict();
 var commitSchema = z.object({ message: z.string().min(1).max(AMR_COMMIT_MESSAGE_MAX_CHARS) }).strict();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BUGX3HCQ.js
-init_chunk_MUT4VFMJ();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-ROXU3IIW.js
+init_chunk_W5UIED6Y();
 init_chunk_GKXNR4O2();
 init_chunk_DUES3PZO();
 init_chunk_ZARZXP7X();
@@ -17094,7 +17167,7 @@ var IOManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BDIJPMH5.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-BJSP34OK.js
 init_chunk_GKXNR4O2();
 init_chunk_ATMCMUKT();
 init_chunk_OGSJSZCW();
@@ -17514,8 +17587,8 @@ var BatchTransaction = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-OIV22DMD.js
-init_chunk_4DI6PGOG();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-AYAMU2VJ.js
+init_chunk_ZKV2BTB6();
 init_chunk_SRQXD335();
 init_chunk_ZARZXP7X();
 init_chunk_OGSJSZCW();
@@ -18313,6 +18386,31 @@ var GraphStorage = class _GraphStorage {
   cache = null;
   /** True when segment mode found no segment files. `clearCache` resets it. */
   segmentDirKnownEmpty = false;
+  /** Write calls that have started and have not queued for the write lock yet (they wait for the first load). */
+  #entering = 0;
+  /** Resolvers of the `close()` calls that wait for `#entering` to reach 0. */
+  #enteringWaiters = [];
+  /**
+   * Count a write call as entering. The caller runs the returned function once the call has queued for the
+   * write lock, or has failed before it. Until then `close()` waits, so `close()` never misses a write that
+   * was called before it.
+   */
+  #beginWrite() {
+    this.#entering++;
+    return () => {
+      if (--this.#entering === 0) for (const wake of this.#enteringWaiters.splice(0)) wake();
+    };
+  }
+  /**
+   * Wait for the writes that were called before this call. The storage keeps no file handle, so nothing is
+   * released, and a later read or write still works. Idempotent.
+   *
+   * @returns A promise that settles when no write that was called before `close()` is still running.
+   */
+  async close() {
+    if (this.#entering > 0) await new Promise((resolve3) => this.#enteringWaiters.push(resolve3));
+    await this.mutex.runExclusive(async () => void 0);
+  }
   /**
    * In-flight load promise. When two concurrent `loadGraph()` /
    * `ensureLoaded()` calls hit a cold cache, only the first
@@ -18954,9 +19052,14 @@ var GraphStorage = class _GraphStorage {
    * @returns Promise resolving when append is complete
    */
   async appendEntity(entity) {
-    const owned = deepCopyPlain(entity);
-    await this.ensureLoaded();
-    return this.mutex.runExclusive(() => this.appendLocked([owned], _GraphStorage.ENTITY_APPEND));
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(entity);
+      await this.ensureLoaded();
+      return this.mutex.runExclusive(() => this.appendLocked([owned], _GraphStorage.ENTITY_APPEND));
+    } finally {
+      queued();
+    }
   }
   /**
    * Append multiple entities in a single write (S2 delta persistence).
@@ -18978,9 +19081,14 @@ var GraphStorage = class _GraphStorage {
    */
   async appendEntities(entities) {
     if (entities.length === 0) return;
-    const owned = deepCopyPlain(entities);
-    await this.ensureLoaded();
-    return this.mutex.runExclusive(() => this.appendLocked(owned, _GraphStorage.ENTITY_APPEND));
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(entities);
+      await this.ensureLoaded();
+      return this.mutex.runExclusive(() => this.appendLocked(owned, _GraphStorage.ENTITY_APPEND));
+    } finally {
+      queued();
+    }
   }
   /**
    * Append a single relation to the file (O(1) write operation).
@@ -18994,9 +19102,14 @@ var GraphStorage = class _GraphStorage {
    * @returns Promise resolving when append is complete
    */
   async appendRelation(relation) {
-    const owned = deepCopyPlain(relation);
-    await this.ensureLoaded();
-    return this.mutex.runExclusive(() => this.appendLocked([owned], _GraphStorage.RELATION_APPEND));
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(relation);
+      await this.ensureLoaded();
+      return this.mutex.runExclusive(() => this.appendLocked([owned], _GraphStorage.RELATION_APPEND));
+    } finally {
+      queued();
+    }
   }
   /**
    * Append multiple relations in a single write (S2 delta persistence).
@@ -19011,9 +19124,14 @@ var GraphStorage = class _GraphStorage {
    */
   async appendRelations(relations) {
     if (relations.length === 0) return;
-    const owned = deepCopyPlain(relations);
-    await this.ensureLoaded();
-    return this.mutex.runExclusive(() => this.appendLocked(owned, _GraphStorage.RELATION_APPEND));
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(relations);
+      await this.ensureLoaded();
+      return this.mutex.runExclusive(() => this.appendLocked(owned, _GraphStorage.RELATION_APPEND));
+    } finally {
+      queued();
+    }
   }
   /**
    * Entity steps for `appendLocked`. Each step receives the storage as its
@@ -19168,8 +19286,15 @@ var GraphStorage = class _GraphStorage {
    * @returns Promise resolving to true if entity was found and updated, false otherwise
    */
   async updateEntity(entityName, updates) {
-    await this.ensureLoaded();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error62) {
+      queued();
+      throw error62;
+    }
     return this.mutex.runExclusive(async () => {
+      queued();
       const entity = this.nameIndex.get(entityName);
       if (entity === void 0) {
         return false;
@@ -19260,8 +19385,15 @@ var GraphStorage = class _GraphStorage {
    */
   async updateEntities(batch, options) {
     if (batch.length === 0) return [];
-    await this.ensureLoaded();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error62) {
+      queued();
+      throw error62;
+    }
     return this.mutex.runExclusive(async () => {
+      queued();
       for (const { name } of batch) {
         if (!this.nameIndex.has(name)) {
           throw new EntityNotFoundError(name);
@@ -19366,8 +19498,15 @@ var GraphStorage = class _GraphStorage {
    * @returns The deleted entities and cascaded relations
    */
   async deleteEntities(names) {
-    await this.ensureLoaded();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error62) {
+      queued();
+      throw error62;
+    }
     return this.mutex.runExclusive(async () => {
+      queued();
       const nameSet = new Set(names);
       const deletedEntities = this.cache.entities.filter((e) => nameSet.has(e.name));
       const deletedRelations = this.cache.relations.filter(
@@ -19439,8 +19578,15 @@ var GraphStorage = class _GraphStorage {
    * @returns The actually-deleted relations
    */
   async deleteRelations(keys, options) {
-    await this.ensureLoaded();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error62) {
+      queued();
+      throw error62;
+    }
     return this.mutex.runExclusive(async () => {
+      queued();
       const keySet = new Set(keys.map(relationKeyOf));
       const deletedRelations = this.cache.relations.filter(
         (r) => keySet.has(relationKeyOf(r))
@@ -19564,8 +19710,15 @@ var GraphStorage = class _GraphStorage {
    * @throws DuplicateEntityError If `newName` already exists
    */
   async renameEntity(oldName, newName) {
-    await this.ensureLoaded();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error62) {
+      queued();
+      throw error62;
+    }
     return this.mutex.runExclusive(async () => {
+      queued();
       if (!this.nameIndex.has(oldName)) {
         throw new EntityNotFoundError(oldName);
       }
@@ -20015,7 +20168,20 @@ ALTER TABLE relations ADD COLUMN IF NOT EXISTS extra JSONB;
 CREATE INDEX IF NOT EXISTS idx_relations_to ON relations(to_name);
 CREATE INDEX IF NOT EXISTS idx_relations_type ON relations(relation_type);
 `;
-var PostgreSQLStorage = class {
+var PostgreSQLStorage = class _PostgreSQLStorage {
+  /** Write calls that have not settled; {@link whenWritesSettled} waits for them. */
+  #writes = new InFlightWrites();
+  static {
+    trackWriteMethods(_PostgreSQLStorage.prototype, (self) => self.#writes);
+  }
+  /**
+   * Wait until every write call that started before this call has settled. Opens nothing.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenWritesSettled() {
+    return this.#writes.whenIdle();
+  }
   connectionString;
   pool = null;
   /** The cold load in flight, shared by concurrent `ensureLoaded` callers. */
@@ -31188,11 +31354,11 @@ var SpellChecker = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-QR4FU6VQ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-4WWMRTOQ.js
 init_chunk_MWLFJKP4();
 init_chunk_VHTFTROL();
 init_chunk_I5FPDM3C();
-init_chunk_4DI6PGOG();
+init_chunk_ZKV2BTB6();
 init_chunk_XFOQIEXM();
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-DGH6VTKQ.js
@@ -32099,9 +32265,9 @@ var ObservationNormalizer = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-QR4FU6VQ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-4WWMRTOQ.js
 init_chunk_TPE3DCV2();
-init_chunk_MUT4VFMJ();
+init_chunk_W5UIED6Y();
 init_chunk_GKXNR4O2();
 init_chunk_ZARZXP7X();
 init_chunk_ATMCMUKT();
@@ -32128,7 +32294,7 @@ var PG_BUILT_IN_RELATIONS = [
   "CONVERGES_TO"
 ];
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-QR4FU6VQ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-4WWMRTOQ.js
 init_chunk_ZWCRQM4C();
 import { EventEmitter } from "events";
 import { EventEmitter as EventEmitter2 } from "events";
@@ -33245,13 +33411,30 @@ var DecayEngine = class {
     return { ...this.config };
   }
 };
+function trackIntervalRun(state, run) {
+  const inFlight = state.inFlight ??= /* @__PURE__ */ new Set();
+  const settled = run.then(
+    () => void 0,
+    () => void 0
+  );
+  inFlight.add(settled);
+  void settled.then(() => inFlight.delete(settled));
+}
+async function whenIntervalIdle(state) {
+  while (state.inFlight && state.inFlight.size > 0) await Promise.all([...state.inFlight]);
+}
 function beginUnrefInterval(state, intervalMs, tick) {
   if (state.running) {
     return false;
   }
   state.running = true;
   state.intervalId = setInterval(() => {
-    void tick();
+    const failed = (error62) => logger.error("Scheduled interval tick failed:", error62);
+    try {
+      trackIntervalRun(state, Promise.resolve(tick()).catch(failed));
+    } catch (error62) {
+      failed(error62);
+    }
   }, intervalMs);
   state.intervalId.unref();
   return true;
@@ -33293,7 +33476,15 @@ var DecayScheduler = class {
     if (!beginUnrefInterval(this.intervalState, this.config.decayIntervalMs, () => this.runDecayCycle())) {
       return;
     }
-    void this.runDecayCycle();
+    trackIntervalRun(this.intervalState, this.runDecayCycle().catch((error62) => logger.error("Scheduled interval tick failed:", error62)));
+  }
+  /**
+   * Wait until every scheduled cycle that started has settled. Call it after `stop()`.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenIdle() {
+    return whenIntervalIdle(this.intervalState);
   }
   /**
    * Stop the scheduled decay process.
@@ -33423,6 +33614,15 @@ var ConsolidationScheduler = class extends EventEmitter {
       return;
     }
     this.initialCyclePromise = this.runConsolidationCycle();
+    trackIntervalRun(this.intervalState, this.initialCyclePromise.catch((error62) => logger.error("Scheduled interval tick failed:", error62)));
+  }
+  /**
+   * Wait until every scheduled cycle that started has settled. Call it after `stop()`.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenIdle() {
+    return whenIntervalIdle(this.intervalState);
   }
   /**
    * Stop the scheduled consolidation process.
@@ -33864,6 +34064,8 @@ var DreamEngine = class extends EventEmitter2 {
   _patternDetector;
   running = false;
   intervalId;
+  /** Scheduled cycles that started and have not settled. */
+  #scheduledRuns = { running: false };
   // ==================== Construction ====================
   constructor(storage, pipeline, config2 = {}) {
     super();
@@ -33895,7 +34097,12 @@ var DreamEngine = class extends EventEmitter2 {
     if (this.running) return;
     this.running = true;
     this.intervalId = setInterval(() => {
-      void this.runDreamCycle();
+      trackIntervalRun(
+        this.#scheduledRuns,
+        this.runDreamCycle().catch((error62) => {
+          logger.error("[DreamEngine] Scheduled dream cycle failed:", error62);
+        })
+      );
     }, this.config.intervalMs);
     this.intervalId.unref();
   }
@@ -33930,6 +34137,14 @@ var DreamEngine = class extends EventEmitter2 {
       this.intervalId = void 0;
     }
     this.running = false;
+  }
+  /**
+   * Wait until every scheduled cycle that started has settled. Call it after `stop()`.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenIdle() {
+    return whenIntervalIdle(this.#scheduledRuns);
   }
   /**
    * Whether the periodic timer is currently active.
@@ -36167,7 +36382,7 @@ var ContextWindowManager = class _ContextWindowManager {
     let pendingIntentionCount = 0;
     if (includeL1_5) {
       try {
-        const { ProspectiveMemoryManager: ProspectiveMemoryManager2 } = await Promise.resolve().then(() => (init_ProspectiveMemoryManager_23M4FESZ(), ProspectiveMemoryManager_23M4FESZ_exports));
+        const { ProspectiveMemoryManager: ProspectiveMemoryManager2 } = await Promise.resolve().then(() => (init_ProspectiveMemoryManager_HEU5FHES(), ProspectiveMemoryManager_HEU5FHES_exports));
         const pmm = new ProspectiveMemoryManager2(this.storage);
         const pending = await pmm.getPending({ sessionId: options.sessionId });
         const lines = [];
@@ -42701,11 +42916,19 @@ var AgentMemoryManager = class extends EventEmitter5 {
     while (this.pendingWrites.size > 0) {
       await Promise.allSettled([...this.pendingWrites]);
     }
+    await Promise.all([this._decayScheduler?.whenIdle(), this._dreamEngine?.whenIdle()]);
   }
   /** Remember a fire-and-forget write until it settles, for `whenIdle()`. */
   track(write) {
     this.pendingWrites.add(write);
     void write.finally(() => this.pendingWrites.delete(write));
+  }
+  /**
+   * True while a fire-and-forget write of this manager is pending, or its decay scheduler or dream engine runs.
+   * @internal
+   */
+  hasBackgroundWork() {
+    return this.pendingWrites.size > 0 || (this._decayScheduler?.isRunning() ?? false) || (this._dreamEngine?.isRunning() ?? false);
   }
   stop() {
     if (this._decayScheduler) {
@@ -58421,8 +58644,8 @@ function sidecarPath(storageFilePath, suffix, ext = ".jsonl") {
   return path3.join(dir, `${basename6}${suffix}${ext}`);
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-FNAIAVKP.js
-init_chunk_XSGSEKKM();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-EYLYZTPZ.js
+init_chunk_SQVYYVWT();
 init_chunk_VHTFTROL();
 init_chunk_27GYFDBT();
 init_chunk_SRQXD335();
@@ -60069,15 +60292,15 @@ var ArchiveManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-FNAIAVKP.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-EYLYZTPZ.js
 init_chunk_TPE3DCV2();
-init_chunk_MUT4VFMJ();
+init_chunk_W5UIED6Y();
 init_chunk_GKXNR4O2();
 init_chunk_OGSJSZCW();
 init_chunk_BAWTVXYT();
 import { createHash as createHash8 } from "crypto";
 import { promises as fs9 } from "fs";
-import { promises as fs26, readFileSync as readFileSync2 } from "fs";
+import { appendFileSync, mkdirSync, promises as fs26, readFileSync as readFileSync2, writeFileSync } from "fs";
 import { randomBytes as randomBytes6 } from "crypto";
 import * as path4 from "path";
 import { promises as fs36 } from "fs";
@@ -60648,9 +60871,69 @@ var AgentMemoryFacade = class {
   constructor(deps) {
     this.deps = deps;
   }
+  /**
+   * Wait until the fire-and-forget writes of the current agent memory manager, and of each replaced manager
+   * that was still busy, have settled. Builds nothing.
+   *
+   * @returns A promise that never rejects.
+   */
+  async whenIdle() {
+    const managers = [...this.retiredManagers, ...this._agentMemory ? [this._agentMemory] : []];
+    await Promise.all(managers.map((manager) => manager.whenIdle()));
+  }
+  /**
+   * Wait until the scheduled cycles that started have settled: those of the schedulers and dream engines of this
+   * facade, and those of a replaced scheduler or engine that still ran when it was replaced. Builds nothing.
+   *
+   * @returns A promise that never rejects.
+   */
+  async whenTimersIdle() {
+    const timers = [this._decayScheduler, this._consolidationScheduler, this._dreamEngine, ...this.#retiredTimers];
+    await Promise.all(timers.map((timer) => timer ? timer.whenIdle() : Promise.resolve()));
+  }
+  /**
+   * Stop every timer that runs now: the decay and consolidation schedulers and the dream engines of this facade
+   * and of the current manager, and those of a replaced manager or engine that was still running when it was
+   * replaced. A cycle that runs finishes. Builds nothing.
+   */
+  stopBackground() {
+    this._agentMemory?.stop();
+    for (const manager of this.retiredManagers) manager.stop();
+    this._decayScheduler?.stop();
+    this._consolidationScheduler?.stop();
+    this._dreamEngine?.stop();
+    for (const timer of this.#retiredTimers) timer.stop();
+  }
+  /** Drop every replaced manager and engine that this facade keeps. `closeAsync()` calls it at the end. */
+  releaseRetired() {
+    this.retiredManagers.clear();
+    this.#retiredTimers.clear();
+  }
+  /**
+   * Replaced managers that still had a pending write or a running timer. A manager leaves the set when its
+   * writes settle and no timer of it runs, so an idle replaced manager is free for garbage collection.
+   */
+  retiredManagers = /* @__PURE__ */ new Set();
+  /** Replaced schedulers and dream engines that were running when they were replaced. */
+  #retiredTimers = /* @__PURE__ */ new Set();
+  /** Keep a replaced manager only while it is busy. */
+  #retireManager(manager) {
+    if (!manager.hasBackgroundWork()) return;
+    this.retiredManagers.add(manager);
+    void manager.whenIdle().then(() => {
+      if (!manager.hasBackgroundWork()) this.retiredManagers.delete(manager);
+    });
+  }
+  /** Keep a replaced scheduler or dream engine only while it runs. */
+  #retireTimer(timer) {
+    if (timer?.isRunning()) this.#retiredTimers.add(timer);
+  }
   /** Builds the manager when none exists or `config` is truthy; a rebuild drops every cache that captured the old one. */
   agentMemory(config2) {
     if (!this._agentMemory || config2) {
+      if (this._agentMemory) this.#retireManager(this._agentMemory);
+      this.#retireTimer(this._consolidationScheduler);
+      this.#retireTimer(this._dreamEngine);
       this._agentMemory = new AgentMemoryManager(this.deps.storage, config2);
       this._memoryEngine = void 0;
       this._memoryBackend = void 0;
@@ -60761,6 +61044,7 @@ var AgentMemoryFacade = class {
   /** Rebuilds when none exists or `config` has keys; the timer is not started. */
   dreamEngine(config2 = {}) {
     if (!this._dreamEngine || Object.keys(config2).length > 0) {
+      this.#retireTimer(this._dreamEngine);
       this._dreamEngine = new DreamEngine(asSystemWriter(this.deps.storage, "DreamEngine"), this.agentMemory().consolidationPipeline, {
         intervalMs: positiveInt("MEMORY_DREAM_INTERVAL_MS", 4 * 60 * 60 * 1e3),
         ...config2
@@ -60861,16 +61145,21 @@ var AgentCognitionFacade = class {
   defaultProceduralGraphPath(type) {
     return type === "memory" ? void 0 : sidecarPath(this.deps.storage.getFilePath(), "-procedural-graph", type === "sqlite" ? ".db" : ".jsonl");
   }
-  /** Starts a detached `dispose()` on every owned procedural graph; a failure is logged, never unhandled. */
+  /**
+   * Starts `dispose()` on every owned procedural graph at once.
+   *
+   * @returns A promise that settles when every disposal has settled. It never rejects: a failure is logged.
+   */
   close() {
-    for (const manager of this._proceduralGraphManagers) {
-      manager.dispose().catch((error62) => {
+    const disposals = this._proceduralGraphManagers.map(
+      (manager) => manager.dispose().catch((error62) => {
         logger.warn("ProceduralGraphManager.dispose() failed during ManagerContext.close()", {
           error: error62 instanceof Error ? error62.message : String(error62)
         });
-      });
-    }
+      })
+    );
     this._proceduralGraphManagers = [];
+    return Promise.all(disposals).then(() => void 0);
   }
   get eventManager() {
     return this._eventManager ??= new EventManager(this.deps.getEntityManager(), this.deps.getRelationManager());
@@ -61017,6 +61306,12 @@ var AgentBookkeepingFacade = class {
 var TransitionLedger = class {
   events = [];
   filePath;
+  /** Appends that `attachToEmitter` listeners started and that have not settled. */
+  #pendingAppends = /* @__PURE__ */ new Set();
+  /** Lines that `append` queued and the next flush writes, in the order of the calls. */
+  #queue = [];
+  /** True while a flush of {@link #queue} is scheduled. */
+  #flushScheduled = false;
   /** True after the events were read from the file. */
   loaded = false;
   /**
@@ -61049,17 +61344,46 @@ var TransitionLedger = class {
     };
     this.loadSyncIfCold();
     this.events.push(fullEvent);
+    await new Promise((resolve3, reject) => {
+      this.#queue.push({ line: JSON.stringify(fullEvent) + "\n", event: fullEvent, settle: (error62) => error62 === void 0 ? resolve3() : reject(error62) });
+      if (!this.#flushScheduled) {
+        this.#flushScheduled = true;
+        queueMicrotask(() => this.#flush());
+      }
+    });
+    return fullEvent;
+  }
+  /**
+   * Write every queued line in one synchronous append, in the order of the `append` calls. A line is on disk
+   * before the turn of its call ends, so a process that exits right after the writes keeps every line. A failed
+   * batch removes exactly its events from memory, and each of its `append` calls rejects.
+   */
+  #flush() {
+    this.#flushScheduled = false;
+    const batch = this.#queue.splice(0);
+    if (batch.length === 0) return;
     try {
-      await fs26.appendFile(this.filePath, JSON.stringify(fullEvent) + "\n", "utf-8");
+      this.#appendText(batch.map((item) => item.line).join(""));
+    } catch (error62) {
+      const failed = new Set(batch.map((item) => item.event));
+      this.events = this.events.filter((event) => !failed.has(event));
+      for (const item of batch) item.settle(error62);
+      return;
+    }
+    for (const item of batch) item.settle();
+  }
+  /** Append text to the file. A missing folder is made once. */
+  #appendText(text) {
+    try {
+      appendFileSync(this.filePath, text, "utf-8");
     } catch (error62) {
       if (error62 instanceof Error && "code" in error62 && error62.code === "ENOENT") {
-        await fs26.mkdir(path4.dirname(this.filePath), { recursive: true });
-        await fs26.appendFile(this.filePath, JSON.stringify(fullEvent) + "\n", "utf-8");
+        mkdirSync(path4.dirname(this.filePath), { recursive: true });
+        appendFileSync(this.filePath, text, "utf-8");
       } else {
         throw error62;
       }
     }
-    return fullEvent;
   }
   /**
    * Query transition events with filters.
@@ -61149,6 +61473,7 @@ var TransitionLedger = class {
    * @returns Number of compacted (removed) entries
    */
   async compact(olderThan) {
+    this.#flush();
     this.loadSyncIfCold();
     const threshold = olderThan.toISOString();
     const before = this.events.length;
@@ -61156,7 +61481,7 @@ var TransitionLedger = class {
     const removed = before - this.events.length;
     if (removed > 0) {
       const content = this.events.map((e) => JSON.stringify(e)).join("\n");
-      await fs26.writeFile(this.filePath, content ? content + "\n" : "", "utf-8");
+      writeFileSync(this.filePath, content ? content + "\n" : "", "utf-8");
     }
     return removed;
   }
@@ -61208,6 +61533,18 @@ var TransitionLedger = class {
   }
   // ==================== Event Emitter Integration ====================
   /**
+   * Wait until every append that an `attachToEmitter` listener started has settled.
+   *
+   * A listener cannot return a promise to the code that emitted the event, so a caller that must
+   * not lose a ledger line, or must remove the ledger folder next, awaits this first. A listener
+   * that is already detached still has its started appends counted.
+   *
+   * @returns A promise that never rejects: a failed append goes to the `onError` handler.
+   */
+  async flush() {
+    while (this.#pendingAppends.size > 0) await Promise.allSettled([...this.#pendingAppends]);
+  }
+  /**
    * Attach the ledger to a GraphEventEmitter to automatically record
    * all entity, relation, and observation state changes.
    *
@@ -61218,7 +61555,13 @@ var TransitionLedger = class {
   attachToEmitter(emitter, onError) {
     const unsubscribers = [];
     const handleAppend = (event) => {
-      this.append(event).catch((err2) => {
+      const pending = this.append(event);
+      this.#pendingAppends.add(pending);
+      const settle2 = () => {
+        this.#pendingAppends.delete(pending);
+      };
+      pending.then(settle2, settle2);
+      pending.catch((err2) => {
         if (onError) onError(err2);
       });
     };
@@ -61344,9 +61687,17 @@ var KnowledgeGovernanceFacade = class {
   constructor(deps) {
     this.deps = deps;
   }
-  /** Wait for the pending governance audit appends; nothing to wait for when the manager was never built. */
+  /** Wait for the pending governance audit appends and ledger appends; nothing to wait for in a member that was never built. */
   async flushAudits() {
+    await Promise.all([this.flushGovernanceAudits(), this.flushLedger()]);
+  }
+  /** Wait for the pending governance audit appends; nothing to wait for when the manager was never built. */
+  async flushGovernanceAudits() {
     await this._governanceManager?.flushAudits();
+  }
+  /** Wait for the pending transition ledger appends; nothing to wait for when the ledger was never built. */
+  async flushLedger() {
+    await this._transitionLedger?.flush();
   }
   get governanceManager() {
     if (!this._governanceManager) {
@@ -61382,7 +61733,11 @@ var KnowledgeGovernanceFacade = class {
     if (this._transitionLedger === void 0) {
       if (readEnvLooseFlag("MEMORY_TRANSITION_LEDGER", false)) {
         this._transitionLedger = new TransitionLedger(this.deps.storage.getFilePath());
-        this._transitionLedger.attachToEmitter(this.deps.storage.events);
+        this._transitionLedger.attachToEmitter(this.deps.storage.events, (error62) => {
+          logger.warn("TransitionLedger append failed; the transition is not on disk", {
+            error: error62 instanceof Error ? error62.message : String(error62)
+          });
+        });
       } else {
         this._transitionLedger = null;
       }
@@ -62301,8 +62656,9 @@ var ManagerContext = class {
     );
   }
   /**
-   * Wait until every governance audit append that a write started has settled. Call it before `close()` when the
-   * audit file or its folder goes away next; `close()` itself does not wait.
+   * Wait until every governance audit append and every transition ledger append that a write started has settled.
+   * Use it to read the audit file or the ledger file while the context stays open; `closeAsync()` waits for these
+   * appends itself.
    *
    * @returns A promise that never rejects.
    */
@@ -62310,16 +62666,108 @@ var ManagerContext = class {
     await this.knowledgeFacade.flushAudits();
   }
   /**
-   * Disposes owned procedural graphs, detaches the Bloom pre-screener and closes storage
-   * (the JSONL storage has no `close`). Idempotent; stops no timers.
+   * Disposes owned procedural graphs, detaches the Bloom pre-screener and closes the storage. Idempotent; stops
+   * no timers and waits for nothing. Use `await ctx.closeAsync()` to stop the timers and wait for the background
+   * work of the context.
    */
   close() {
-    this.cognitionFacade.close();
+    this.#disposals.push(this.cognitionFacade.close());
     const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
     this.infra.close();
     if (hadBloomScreener) this.searchFacade.close();
+    void this.#closeStorageNow();
+  }
+  /**
+   * Closes the context and waits for the background work that the context itself started. Idempotent: every
+   * call returns the same promise, and the options of the first call apply.
+   *
+   * At once, the decay and consolidation schedulers and the dream engines that run now stop. A scheduler or
+   * engine that is started after the call is not stopped. Then the promise waits for: the cycles of those
+   * schedulers and engines that already run, the fire-and-forget writes of the agent memory managers, the
+   * storage writes that were called before the close, the disposal of owned procedural graphs, the observation
+   * column-store mirror writes, the governance audit appends and the transition ledger appends. Then the storage
+   * closes, also after a `close()` call.
+   *
+   * A call that the caller makes after the close is the caller's call: the context neither refuses it nor waits
+   * for it.
+   *
+   * @param options - `timeoutMs`: the longest wait, in milliseconds. A value that is not a finite number at or
+   *   above 0 gives the default: `MEMORY_CLOSE_TIMEOUT_MS` (a strict decimal integer), else 30 000. A value above
+   *   2^31 - 1 is clamped to it. At the bound, each step that is still pending is logged by name, the storage
+   *   close starts, and the promise resolves.
+   * @returns A promise that never rejects. A write that fails goes to its own channel (the logger, or `onError`).
+   */
+  closeAsync(options = {}) {
+    return this.#closing ??= this.#startClose(closeTimeoutMs(options.timeoutMs));
+  }
+  /** The one promise of {@link closeAsync}. ES-private, so no subclass field can collide with it. */
+  #closing;
+  /** The procedural-graph disposals that `close()` started. */
+  #disposals = [];
+  /** Does the synchronous part of the close, then returns the bounded drain. */
+  #startClose(timeoutMs) {
+    this.memoryFacade.stopBackground();
+    this.#disposals.push(this.cognitionFacade.close());
+    const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
+    this.infra.close();
+    if (hadBloomScreener) this.searchFacade.close();
+    const agentWrites = this.memoryFacade.whenIdle();
+    const cycles = this.memoryFacade.whenTimersIdle();
+    const storageWrites = Promise.all([agentWrites, cycles]).then(() => this.#storageWritesSettled());
+    const sidecar = (drain) => Promise.all([drain(), storageWrites.then(drain)]);
+    const writers = {
+      "agent memory writes": agentWrites,
+      "scheduler and dream cycles": cycles,
+      "storage writes": storageWrites,
+      "procedural graph disposal": Promise.all(this.#disposals),
+      "observation column-store mirror writes": sidecar(() => this.observationManager.drainShadowWrites()),
+      "governance audit appends": sidecar(() => this.knowledgeFacade.flushGovernanceAudits()),
+      "transition ledger appends": sidecar(() => this.knowledgeFacade.flushLedger())
+    };
+    let closeStarted = false;
+    const startStorageClose = () => {
+      closeStarted = true;
+      return this.#closeStorageNow();
+    };
+    const steps = {
+      ...writers,
+      "storage close": Promise.allSettled(Object.values(writers)).then(startStorageClose)
+    };
+    return settleWithin(steps, timeoutMs).then((pending) => {
+      this.memoryFacade.releaseRetired();
+      if (pending.length === 0) return;
+      logger.warn("ManagerContext.closeAsync() reached its time bound", { pending, timeoutMs });
+      if (!closeStarted) void startStorageClose();
+    });
+  }
+  /**
+   * Wait for the storage writes that were called before. A manager write queues on the shared write lock before it
+   * reaches the storage, so the wait first takes that lock once, behind every queued write.
+   */
+  async #storageWritesSettled() {
+    const lock = this.storage.graphMutex;
+    if (lock) {
+      try {
+        (await lock.acquire())();
+      } catch (error62) {
+        logger.warn("ManagerContext.closeAsync() could not take the write lock", {
+          error: error62 instanceof Error ? error62.message : String(error62)
+        });
+      }
+    }
     const storage = this.storage;
-    if (typeof storage?.close === "function") storage.close();
+    if (this.storage instanceof GraphStorage) return this.storage.close();
+    return typeof storage.whenWritesSettled === "function" ? storage.whenWritesSettled() : Promise.resolve();
+  }
+  /** Call the storage `close`; a throw goes to the logger. */
+  #closeStorageNow() {
+    const storage = this.storage;
+    try {
+      return Promise.resolve(typeof storage?.close === "function" ? storage.close() : void 0).catch(logCloseFailure);
+    } catch (error62) {
+      logCloseFailure(error62);
+      return Promise.resolve();
+    }
   }
   // ==================== Test probes: peek without building ====================
   /** Returns the skill manager if the context already built it.
@@ -62359,6 +62807,27 @@ var ManagerContext = class {
     return readEnvNumber(key, defaultValue, bounds);
   }
 };
+var CLOSE_TIMEOUT_DEFAULT_MS = 3e4;
+function closeTimeoutMs(given) {
+  const ms = typeof given === "number" && Number.isFinite(given) && given >= 0 ? given : readEnvStrictInt("MEMORY_CLOSE_TIMEOUT_MS", { min: 0 }) ?? CLOSE_TIMEOUT_DEFAULT_MS;
+  return Math.min(ms, MAX_TIMER_MS);
+}
+function logCloseFailure(error62) {
+  logger.warn("ManagerContext: the storage close failed", { error: error62 instanceof Error ? error62.message : String(error62) });
+}
+async function settleWithin(writers, timeoutMs) {
+  const pending = new Set(Object.keys(writers));
+  const all2 = Promise.allSettled(
+    Object.entries(writers).map(([name, p]) => p.then(() => pending.delete(name), () => pending.delete(name)))
+  );
+  let timer;
+  const bound = new Promise((resolve3) => {
+    timer = setTimeout(resolve3, timeoutMs);
+  });
+  await Promise.race([all2, bound]);
+  clearTimeout(timer);
+  return [...pending];
+}
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-366ECGAH.js
 init_chunk_OGSJSZCW();
@@ -62474,7 +62943,7 @@ var ReflectionManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-AM62VH6L.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-76UH23KG.js
 init_chunk_MWLFJKP4();
 init_chunk_SRQXD335();
 init_chunk_ATMCMUKT();
@@ -63695,12 +64164,12 @@ var VerdictListSchema = z.array(
 );
 
 // node_modules/@danielsimonjr/memoryjs/dist/index.js
-init_chunk_XSGSEKKM();
+init_chunk_SQVYYVWT();
 init_chunk_MWLFJKP4();
 init_chunk_VHTFTROL();
 init_chunk_27GYFDBT();
 init_chunk_I5FPDM3C();
-init_chunk_4DI6PGOG();
+init_chunk_ZKV2BTB6();
 init_chunk_XFOQIEXM();
 init_chunk_SRQXD335();
 
@@ -63710,7 +64179,7 @@ var EMPTY_SNAPSHOT = Object.freeze({});
 
 // node_modules/@danielsimonjr/memoryjs/dist/index.js
 init_chunk_TPE3DCV2();
-init_chunk_MUT4VFMJ();
+init_chunk_W5UIED6Y();
 init_chunk_GKXNR4O2();
 init_chunk_DUES3PZO();
 init_chunk_ZARZXP7X();
@@ -104872,16 +105341,24 @@ async function handleToolCall(name, args, ctx) {
 // src/server/MCPServer.ts
 var require2 = createRequire2(import.meta.url);
 var version2 = true ? "14.0.0" : require2("../../package.json").version;
-async function closeContext(ctx, flushTimeoutMs) {
+async function closeContext(ctx, timeoutMs) {
   let timer;
   const limit = new Promise((resolve3) => {
-    timer = setTimeout(resolve3, flushTimeoutMs);
+    timer = setTimeout(() => resolve3("timeout"), timeoutMs);
   });
   try {
-    await Promise.race([ctx.flushAudits(), limit]);
+    const closing = ctx.closeAsync({ timeoutMs }).then(() => "closed");
+    closing.catch(() => void 0);
+    const outcome = await Promise.race([closing, limit]);
+    if (outcome === "timeout") {
+      logger.error(`The manager context did not close within ${timeoutMs} ms; closing it without waiting.`);
+      ctx.close();
+    }
+  } catch (error62) {
+    logger.error("The manager context failed to close; closing it without waiting.", error62);
+    ctx.close();
   } finally {
     clearTimeout(timer);
-    ctx.close();
   }
 }
 var DRAIN_QUIET_MS = 100;

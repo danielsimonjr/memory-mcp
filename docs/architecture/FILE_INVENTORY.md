@@ -52,7 +52,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/clean.mjs` | (root) | tools | tool | 7 |
 | `scripts/publish-version-guard.mjs` | (root) | tools | tool | 207 |
 | `src/index.ts` | @danielsimonjr/memory-mcp | src | build-entry | 155 |
-| `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 145 |
+| `src/server/MCPServer.ts` | @danielsimonjr/memory-mcp | src | build-entry | 158 |
 | `src/server/responseCompressor.ts` | @danielsimonjr/memory-mcp | src | reachable | 183 |
 | `src/server/toolDefinitions.ts` | @danielsimonjr/memory-mcp | src | reachable | 3754 |
 | `src/server/toolHandlers.ts` | @danielsimonjr/memory-mcp | src | reachable | 3872 |
@@ -121,7 +121,7 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/scripts/check-bundle-version.test.ts` | (root) | tests | test | 191 |
 | `tests/unit/scripts/check-pack-list.test.ts` | (root) | tests | test | 188 |
 | `tests/unit/scripts/publish-version-guard.test.ts` | (root) | tests | test | 187 |
-| `tests/unit/server/close-context.test.ts` | (root) | tests | test | 59 |
+| `tests/unit/server/close-context.test.ts` | (root) | tests | test | 94 |
 | `tests/unit/server/handle-tool-call-unknown-names.test.ts` | (root) | tests | test | 82 |
 | `tests/unit/server/tool-definitions.test.ts` | (root) | tests | test | 166 |
 | `tests/unit/server/validate-fact-handler.test.ts` | (root) | tests | test | 106 |

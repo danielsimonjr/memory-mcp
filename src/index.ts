@@ -95,13 +95,13 @@ let managerContext: ManagerContext;
 // tearing down the connection). Without this, other event-loop refs — file
 // watchers, the embeddings pool, the consolidation timer — can keep the
 // process alive as an orphan until manually killed.
-// ctx.close() (memoryjs v3) releases storage handles before exit; it is a
-// no-op for JSONL but closes the SQLite handle when MEMORY_STORAGE_TYPE=sqlite.
-// ctx.flushAudits() (memoryjs v6) first waits for the governance audit appends that a write
-// started; ctx.close() does not wait for them.
+// closeContext() (src/server/MCPServer.ts) closes the context with ctx.closeAsync() (memoryjs 6.1):
+// it stops the schedulers, waits for the pending writes (governance audit and ledger appends, the
+// writes of the agent managers and the storage writes) and then releases the storage handles. When
+// the time limit ends it falls back to the synchronous ctx.close(), which waits for nothing.
 let mcpServer: MCPServer | undefined;
 
-/** Default longest wait for the audit appends at shutdown; `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` overrides it. */
+/** Default longest wait at shutdown, for the tool calls in progress and again for the context to close; `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` overrides it. */
 const DEFAULT_SHUTDOWN_FLUSH_TIMEOUT_MS = 5000;
 
 function shutdownFlushTimeoutMs(): number {
