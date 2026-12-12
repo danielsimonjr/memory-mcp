@@ -47,7 +47,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `./server/MCPServer.js` | `MCPServer, closeContext` | Import |
+| `./server/MCPServer.js` | `MCPServer, shutdownSequence` | Import |
 
 **Exports:**
 
@@ -80,7 +80,7 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Classes: `MCPServer`
-- Functions: `closeContext`
+- Functions: `closeContext`, `shutdownSequence`
 
 ---
 
@@ -199,14 +199,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 88 |
+| Total Source Files | 89 |
 | Subsystems | 2 |
-| Total Lines of Code | 27332 |
-| Total Exports | 101 |
+| Total Lines of Code | 27483 |
+| Total Exports | 102 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
 | Total Interfaces | 12 |
-| Total Functions | 40 |
+| Total Functions | 41 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
 | Type-only Imports | 9 |

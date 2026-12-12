@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 6,
-    "totalTestFiles": 64,
+    "totalTestFiles": 65,
     "testedCount": 6,
     "untestedCount": 0,
     "coveragePercent": "100.0",
@@ -33,7 +33,8 @@
     ],
     "src/server/MCPServer.ts": [
       "tests/integration/server.test.ts",
-      "tests/unit/server/close-context.test.ts"
+      "tests/unit/server/close-context.test.ts",
+      "tests/unit/server/shutdown-sequence.test.ts"
     ],
     "src/server/responseCompressor.ts": [
       "tests/unit/response-compressor.test.ts"
@@ -282,6 +283,9 @@
     "tests/unit/server/handle-tool-call-unknown-names.test.ts": [
       "src/server/toolHandlers.ts",
       "src/server/toolDefinitions.ts"
+    ],
+    "tests/unit/server/shutdown-sequence.test.ts": [
+      "src/server/MCPServer.ts"
     ],
     "tests/unit/server/tool-definitions.test.ts": [
       "src/server/toolDefinitions.ts"

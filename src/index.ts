@@ -45,7 +45,7 @@ import {
   type FailureDistillationResult,
   type DistilledLesson,
 } from '@danielsimonjr/memoryjs';
-import { MCPServer, closeContext } from './server/MCPServer.js';
+import { MCPServer, shutdownSequence } from './server/MCPServer.js';
 
 // Re-export path utilities for backward compatibility
 export { defaultMemoryPath, ensureMemoryFilePath };
@@ -95,10 +95,11 @@ let managerContext: ManagerContext;
 // tearing down the connection). Without this, other event-loop refs — file
 // watchers, the embeddings pool, the consolidation timer — can keep the
 // process alive as an orphan until manually killed.
-// closeContext() (src/server/MCPServer.ts) closes the context with ctx.closeAsync() (memoryjs 6.1):
-// it stops the schedulers, waits for the pending writes (governance audit and ledger appends, the
-// writes of the agent managers and the storage writes) and then releases the storage handles. When
-// the time limit ends it falls back to the synchronous ctx.close(), which waits for nothing.
+// shutdownSequence() (src/server/MCPServer.ts) waits for the tool calls in progress, closes the server
+// and then closes the context with ctx.closeAsync() (memoryjs 6.1). closeAsync() stops the schedulers,
+// waits for the pending writes (governance audit and ledger appends, the writes of the agent managers
+// and the storage writes) and then releases the storage handles. When the time limit ends, the
+// sequence falls back to the synchronous ctx.close(), which waits for nothing.
 let mcpServer: MCPServer | undefined;
 
 /** Default longest wait at shutdown, for the tool calls in progress and again for the context to close; `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` overrides it. */
@@ -117,14 +118,8 @@ function shutdown(): void {
   if (shuttingDown) return;
   shuttingDown = true;
   // A tool call that the server read before stdin closed finishes first; the same bound applies
-  // to that wait and to the audit flush, so a stuck call cannot keep the process alive.
-  const timeoutMs = shutdownFlushTimeoutMs();
-  const drained = mcpServer ? mcpServer.drain(timeoutMs) : Promise.resolve();
-  const closed = drained
-    .then(() => mcpServer?.close())
-    .catch(() => undefined)
-    .then(() => (managerContext ? closeContext(managerContext, timeoutMs) : undefined));
-  closed
+  // to that wait and to the context close, so a stuck call cannot keep the process alive.
+  shutdownSequence(mcpServer, managerContext, shutdownFlushTimeoutMs())
     .catch((error) => logger.error("Error while closing the manager context:", error))
     .finally(() => process.exit(0));
 }

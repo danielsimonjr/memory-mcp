@@ -1,11 +1,11 @@
 {
-  "totalFiles": 88,
+  "totalFiles": 89,
   "byDisposition": {
     "reachable": 4,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 70,
+    "test": 71,
     "tool": 11,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 11,
     "src": 6,
-    "tests": 70,
+    "tests": 71,
     "config": 1
   },
   "byPackage": {
-    "(root)": 82,
+    "(root)": 83,
     "@danielsimonjr/memory-mcp": 6
   },
   "files": [
@@ -69,14 +69,14 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 155
+      "loc": 150
     },
     {
       "file": "src/server/MCPServer.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "build-entry",
-      "loc": 158
+      "loc": 194
     },
     {
       "file": "src/server/responseCompressor.ts",
@@ -559,7 +559,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 94
+      "loc": 123
     },
     {
       "file": "tests/unit/server/handle-tool-call-unknown-names.test.ts",
@@ -567,6 +567,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 82
+    },
+    {
+      "file": "tests/unit/server/shutdown-sequence.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 91
     },
     {
       "file": "tests/unit/server/tool-definitions.test.ts",

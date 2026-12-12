@@ -105341,17 +105341,18 @@ async function handleToolCall(name, args, ctx) {
 // src/server/MCPServer.ts
 var require2 = createRequire2(import.meta.url);
 var version2 = true ? "14.0.0" : require2("../../package.json").version;
-async function closeContext(ctx, timeoutMs) {
+var DEFAULT_CLOSE_GUARD_GRACE_MS = 1e3;
+async function closeContext(ctx, timeoutMs, graceMs = DEFAULT_CLOSE_GUARD_GRACE_MS) {
   let timer;
-  const limit = new Promise((resolve3) => {
-    timer = setTimeout(() => resolve3("timeout"), timeoutMs);
+  const guard = new Promise((resolve3) => {
+    timer = setTimeout(() => resolve3("timeout"), timeoutMs + graceMs);
   });
   try {
     const closing = ctx.closeAsync({ timeoutMs }).then(() => "closed");
     closing.catch(() => void 0);
-    const outcome = await Promise.race([closing, limit]);
+    const outcome = await Promise.race([closing, guard]);
     if (outcome === "timeout") {
-      logger.error(`The manager context did not close within ${timeoutMs} ms; closing it without waiting.`);
+      logger.error(`The manager context did not close within ${timeoutMs + graceMs} ms; closing it without waiting.`);
       ctx.close();
     }
   } catch (error62) {
@@ -105360,6 +105361,14 @@ async function closeContext(ctx, timeoutMs) {
   } finally {
     clearTimeout(timer);
   }
+}
+async function shutdownSequence(server, ctx, timeoutMs) {
+  try {
+    await server?.drain(timeoutMs);
+    await server?.close();
+  } catch {
+  }
+  if (ctx) await closeContext(ctx, timeoutMs);
 }
 var DRAIN_QUIET_MS = 100;
 var MCPServer = class {
@@ -105450,10 +105459,7 @@ var shuttingDown = false;
 function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
-  const timeoutMs = shutdownFlushTimeoutMs();
-  const drained = mcpServer ? mcpServer.drain(timeoutMs) : Promise.resolve();
-  const closed = drained.then(() => mcpServer?.close()).catch(() => void 0).then(() => managerContext ? closeContext(managerContext, timeoutMs) : void 0);
-  closed.catch((error62) => logger.error("Error while closing the manager context:", error62)).finally(() => process.exit(0));
+  shutdownSequence(mcpServer, managerContext, shutdownFlushTimeoutMs()).catch((error62) => logger.error("Error while closing the manager context:", error62)).finally(() => process.exit(0));
 }
 process.stdin.on("end", shutdown);
 process.stdin.on("close", shutdown);

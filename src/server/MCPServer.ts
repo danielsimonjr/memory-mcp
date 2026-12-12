@@ -36,31 +36,42 @@ const version: string =
     : (require('../../package.json') as { version: string }).version;
 
 /**
+ * The grace, in milliseconds, that the guard timer of `closeContext` adds to the bound of `closeAsync()`.
+ * It makes `closeAsync()` end first at its own bound, so that memoryjs logs each step that is still
+ * pending by name. The guard then only catches a `closeAsync()` that breaks its contract.
+ */
+const DEFAULT_CLOSE_GUARD_GRACE_MS = 1000;
+
+/**
  * Close a manager context with `closeAsync()`, which waits for the writes that the context still has
  * pending (governance audit and ledger appends, the fire-and-forget writes of the agent managers and
  * the storage writes) and then closes the storage.
  *
- * One time limit, `timeoutMs`, bounds the wait. It goes to `closeAsync()` as its own `timeoutMs`, and a
- * second timer of the same length guards against a promise that never settles. When the limit ends, or
- * `closeAsync()` fails (its contract says it never rejects), this function logs the error and calls the
- * synchronous `ctx.close()`, so that no storage handle stays open and a stuck write cannot keep the
- * process alive. `ctx.close()` is idempotent.
+ * `timeoutMs` goes to `closeAsync()` as its own bound. A guard timer of `timeoutMs + graceMs` covers a
+ * promise that never settles. When the guard ends, or `closeAsync()` fails (its contract says it never
+ * rejects), this function logs the error and calls the synchronous `ctx.close()`, so that no storage
+ * handle stays open and a stuck write cannot keep the process alive. `ctx.close()` is idempotent.
  *
  * @param ctx - The context to close.
- * @param timeoutMs - Longest wait for the context to close, in milliseconds.
+ * @param timeoutMs - The bound of `closeAsync()`, in milliseconds.
+ * @param graceMs - The time that the guard waits after that bound, in milliseconds.
  */
-export async function closeContext(ctx: ManagerContext, timeoutMs: number): Promise<void> {
+export async function closeContext(
+  ctx: ManagerContext,
+  timeoutMs: number,
+  graceMs: number = DEFAULT_CLOSE_GUARD_GRACE_MS,
+): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const limit = new Promise<'timeout'>((resolve) => {
-    timer = setTimeout(() => resolve('timeout'), timeoutMs);
+  const guard = new Promise<'timeout'>((resolve) => {
+    timer = setTimeout(() => resolve('timeout'), timeoutMs + graceMs);
   });
   try {
     const closing = ctx.closeAsync({ timeoutMs }).then(() => 'closed' as const);
-    // A rejection that comes after the limit won the race has no other handler.
+    // A rejection that comes after the guard won the race has no other handler.
     closing.catch(() => undefined);
-    const outcome = await Promise.race([closing, limit]);
+    const outcome = await Promise.race([closing, guard]);
     if (outcome === 'timeout') {
-      logger.error(`The manager context did not close within ${timeoutMs} ms; closing it without waiting.`);
+      logger.error(`The manager context did not close within ${timeoutMs + graceMs} ms; closing it without waiting.`);
       ctx.close();
     }
   } catch (error) {
@@ -69,6 +80,31 @@ export async function closeContext(ctx: ManagerContext, timeoutMs: number): Prom
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * The shutdown sequence after stdin closes: wait for the tool calls that the server has already read,
+ * close the server, then close the manager context.
+ *
+ * A failure of the drain or of the server close does not stop the context close. A failure of the
+ * context close reaches the caller.
+ *
+ * @param server - The server to drain and close, if one started.
+ * @param ctx - The context to close, if one exists.
+ * @param timeoutMs - The bound of the drain and the bound of the context close, in milliseconds.
+ */
+export async function shutdownSequence(
+  server: Pick<MCPServer, 'drain' | 'close'> | undefined,
+  ctx: ManagerContext | undefined,
+  timeoutMs: number,
+): Promise<void> {
+  try {
+    await server?.drain(timeoutMs);
+    await server?.close();
+  } catch {
+    // The context still closes: its storage handles must not stay open.
+  }
+  if (ctx) await closeContext(ctx, timeoutMs);
 }
 
 /** The time with no input and no running call after which `drain` ends, in milliseconds. */

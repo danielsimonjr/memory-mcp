@@ -36,7 +36,8 @@
     ],
     "server": [
       "MCPServer",
-      "closeContext"
+      "closeContext",
+      "shutdownSequence"
     ]
   }
 }

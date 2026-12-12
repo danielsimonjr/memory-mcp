@@ -1,6 +1,8 @@
 /**
  * closeContext: the context closes with `closeAsync()` (memoryjs 6.1), bounded by one time limit.
- * When the bound ends, or `closeAsync()` fails, the synchronous `close()` runs so no handle stays open.
+ * `closeAsync()` gets the bound as its own `timeoutMs`; a guard timer that is a grace longer covers a
+ * promise that never settles. When the guard ends, or `closeAsync()` fails, the synchronous `close()`
+ * runs so no handle stays open.
  */
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
@@ -17,12 +19,12 @@ interface Recorder {
   options: unknown[];
 }
 
-function fakeContext(closeAsync: () => Promise<void>, rec: Recorder): ManagerContext {
+function fakeContext(closeAsync: (options?: { timeoutMs?: number }) => Promise<void>, rec: Recorder): ManagerContext {
   return {
     closeAsync: async (options?: { timeoutMs?: number }) => {
       rec.events.push('closeAsync:start');
       rec.options.push(options);
-      await closeAsync();
+      await closeAsync(options);
       rec.events.push('closeAsync:end');
     },
     close: () => {
@@ -54,19 +56,46 @@ describe('closeContext', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it('gives closeAsync the same bound as its own time limit', async () => {
+  it('gives closeAsync the bound as its own timeoutMs', async () => {
     const rec = newRecorder();
     await closeContext(fakeContext(async () => undefined, rec), 1234);
     expect(rec.options).toEqual([{ timeoutMs: 1234 }]);
   });
 
+  it('lets closeAsync end at its own bound: the guard does not fire first', async () => {
+    const rec = newRecorder();
+    const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    // A closeAsync that honours its bound: it settles when its own timeoutMs ends.
+    const ctx = fakeContext((options) => new Promise<void>((resolve) => setTimeout(resolve, options?.timeoutMs)), rec);
+    await closeContext(ctx, 30, 500);
+    expect(rec.events).toEqual(['closeAsync:start', 'closeAsync:end']);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
   it('falls back to close() and logs the error when closeAsync never settles', async () => {
     const rec = newRecorder();
     const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
-    await closeContext(fakeContext(() => new Promise<void>(() => {}), rec), 20);
+    await closeContext(fakeContext(() => new Promise<void>(() => {}), rec), 20, 20);
     expect(rec.events).toEqual(['closeAsync:start', 'close']);
     expect(errors).toHaveBeenCalledTimes(1);
-    expect(String(errors.mock.calls[0][0])).toContain('20 ms');
+    expect(String(errors.mock.calls[0][0])).toContain('40 ms');
+  });
+
+  it('does not leave an unhandled rejection when closeAsync rejects after the guard ended', async () => {
+    const rec = newRecorder();
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      const late = new Promise<void>((_, reject) => setTimeout(() => reject(new Error('late failure')), 60));
+      await closeContext(fakeContext(() => late, rec), 10, 10);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+    expect(rec.events).toEqual(['closeAsync:start', 'close']);
+    expect(unhandled).toEqual([]);
   });
 
   it('falls back to close() and logs the error when closeAsync rejects', async () => {
