@@ -5,11 +5,11 @@ holds only what is still outstanding.
 
 ## Open
 
-- [ ] **Close the memoryjs context with `closeAsync()` at shutdown.** `closeContext` waits for
+- [x] **Close the memoryjs context with `closeAsync()` at shutdown.** `closeContext` waits for
       `flushAudits()` and then calls the synchronous `close()`. memoryjs 6.1.0 adds `closeAsync()`,
       which also waits for the other pending writes. Raise the dependency to `^6.1.0`, use
       `closeAsync()` inside the same time limit, and fall back to `close()` when the time limit ends.
-      Keep the order drain, server close, context close. Rebuild the committed bundle.
+      Keep the order drain, server close, context close. Rebuild the committed bundle. Done: memoryjs `^6.1.0`; `closeContext` uses `closeAsync()`; `shutdownSequence` pins the order.
 
 - [x] **Upgrade `@danielsimonjr/memoryjs` from `^5.3.1` to `^6.0.0`.** Version 6 widens the governance
       policy to batches, transactions, adapters, agent managers, exports and imports. It also changes
