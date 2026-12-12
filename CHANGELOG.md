@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [14.0.1] - 2026-12-11
+
 ### Fixed
 
 - At shutdown, the server closes the memoryjs context with `closeAsync()`. Before, it waited for the governance audit appends and then called the synchronous `close()`, which waits for nothing. `closeAsync()` also waits for the other pending writes (the transition ledger, the writes of the agent managers and the storage writes) and stops the schedulers before the storage closes. The wait keeps one time limit, `MEMORY_SHUTDOWN_FLUSH_TIMEOUT_MS` (5000 ms by default). The server gives it to `closeAsync()` as its own `timeoutMs`, so memoryjs logs each step that is still pending by name. A guard timer one second longer covers a `closeAsync()` that never settles. When the guard ends, or `closeAsync()` fails, the server logs the error and calls `close()`, so no storage handle stays open. The order is unchanged: wait for the tool calls in progress, close the server, close the context, exit with code 0. The sequence now lives in the exported function `shutdownSequence`, which a test pins.

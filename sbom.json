@@ -3,9 +3,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "version": 1,
-  "serialNumber": "urn:uuid:56b18d33-40df-4c00-a670-4a8379ce718d",
+  "serialNumber": "urn:uuid:b8a37a0c-3f34-47cb-b4c1-7bfedc43660e",
   "metadata": {
-    "timestamp": "2026-12-11T09:17:28.598Z",
+    "timestamp": "2026-12-12T03:57:20.824Z",
     "tools": {
       "components": [
         {
@@ -99,8 +99,8 @@
       "type": "application",
       "name": "memory-mcp",
       "group": "@danielsimonjr",
-      "version": "14.0.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0",
+      "version": "14.0.1",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1",
       "author": "Daniel Simon Jr.",
       "description": "Enhanced MCP memory server with hierarchies, compression, archiving, graph algorithms, semantic search, temporal KG, RBAC, bitemporal validity, OCC, procedural memory, causal reasoning, world model, do_not_remember exclusions, decision rationale, project context, heuristic guidelines, tool affordance + observer, observation dedup, spell correction, event memory, reconstructive memory, relation consolidation, agent reflection, and 243 advanced tools",
       "licenses": [
@@ -111,7 +111,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40danielsimonjr/memory-mcp@14.0.0?vcs_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fdanielsimonjr%2Fmemory-mcp.git",
+      "purl": "pkg:npm/%40danielsimonjr/memory-mcp@14.0.1?vcs_url=git%2Bhttps%3A%2F%2Fgithub.com%2Fdanielsimonjr%2Fmemory-mcp.git",
       "externalReferences": [
         {
           "url": "git+https://github.com/danielsimonjr/memory-mcp.git",
@@ -150,8 +150,8 @@
       "type": "library",
       "name": "memoryjs",
       "group": "@danielsimonjr",
-      "version": "6.0.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@danielsimonjr/memoryjs@6.0.0",
+      "version": "6.1.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@danielsimonjr/memoryjs@6.1.0",
       "author": "Daniel Simon Jr",
       "description": "Core knowledge graph library with search, storage, and graph algorithms",
       "licenses": [
@@ -162,7 +162,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40danielsimonjr/memoryjs@6.0.0",
+      "purl": "pkg:npm/%40danielsimonjr/memoryjs@6.1.0",
       "externalReferences": [
         {
           "url": "git+https://github.com/danielsimonjr/memoryjs.git",
@@ -200,7 +200,7 @@
       "name": "repo-tools",
       "group": "@danielsimonjr",
       "version": "2.8.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@danielsimonjr/repo-tools@2.8.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@danielsimonjr/repo-tools@2.8.0",
       "author": "DANIEL SIMON JR",
       "description": "One CLI for repository analysis: dependency graphs creation and query with per-export API facts, file chunking, and context compression. TypeScript on Bun, compiled to a single executable.",
       "licenses": [
@@ -245,7 +245,7 @@
       "name": "server",
       "group": "@modelcontextprotocol",
       "version": "2.3.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@modelcontextprotocol/server@2.3.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@modelcontextprotocol/server@2.3.0",
       "author": "Anthropic, PBC",
       "description": "Model Context Protocol implementation for TypeScript - Server package",
       "licenses": [
@@ -290,7 +290,7 @@
       "name": "node",
       "group": "@types",
       "version": "26.2.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@types/node@26.2.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@types/node@26.2.0",
       "description": "TypeScript definitions for node",
       "licenses": [
         {
@@ -330,7 +330,7 @@
       "name": "coverage-v8",
       "group": "@vitest",
       "version": "5.0.5",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/coverage-v8@5.0.5",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/coverage-v8@5.0.5",
       "author": "Anthony Fu",
       "description": "V8 coverage provider for Vitest",
       "licenses": [
@@ -370,7 +370,7 @@
       "type": "library",
       "name": "esbuild",
       "version": "0.28.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|esbuild@0.28.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|esbuild@0.28.2",
       "description": "An extremely fast JavaScript and CSS bundler and minifier.",
       "licenses": [
         {
@@ -413,7 +413,7 @@
       "type": "library",
       "name": "typescript",
       "version": "7.0.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|typescript@7.0.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|typescript@7.0.2",
       "author": "Microsoft Corp.",
       "description": "TypeScript is a language for application scale JavaScript development",
       "licenses": [
@@ -457,7 +457,7 @@
       "type": "library",
       "name": "typescript",
       "version": "6.0.3",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|typescript@6.0.3",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|typescript@6.0.3",
       "author": "Microsoft Corp.",
       "description": "TypeScript is a language for application scale JavaScript development",
       "licenses": [
@@ -501,7 +501,7 @@
       "type": "library",
       "name": "vitest",
       "version": "5.0.5",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|vitest@5.0.5",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|vitest@5.0.5",
       "author": "Anthony Fu",
       "description": "Next generation testing framework powered by Vite",
       "licenses": [
@@ -545,7 +545,7 @@
       "type": "library",
       "name": "zod",
       "version": "4.6.6",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|zod@4.6.6",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|zod@4.6.6",
       "author": "Colin McDonnell",
       "description": "TypeScript-first schema declaration and validation library with static type inference",
       "licenses": [
@@ -585,7 +585,7 @@
       "type": "library",
       "name": "js-yaml",
       "version": "5.4.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|js-yaml@5.4.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|js-yaml@5.4.2",
       "author": "Vladimir Zapparov",
       "description": "YAML 1.2 parser and serializer",
       "licenses": [
@@ -626,7 +626,7 @@
       "name": "core",
       "group": "@modelcontextprotocol",
       "version": "2.3.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@modelcontextprotocol/core@2.3.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@modelcontextprotocol/core@2.3.0",
       "author": "Anthropic, PBC",
       "description": "Model Context Protocol for TypeScript — public Zod schemas (spec + OAuth/OpenID)",
       "licenses": [
@@ -670,7 +670,7 @@
       "type": "library",
       "name": "undici-types",
       "version": "8.3.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|undici-types@8.3.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|undici-types@8.3.0",
       "description": "A stand-alone types package for Undici",
       "licenses": [
         {
@@ -710,7 +710,7 @@
       "name": "v8-coverage",
       "group": "@bcoe",
       "version": "1.0.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@bcoe/v8-coverage@1.0.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@bcoe/v8-coverage@1.0.2",
       "author": "Charles Samborski",
       "description": "Helper functions for V8 coverage files.",
       "licenses": [
@@ -755,7 +755,7 @@
       "name": "istanbul-lib-coverage",
       "group": "@vitest",
       "version": "1.0.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/istanbul-lib-coverage@1.0.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/istanbul-lib-coverage@1.0.2",
       "author": "Vitest Team",
       "description": "Data library for istanbul coverage objects",
       "licenses": [
@@ -800,7 +800,7 @@
       "name": "istanbul-lib-report",
       "group": "@vitest",
       "version": "1.0.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/istanbul-lib-report@1.0.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/istanbul-lib-report@1.0.2",
       "author": "Vitest Team",
       "description": "Base reporting library and report generators for istanbul",
       "licenses": [
@@ -844,7 +844,7 @@
       "type": "library",
       "name": "ast-v8-to-istanbul",
       "version": "1.0.7",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|ast-v8-to-istanbul@1.0.7",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|ast-v8-to-istanbul@1.0.7",
       "author": "Ari Perkkiö",
       "description": "AST-aware v8-to-istanbul",
       "licenses": [
@@ -884,7 +884,7 @@
       "type": "library",
       "name": "magicast",
       "version": "0.5.5",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|magicast@0.5.5",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|magicast@0.5.5",
       "description": "Modify a JS/TS file and write back magically just like JSON!",
       "licenses": [
         {
@@ -923,7 +923,7 @@
       "type": "library",
       "name": "obug",
       "version": "3.0.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|obug@3.0.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|obug@3.0.0",
       "author": "Kevin Deng",
       "description": "A lightweight JavaScript debugging utility, forked from debug, featuring TypeScript and ESM support.",
       "licenses": [
@@ -967,7 +967,7 @@
       "type": "library",
       "name": "std-env",
       "version": "4.3.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|std-env@4.3.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|std-env@4.3.0",
       "description": "Runtime agnostic JS utils",
       "licenses": [
         {
@@ -1006,7 +1006,7 @@
       "type": "library",
       "name": "tinyrainbow",
       "version": "3.2.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|tinyrainbow@3.2.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|tinyrainbow@3.2.0",
       "description": "A small library to print colourful messages.",
       "licenses": [
         {
@@ -1050,7 +1050,7 @@
       "name": "win32-x64",
       "group": "@esbuild",
       "version": "0.28.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@esbuild/win32-x64@0.28.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@esbuild/win32-x64@0.28.2",
       "description": "The Windows 64-bit binary for esbuild, a JavaScript bundler.",
       "licenses": [
         {
@@ -1094,7 +1094,7 @@
       "name": "typescript-win32-x64",
       "group": "@typescript",
       "version": "7.0.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@typescript/typescript-win32-x64@7.0.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@typescript/typescript-win32-x64@7.0.2",
       "author": "Microsoft Corp.",
       "description": "TypeScript is a language for application scale JavaScript development",
       "licenses": [
@@ -1139,7 +1139,7 @@
       "name": "chai",
       "group": "@types",
       "version": "5.2.3",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@types/chai@5.2.3",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@types/chai@5.2.3",
       "description": "TypeScript definitions for chai",
       "licenses": [
         {
@@ -1179,7 +1179,7 @@
       "name": "mocker",
       "group": "@vitest",
       "version": "5.0.5",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/mocker@5.0.5",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/mocker@5.0.5",
       "description": "Vitest module mocker implementation",
       "licenses": [
         {
@@ -1218,7 +1218,7 @@
       "type": "library",
       "name": "chai",
       "version": "6.3.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|chai@6.3.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|chai@6.3.0",
       "author": "Jake Luer",
       "description": "BDD/TDD assertion library for node.js and the browser. Test framework agnostic.",
       "licenses": [
@@ -1262,7 +1262,7 @@
       "type": "library",
       "name": "es-module-lexer",
       "version": "2.3.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|es-module-lexer@2.3.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|es-module-lexer@2.3.2",
       "author": "Guy Bedford",
       "description": "Lexes ES modules returning their import/export metadata",
       "licenses": [
@@ -1302,7 +1302,7 @@
       "type": "library",
       "name": "expect-type",
       "version": "1.4.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|expect-type@1.4.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|expect-type@1.4.0",
       "licenses": [
         {
           "license": {
@@ -1344,7 +1344,7 @@
       "type": "library",
       "name": "magic-string",
       "version": "1.4.3",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|magic-string@1.4.3",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|magic-string@1.4.3",
       "author": "Rich Harris",
       "description": "Modify strings, generate sourcemaps",
       "licenses": [
@@ -1384,7 +1384,7 @@
       "type": "library",
       "name": "picomatch",
       "version": "4.0.7",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|picomatch@4.0.7",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|picomatch@4.0.7",
       "author": "Jon Schlinkert",
       "description": "Blazing fast and accurate glob matcher written in JavaScript, with no dependencies and full support for standard and extended Bash glob features, including braces, extglobs, POSIX brackets, and regular expressions.",
       "licenses": [
@@ -1428,7 +1428,7 @@
       "type": "library",
       "name": "tinybench",
       "version": "6.2.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|tinybench@6.2.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|tinybench@6.2.2",
       "description": "🔎 A simple, tiny and lightweight benchmarking library!",
       "licenses": [
         {
@@ -1471,7 +1471,7 @@
       "type": "library",
       "name": "tinyexec",
       "version": "1.3.1",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|tinyexec@1.3.1",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|tinyexec@1.3.1",
       "author": "James Garbutt",
       "description": "A minimal library for executing processes in Node",
       "licenses": [
@@ -1515,7 +1515,7 @@
       "type": "library",
       "name": "tinyglobby",
       "version": "0.2.17",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|tinyglobby@0.2.17",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|tinyglobby@0.2.17",
       "author": "Superchupu",
       "description": "A fast and minimal alternative to globby and fast-glob",
       "licenses": [
@@ -1559,7 +1559,7 @@
           "type": "library",
           "name": "picomatch",
           "version": "4.0.5",
-          "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|tinyglobby@0.2.17|picomatch@4.0.5",
+          "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|tinyglobby@0.2.17|picomatch@4.0.5",
           "author": "Jon Schlinkert",
           "description": "Blazing fast and accurate glob matcher written in JavaScript, with no dependencies and full support for standard and extended Bash glob features, including braces, extglobs, POSIX brackets, and regular expressions.",
           "licenses": [
@@ -1605,7 +1605,7 @@
       "type": "library",
       "name": "vite",
       "version": "8.1.6",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|vite@8.1.6",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|vite@8.1.6",
       "author": "Evan You",
       "description": "Native-ESM powered web dev build tool",
       "licenses": [
@@ -1649,7 +1649,7 @@
       "type": "library",
       "name": "why-is-node-running",
       "version": "3.2.1",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|why-is-node-running@3.2.1",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|why-is-node-running@3.2.1",
       "author": "Mathias Buus",
       "description": "Node is running but you don't know why? why-is-node-running is here to help you.",
       "licenses": [
@@ -1693,7 +1693,7 @@
       "type": "library",
       "name": "argparse",
       "version": "2.0.1",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|argparse@2.0.1",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|argparse@2.0.1",
       "description": "CLI arguments parser. Native port of python's argparse.",
       "licenses": [
         {
@@ -1733,7 +1733,7 @@
       "name": "trace-mapping",
       "group": "@jridgewell",
       "version": "0.3.31",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/trace-mapping@0.3.31",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/trace-mapping@0.3.31",
       "author": "Justin Ridgewell",
       "description": "Trace the original position through a source map",
       "licenses": [
@@ -1774,7 +1774,7 @@
           "name": "sourcemap-codec",
           "group": "@jridgewell",
           "version": "1.5.5",
-          "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/trace-mapping@0.3.31|@jridgewell/sourcemap-codec@1.5.5",
+          "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/trace-mapping@0.3.31|@jridgewell/sourcemap-codec@1.5.5",
           "author": "Justin Ridgewell",
           "description": "Encode/decode sourcemap mappings",
           "licenses": [
@@ -1816,7 +1816,7 @@
       "type": "library",
       "name": "estree-walker",
       "version": "3.0.3",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|estree-walker@3.0.3",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|estree-walker@3.0.3",
       "author": "Rich Harris",
       "description": "Traverse an ESTree-compliant AST",
       "licenses": [
@@ -1856,7 +1856,7 @@
       "type": "library",
       "name": "js-tokens",
       "version": "10.0.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|js-tokens@10.0.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|js-tokens@10.0.0",
       "author": "Simon Lydell",
       "description": "Tiny JavaScript tokenizer.",
       "licenses": [
@@ -1897,7 +1897,7 @@
       "name": "parser",
       "group": "@babel",
       "version": "7.29.7",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/parser@7.29.7",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/parser@7.29.7",
       "author": "The Babel Team",
       "description": "A JavaScript parser",
       "licenses": [
@@ -1942,7 +1942,7 @@
       "name": "types",
       "group": "@babel",
       "version": "7.29.7",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/types@7.29.7",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/types@7.29.7",
       "author": "The Babel Team",
       "description": "Babel Types is a Lodash-esque utility library for AST nodes",
       "licenses": [
@@ -1986,7 +1986,7 @@
       "type": "library",
       "name": "source-map-js",
       "version": "1.2.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|source-map-js@1.2.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|source-map-js@1.2.2",
       "author": "Valentin 7rulnik Semirulnik",
       "description": "Generates and consumes source maps",
       "licenses": [
@@ -2031,7 +2031,7 @@
       "name": "deep-eql",
       "group": "@types",
       "version": "4.0.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@types/deep-eql@4.0.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@types/deep-eql@4.0.2",
       "description": "TypeScript definitions for deep-eql",
       "licenses": [
         {
@@ -2070,7 +2070,7 @@
       "type": "library",
       "name": "assertion-error",
       "version": "2.0.1",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|assertion-error@2.0.1",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|assertion-error@2.0.1",
       "author": "Jake Luer",
       "description": "Error constructor for test and validation frameworks that implements standardized AssertionError specification.",
       "licenses": [
@@ -2115,7 +2115,7 @@
       "name": "spy",
       "group": "@vitest",
       "version": "5.0.5",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/spy@5.0.5",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/spy@5.0.5",
       "description": "Lightweight Jest compatible spy implementation",
       "licenses": [
         {
@@ -2155,7 +2155,7 @@
       "name": "sourcemap-codec",
       "group": "@jridgewell",
       "version": "1.6.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/sourcemap-codec@1.6.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/sourcemap-codec@1.6.0",
       "author": "Justin Ridgewell",
       "description": "Encode/decode sourcemap mappings",
       "licenses": [
@@ -2195,7 +2195,7 @@
       "type": "library",
       "name": "fdir",
       "version": "6.5.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|fdir@6.5.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|fdir@6.5.0",
       "author": "thecodrr",
       "description": "The fastest directory crawler & globbing alternative to glob, fast-glob, & tiny-glob. Crawls 1m files in < 1s",
       "licenses": [
@@ -2239,7 +2239,7 @@
       "type": "library",
       "name": "lightningcss",
       "version": "1.33.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|lightningcss@1.33.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|lightningcss@1.33.0",
       "description": "A CSS parser, transformer, and minifier written in Rust",
       "licenses": [
         {
@@ -2282,7 +2282,7 @@
       "type": "library",
       "name": "postcss",
       "version": "8.5.23",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|postcss@8.5.23",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|postcss@8.5.23",
       "author": "Andrey Sitnik",
       "description": "Tool for transforming styles with JS plugins",
       "licenses": [
@@ -2326,7 +2326,7 @@
       "type": "library",
       "name": "rolldown",
       "version": "1.1.5",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|rolldown@1.1.5",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|rolldown@1.1.5",
       "description": "Fast JavaScript/TypeScript bundler in Rust with Rollup-compatible API.",
       "licenses": [
         {
@@ -2370,7 +2370,7 @@
       "name": "resolve-uri",
       "group": "@jridgewell",
       "version": "3.1.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/resolve-uri@3.1.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/resolve-uri@3.1.2",
       "author": "Justin Ridgewell",
       "description": "Resolve a URI relative to an optional base URI",
       "licenses": [
@@ -2415,7 +2415,7 @@
       "name": "estree",
       "group": "@types",
       "version": "1.0.9",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@types/estree@1.0.9",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@types/estree@1.0.9",
       "description": "TypeScript definitions for estree",
       "licenses": [
         {
@@ -2455,7 +2455,7 @@
       "name": "helper-string-parser",
       "group": "@babel",
       "version": "7.29.7",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/helper-string-parser@7.29.7",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/helper-string-parser@7.29.7",
       "author": "The Babel Team",
       "description": "A utility package to parse strings",
       "licenses": [
@@ -2500,7 +2500,7 @@
       "name": "helper-validator-identifier",
       "group": "@babel",
       "version": "7.29.7",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/helper-validator-identifier@7.29.7",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/helper-validator-identifier@7.29.7",
       "author": "The Babel Team",
       "description": "Validate identifier/keywords name",
       "licenses": [
@@ -2544,7 +2544,7 @@
       "type": "library",
       "name": "detect-libc",
       "version": "2.1.2",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|detect-libc@2.1.2",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|detect-libc@2.1.2",
       "author": "Lovell Fuller",
       "description": "Node.js module to detect the C standard library (libc) implementation family and version",
       "licenses": [
@@ -2588,7 +2588,7 @@
       "type": "library",
       "name": "lightningcss-win32-x64-msvc",
       "version": "1.33.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|lightningcss-win32-x64-msvc@1.33.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|lightningcss-win32-x64-msvc@1.33.0",
       "description": "A CSS parser, transformer, and minifier written in Rust",
       "licenses": [
         {
@@ -2631,7 +2631,7 @@
       "type": "library",
       "name": "nanoid",
       "version": "3.3.18",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|nanoid@3.3.18",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|nanoid@3.3.18",
       "author": "Andrey Sitnik",
       "description": "A tiny (116 bytes), secure URL-friendly unique string ID generator",
       "licenses": [
@@ -2675,7 +2675,7 @@
       "type": "library",
       "name": "picocolors",
       "version": "1.1.1",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|picocolors@1.1.1",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|picocolors@1.1.1",
       "author": "Alexey Raspopov",
       "description": "The tiniest and the fastest library for terminal output formatting with ANSI colors",
       "licenses": [
@@ -2716,7 +2716,7 @@
       "name": "types",
       "group": "@oxc-project",
       "version": "0.139.0",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@oxc-project/types@0.139.0",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@oxc-project/types@0.139.0",
       "author": "Boshen and oxc contributors",
       "description": "Types for Oxc AST nodes",
       "licenses": [
@@ -2757,7 +2757,7 @@
       "name": "binding-win32-x64-msvc",
       "group": "@rolldown",
       "version": "1.1.5",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@rolldown/binding-win32-x64-msvc@1.1.5",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@rolldown/binding-win32-x64-msvc@1.1.5",
       "description": "Fast JavaScript/TypeScript bundler in Rust with Rollup-compatible API.",
       "licenses": [
         {
@@ -2801,7 +2801,7 @@
       "name": "pluginutils",
       "group": "@rolldown",
       "version": "1.0.1",
-      "bom-ref": "@danielsimonjr/memory-mcp@14.0.0|@rolldown/pluginutils@1.0.1",
+      "bom-ref": "@danielsimonjr/memory-mcp@14.0.1|@rolldown/pluginutils@1.0.1",
       "description": "Plugin utilities for Rolldown",
       "licenses": [
         {
@@ -2839,330 +2839,330 @@
   ],
   "dependencies": [
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@danielsimonjr/memoryjs@6.0.0",
-        "@danielsimonjr/memory-mcp@14.0.0|@danielsimonjr/repo-tools@2.8.0",
-        "@danielsimonjr/memory-mcp@14.0.0|@modelcontextprotocol/server@2.3.0",
-        "@danielsimonjr/memory-mcp@14.0.0|@types/node@26.2.0",
-        "@danielsimonjr/memory-mcp@14.0.0|@vitest/coverage-v8@5.0.5",
-        "@danielsimonjr/memory-mcp@14.0.0|esbuild@0.28.2",
-        "@danielsimonjr/memory-mcp@14.0.0|typescript@7.0.2",
-        "@danielsimonjr/memory-mcp@14.0.0|typescript@6.0.3",
-        "@danielsimonjr/memory-mcp@14.0.0|vitest@5.0.5",
-        "@danielsimonjr/memory-mcp@14.0.0|zod@4.6.6"
+        "@danielsimonjr/memory-mcp@14.0.1|@danielsimonjr/memoryjs@6.1.0",
+        "@danielsimonjr/memory-mcp@14.0.1|@danielsimonjr/repo-tools@2.8.0",
+        "@danielsimonjr/memory-mcp@14.0.1|@modelcontextprotocol/server@2.3.0",
+        "@danielsimonjr/memory-mcp@14.0.1|@types/node@26.2.0",
+        "@danielsimonjr/memory-mcp@14.0.1|@vitest/coverage-v8@5.0.5",
+        "@danielsimonjr/memory-mcp@14.0.1|esbuild@0.28.2",
+        "@danielsimonjr/memory-mcp@14.0.1|typescript@7.0.2",
+        "@danielsimonjr/memory-mcp@14.0.1|typescript@6.0.3",
+        "@danielsimonjr/memory-mcp@14.0.1|vitest@5.0.5",
+        "@danielsimonjr/memory-mcp@14.0.1|zod@4.6.6"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@danielsimonjr/memoryjs@6.0.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@danielsimonjr/memoryjs@6.1.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@danielsimonjr/repo-tools@2.8.0",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@danielsimonjr/repo-tools@2.8.0",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|js-yaml@5.4.2"
+        "@danielsimonjr/memory-mcp@14.0.1|js-yaml@5.4.2"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@modelcontextprotocol/server@2.3.0",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@modelcontextprotocol/server@2.3.0",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@modelcontextprotocol/core@2.3.0",
-        "@danielsimonjr/memory-mcp@14.0.0|zod@4.6.6"
+        "@danielsimonjr/memory-mcp@14.0.1|@modelcontextprotocol/core@2.3.0",
+        "@danielsimonjr/memory-mcp@14.0.1|zod@4.6.6"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@types/node@26.2.0",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@types/node@26.2.0",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|undici-types@8.3.0"
+        "@danielsimonjr/memory-mcp@14.0.1|undici-types@8.3.0"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/coverage-v8@5.0.5",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/coverage-v8@5.0.5",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@bcoe/v8-coverage@1.0.2",
-        "@danielsimonjr/memory-mcp@14.0.0|@vitest/istanbul-lib-coverage@1.0.2",
-        "@danielsimonjr/memory-mcp@14.0.0|@vitest/istanbul-lib-report@1.0.2",
-        "@danielsimonjr/memory-mcp@14.0.0|ast-v8-to-istanbul@1.0.7",
-        "@danielsimonjr/memory-mcp@14.0.0|magicast@0.5.5",
-        "@danielsimonjr/memory-mcp@14.0.0|obug@3.0.0",
-        "@danielsimonjr/memory-mcp@14.0.0|std-env@4.3.0",
-        "@danielsimonjr/memory-mcp@14.0.0|tinyrainbow@3.2.0",
-        "@danielsimonjr/memory-mcp@14.0.0|vitest@5.0.5"
+        "@danielsimonjr/memory-mcp@14.0.1|@bcoe/v8-coverage@1.0.2",
+        "@danielsimonjr/memory-mcp@14.0.1|@vitest/istanbul-lib-coverage@1.0.2",
+        "@danielsimonjr/memory-mcp@14.0.1|@vitest/istanbul-lib-report@1.0.2",
+        "@danielsimonjr/memory-mcp@14.0.1|ast-v8-to-istanbul@1.0.7",
+        "@danielsimonjr/memory-mcp@14.0.1|magicast@0.5.5",
+        "@danielsimonjr/memory-mcp@14.0.1|obug@3.0.0",
+        "@danielsimonjr/memory-mcp@14.0.1|std-env@4.3.0",
+        "@danielsimonjr/memory-mcp@14.0.1|tinyrainbow@3.2.0",
+        "@danielsimonjr/memory-mcp@14.0.1|vitest@5.0.5"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|esbuild@0.28.2",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|esbuild@0.28.2",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@esbuild/win32-x64@0.28.2"
+        "@danielsimonjr/memory-mcp@14.0.1|@esbuild/win32-x64@0.28.2"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|typescript@7.0.2",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|typescript@7.0.2",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@typescript/typescript-win32-x64@7.0.2"
+        "@danielsimonjr/memory-mcp@14.0.1|@typescript/typescript-win32-x64@7.0.2"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|typescript@6.0.3"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|typescript@6.0.3"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|vitest@5.0.5",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|vitest@5.0.5",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@types/chai@5.2.3",
-        "@danielsimonjr/memory-mcp@14.0.0|@types/node@26.2.0",
-        "@danielsimonjr/memory-mcp@14.0.0|@vitest/coverage-v8@5.0.5",
-        "@danielsimonjr/memory-mcp@14.0.0|@vitest/mocker@5.0.5",
-        "@danielsimonjr/memory-mcp@14.0.0|chai@6.3.0",
-        "@danielsimonjr/memory-mcp@14.0.0|es-module-lexer@2.3.2",
-        "@danielsimonjr/memory-mcp@14.0.0|expect-type@1.4.0",
-        "@danielsimonjr/memory-mcp@14.0.0|magic-string@1.4.3",
-        "@danielsimonjr/memory-mcp@14.0.0|obug@3.0.0",
-        "@danielsimonjr/memory-mcp@14.0.0|picomatch@4.0.7",
-        "@danielsimonjr/memory-mcp@14.0.0|std-env@4.3.0",
-        "@danielsimonjr/memory-mcp@14.0.0|tinybench@6.2.2",
-        "@danielsimonjr/memory-mcp@14.0.0|tinyexec@1.3.1",
-        "@danielsimonjr/memory-mcp@14.0.0|tinyglobby@0.2.17",
-        "@danielsimonjr/memory-mcp@14.0.0|vite@8.1.6",
-        "@danielsimonjr/memory-mcp@14.0.0|why-is-node-running@3.2.1"
+        "@danielsimonjr/memory-mcp@14.0.1|@types/chai@5.2.3",
+        "@danielsimonjr/memory-mcp@14.0.1|@types/node@26.2.0",
+        "@danielsimonjr/memory-mcp@14.0.1|@vitest/coverage-v8@5.0.5",
+        "@danielsimonjr/memory-mcp@14.0.1|@vitest/mocker@5.0.5",
+        "@danielsimonjr/memory-mcp@14.0.1|chai@6.3.0",
+        "@danielsimonjr/memory-mcp@14.0.1|es-module-lexer@2.3.2",
+        "@danielsimonjr/memory-mcp@14.0.1|expect-type@1.4.0",
+        "@danielsimonjr/memory-mcp@14.0.1|magic-string@1.4.3",
+        "@danielsimonjr/memory-mcp@14.0.1|obug@3.0.0",
+        "@danielsimonjr/memory-mcp@14.0.1|picomatch@4.0.7",
+        "@danielsimonjr/memory-mcp@14.0.1|std-env@4.3.0",
+        "@danielsimonjr/memory-mcp@14.0.1|tinybench@6.2.2",
+        "@danielsimonjr/memory-mcp@14.0.1|tinyexec@1.3.1",
+        "@danielsimonjr/memory-mcp@14.0.1|tinyglobby@0.2.17",
+        "@danielsimonjr/memory-mcp@14.0.1|vite@8.1.6",
+        "@danielsimonjr/memory-mcp@14.0.1|why-is-node-running@3.2.1"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|zod@4.6.6"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|zod@4.6.6"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|js-yaml@5.4.2",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|js-yaml@5.4.2",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|argparse@2.0.1"
+        "@danielsimonjr/memory-mcp@14.0.1|argparse@2.0.1"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@modelcontextprotocol/core@2.3.0",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@modelcontextprotocol/core@2.3.0",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|zod@4.6.6"
+        "@danielsimonjr/memory-mcp@14.0.1|zod@4.6.6"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|undici-types@8.3.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|undici-types@8.3.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@bcoe/v8-coverage@1.0.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@bcoe/v8-coverage@1.0.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/istanbul-lib-coverage@1.0.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/istanbul-lib-coverage@1.0.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/istanbul-lib-report@1.0.2",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/istanbul-lib-report@1.0.2",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@vitest/istanbul-lib-coverage@1.0.2"
+        "@danielsimonjr/memory-mcp@14.0.1|@vitest/istanbul-lib-coverage@1.0.2"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|ast-v8-to-istanbul@1.0.7",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|ast-v8-to-istanbul@1.0.7",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/trace-mapping@0.3.31",
-        "@danielsimonjr/memory-mcp@14.0.0|estree-walker@3.0.3",
-        "@danielsimonjr/memory-mcp@14.0.0|js-tokens@10.0.0"
+        "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/trace-mapping@0.3.31",
+        "@danielsimonjr/memory-mcp@14.0.1|estree-walker@3.0.3",
+        "@danielsimonjr/memory-mcp@14.0.1|js-tokens@10.0.0"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|magicast@0.5.5",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|magicast@0.5.5",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@babel/parser@7.29.7",
-        "@danielsimonjr/memory-mcp@14.0.0|@babel/types@7.29.7",
-        "@danielsimonjr/memory-mcp@14.0.0|source-map-js@1.2.2"
+        "@danielsimonjr/memory-mcp@14.0.1|@babel/parser@7.29.7",
+        "@danielsimonjr/memory-mcp@14.0.1|@babel/types@7.29.7",
+        "@danielsimonjr/memory-mcp@14.0.1|source-map-js@1.2.2"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|obug@3.0.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|obug@3.0.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|std-env@4.3.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|std-env@4.3.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|tinyrainbow@3.2.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|tinyrainbow@3.2.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@esbuild/win32-x64@0.28.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@esbuild/win32-x64@0.28.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@typescript/typescript-win32-x64@7.0.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@typescript/typescript-win32-x64@7.0.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@types/chai@5.2.3",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@types/chai@5.2.3",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@types/deep-eql@4.0.2",
-        "@danielsimonjr/memory-mcp@14.0.0|assertion-error@2.0.1"
+        "@danielsimonjr/memory-mcp@14.0.1|@types/deep-eql@4.0.2",
+        "@danielsimonjr/memory-mcp@14.0.1|assertion-error@2.0.1"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/mocker@5.0.5",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/mocker@5.0.5",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/trace-mapping@0.3.31",
-        "@danielsimonjr/memory-mcp@14.0.0|@vitest/spy@5.0.5",
-        "@danielsimonjr/memory-mcp@14.0.0|estree-walker@3.0.3",
-        "@danielsimonjr/memory-mcp@14.0.0|magic-string@1.4.3",
-        "@danielsimonjr/memory-mcp@14.0.0|vite@8.1.6"
+        "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/trace-mapping@0.3.31",
+        "@danielsimonjr/memory-mcp@14.0.1|@vitest/spy@5.0.5",
+        "@danielsimonjr/memory-mcp@14.0.1|estree-walker@3.0.3",
+        "@danielsimonjr/memory-mcp@14.0.1|magic-string@1.4.3",
+        "@danielsimonjr/memory-mcp@14.0.1|vite@8.1.6"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|chai@6.3.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|chai@6.3.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|es-module-lexer@2.3.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|es-module-lexer@2.3.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|expect-type@1.4.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|expect-type@1.4.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|magic-string@1.4.3",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|magic-string@1.4.3",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/sourcemap-codec@1.6.0"
+        "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/sourcemap-codec@1.6.0"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|picomatch@4.0.7"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|picomatch@4.0.7"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|tinybench@6.2.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|tinybench@6.2.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|tinyexec@1.3.1"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|tinyexec@1.3.1"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|tinyglobby@0.2.17",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|tinyglobby@0.2.17",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|fdir@6.5.0",
-        "@danielsimonjr/memory-mcp@14.0.0|tinyglobby@0.2.17|picomatch@4.0.5"
+        "@danielsimonjr/memory-mcp@14.0.1|fdir@6.5.0",
+        "@danielsimonjr/memory-mcp@14.0.1|tinyglobby@0.2.17|picomatch@4.0.5"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|tinyglobby@0.2.17|picomatch@4.0.5"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|tinyglobby@0.2.17|picomatch@4.0.5"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|vite@8.1.6",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|vite@8.1.6",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@types/node@26.2.0",
-        "@danielsimonjr/memory-mcp@14.0.0|esbuild@0.28.2",
-        "@danielsimonjr/memory-mcp@14.0.0|lightningcss@1.33.0",
-        "@danielsimonjr/memory-mcp@14.0.0|picomatch@4.0.7",
-        "@danielsimonjr/memory-mcp@14.0.0|postcss@8.5.23",
-        "@danielsimonjr/memory-mcp@14.0.0|rolldown@1.1.5",
-        "@danielsimonjr/memory-mcp@14.0.0|tinyglobby@0.2.17"
+        "@danielsimonjr/memory-mcp@14.0.1|@types/node@26.2.0",
+        "@danielsimonjr/memory-mcp@14.0.1|esbuild@0.28.2",
+        "@danielsimonjr/memory-mcp@14.0.1|lightningcss@1.33.0",
+        "@danielsimonjr/memory-mcp@14.0.1|picomatch@4.0.7",
+        "@danielsimonjr/memory-mcp@14.0.1|postcss@8.5.23",
+        "@danielsimonjr/memory-mcp@14.0.1|rolldown@1.1.5",
+        "@danielsimonjr/memory-mcp@14.0.1|tinyglobby@0.2.17"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|why-is-node-running@3.2.1"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|why-is-node-running@3.2.1"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|argparse@2.0.1"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|argparse@2.0.1"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/trace-mapping@0.3.31",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/trace-mapping@0.3.31",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/resolve-uri@3.1.2",
-        "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/trace-mapping@0.3.31|@jridgewell/sourcemap-codec@1.5.5"
+        "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/resolve-uri@3.1.2",
+        "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/trace-mapping@0.3.31|@jridgewell/sourcemap-codec@1.5.5"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/trace-mapping@0.3.31|@jridgewell/sourcemap-codec@1.5.5"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/trace-mapping@0.3.31|@jridgewell/sourcemap-codec@1.5.5"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|estree-walker@3.0.3",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|estree-walker@3.0.3",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@types/estree@1.0.9"
+        "@danielsimonjr/memory-mcp@14.0.1|@types/estree@1.0.9"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|js-tokens@10.0.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|js-tokens@10.0.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/parser@7.29.7",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/parser@7.29.7",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@babel/types@7.29.7"
+        "@danielsimonjr/memory-mcp@14.0.1|@babel/types@7.29.7"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/types@7.29.7",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/types@7.29.7",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@babel/helper-string-parser@7.29.7",
-        "@danielsimonjr/memory-mcp@14.0.0|@babel/helper-validator-identifier@7.29.7"
+        "@danielsimonjr/memory-mcp@14.0.1|@babel/helper-string-parser@7.29.7",
+        "@danielsimonjr/memory-mcp@14.0.1|@babel/helper-validator-identifier@7.29.7"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|source-map-js@1.2.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|source-map-js@1.2.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@types/deep-eql@4.0.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@types/deep-eql@4.0.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|assertion-error@2.0.1"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|assertion-error@2.0.1"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@vitest/spy@5.0.5"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@vitest/spy@5.0.5"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/sourcemap-codec@1.6.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/sourcemap-codec@1.6.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|fdir@6.5.0",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|fdir@6.5.0",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|picomatch@4.0.7"
+        "@danielsimonjr/memory-mcp@14.0.1|picomatch@4.0.7"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|lightningcss@1.33.0",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|lightningcss@1.33.0",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|detect-libc@2.1.2",
-        "@danielsimonjr/memory-mcp@14.0.0|lightningcss-win32-x64-msvc@1.33.0"
+        "@danielsimonjr/memory-mcp@14.0.1|detect-libc@2.1.2",
+        "@danielsimonjr/memory-mcp@14.0.1|lightningcss-win32-x64-msvc@1.33.0"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|postcss@8.5.23",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|postcss@8.5.23",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|nanoid@3.3.18",
-        "@danielsimonjr/memory-mcp@14.0.0|picocolors@1.1.1",
-        "@danielsimonjr/memory-mcp@14.0.0|source-map-js@1.2.2"
+        "@danielsimonjr/memory-mcp@14.0.1|nanoid@3.3.18",
+        "@danielsimonjr/memory-mcp@14.0.1|picocolors@1.1.1",
+        "@danielsimonjr/memory-mcp@14.0.1|source-map-js@1.2.2"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|rolldown@1.1.5",
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|rolldown@1.1.5",
       "dependsOn": [
-        "@danielsimonjr/memory-mcp@14.0.0|@oxc-project/types@0.139.0",
-        "@danielsimonjr/memory-mcp@14.0.0|@rolldown/binding-win32-x64-msvc@1.1.5",
-        "@danielsimonjr/memory-mcp@14.0.0|@rolldown/pluginutils@1.0.1"
+        "@danielsimonjr/memory-mcp@14.0.1|@oxc-project/types@0.139.0",
+        "@danielsimonjr/memory-mcp@14.0.1|@rolldown/binding-win32-x64-msvc@1.1.5",
+        "@danielsimonjr/memory-mcp@14.0.1|@rolldown/pluginutils@1.0.1"
       ]
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@jridgewell/resolve-uri@3.1.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@jridgewell/resolve-uri@3.1.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@types/estree@1.0.9"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@types/estree@1.0.9"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/helper-string-parser@7.29.7"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/helper-string-parser@7.29.7"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@babel/helper-validator-identifier@7.29.7"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@babel/helper-validator-identifier@7.29.7"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|detect-libc@2.1.2"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|detect-libc@2.1.2"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|lightningcss-win32-x64-msvc@1.33.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|lightningcss-win32-x64-msvc@1.33.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|nanoid@3.3.18"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|nanoid@3.3.18"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|picocolors@1.1.1"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|picocolors@1.1.1"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@oxc-project/types@0.139.0"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@oxc-project/types@0.139.0"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@rolldown/binding-win32-x64-msvc@1.1.5"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@rolldown/binding-win32-x64-msvc@1.1.5"
     },
     {
-      "ref": "@danielsimonjr/memory-mcp@14.0.0|@rolldown/pluginutils@1.0.1"
+      "ref": "@danielsimonjr/memory-mcp@14.0.1|@rolldown/pluginutils@1.0.1"
     }
   ]
 }

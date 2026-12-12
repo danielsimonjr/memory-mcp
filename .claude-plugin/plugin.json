@@ -1,5 +1,5 @@
 {
   "name": "memory-mcp",
-  "version": "14.0.0",
+  "version": "14.0.1",
   "description": "Knowledge-graph memory store (memory-mcp server, sqlite-backed)."
 }
