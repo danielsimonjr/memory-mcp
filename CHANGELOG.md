@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [14.1.0] - 2026-12-13
+
 ### Changed
 
 - **Behaviour change.** `create_entities` and `create_relations` refuse the fields that the server manages. Before, both tools stored them as a client sent them. Now the tool returns an error that names each refused field of the batch, and it creates nothing. `create_entities` refuses `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName` and `rootEntityName`. `create_relations` refuses `createdAt` and `lastModified`. A client that sends these fields, for example a restore tool, must remove them first. `weight`, `confidence` and `metadata` stay accepted on a relation. The tool descriptions and `API.md` state the rule.
 
 - **repo-tools 2.15.0.** The exact devDependency moves from 2.8.0. Two generated reports change: the table of contents of `DEPENDENCY_GRAPH.md` loses one empty section, and one row description of `FILE_INVENTORY.md` is longer. No count changes.
+
+- **Standalone tools.** The lock files of `chunking-for-files`, `compress-for-context` and `migrate-from-jsonl-to-sqlite` move the dev dependency `unzipper` and its dependencies to newer versions. The package itself does not change: its tarball holds only `dist`.
 
 ## [14.0.1] - 2026-12-11
 
