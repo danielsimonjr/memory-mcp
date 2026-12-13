@@ -205,6 +205,25 @@
           "estimateCompressionRatio"
         ]
       },
+      "src/server/systemFields.ts": {
+        "description": "System-managed fields of entities and relations.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "ENTITY_SYSTEM_FIELDS",
+          "RELATION_SYSTEM_FIELDS",
+          "rejectSystemFields"
+        ],
+        "functions": [
+          "rejectSystemFields"
+        ],
+        "constants": [
+          "ENTITY_SYSTEM_FIELDS",
+          "RELATION_SYSTEM_FIELDS"
+        ]
+      },
       "src/server/toolDefinitions.ts": {
         "description": "MCP Tool Definitions",
         "externalDependencies": [],
@@ -326,6 +345,14 @@
         ],
         "internalDependencies": [
           {
+            "file": "./systemFields.js",
+            "imports": [
+              "ENTITY_SYSTEM_FIELDS",
+              "RELATION_SYSTEM_FIELDS",
+              "rejectSystemFields"
+            ]
+          },
+          {
             "file": "./responseCompressor.js",
             "imports": [
               "maybeCompressResponse"
@@ -396,6 +423,7 @@
       "files": [
         "src/server/MCPServer.ts",
         "src/server/responseCompressor.ts",
+        "src/server/systemFields.ts",
         "src/server/toolDefinitions.ts",
         "src/server/toolHandlers.ts",
         "src/server/validation.ts"

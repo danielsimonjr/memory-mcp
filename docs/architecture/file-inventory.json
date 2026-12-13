@@ -1,11 +1,11 @@
 {
-  "totalFiles": 89,
+  "totalFiles": 91,
   "byDisposition": {
-    "reachable": 4,
+    "reachable": 5,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 71,
+    "test": 72,
     "tool": 11,
     "config": 1,
     "bench": 0,
@@ -13,13 +13,13 @@
   },
   "byArea": {
     "tools": 11,
-    "src": 6,
-    "tests": 71,
+    "src": 7,
+    "tests": 72,
     "config": 1
   },
   "byPackage": {
-    "(root)": 83,
-    "@danielsimonjr/memory-mcp": 6
+    "(root)": 84,
+    "@danielsimonjr/memory-mcp": 7
   },
   "files": [
     {
@@ -86,6 +86,13 @@
       "loc": 183
     },
     {
+      "file": "src/server/systemFields.ts",
+      "package": "@danielsimonjr/memory-mcp",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 48
+    },
+    {
       "file": "src/server/toolDefinitions.ts",
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
@@ -97,7 +104,7 @@
       "package": "@danielsimonjr/memory-mcp",
       "area": "src",
       "disposition": "reachable",
-      "loc": 3872
+      "loc": 3875
     },
     {
       "file": "src/server/validation.ts",
@@ -366,6 +373,13 @@
       "loc": 272
     },
     {
+      "file": "tests/e2e/tools/reject-system-fields.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 164
+    },
+    {
       "file": "tests/e2e/tools/relation-tools.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -468,7 +482,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 223
+      "loc": 216
     },
     {
       "file": "tests/unit/api-docs/check.ts",

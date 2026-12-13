@@ -176,7 +176,7 @@ A tool omits a key that has no value. A client must treat each key with `?` as o
 Keys of `Entity` by source:
 
 - `create_entities` declares these keys in its inputSchema: `name`, `entityType`, `observations`, `tags`, `importance`, `parentId`, `ttl`, `confidence`, `projectId`, `validFrom`, `validUntil` and `observationMeta`. The inputSchema declares `content`, `validFrom`, `validUntil` and `recordedAt` for each `observationMeta` entry.
-- `create_entities` also accepts and stores as sent: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName`, `rootEntityName`, `causedByFailureId`, and `sourceRef` and `meta` in an `observationMeta` entry. The inputSchema does not declare them. They are system fields, and a client normally omits them.
+- `create_entities` refuses these system fields: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName` and `rootEntityName`. The server sets them. The tool returns an error that names each refused field, and it creates no entity. The tool still accepts and stores as sent `causedByFailureId`, and `sourceRef` and `meta` in an `observationMeta` entry. The inputSchema does not declare these three.
 - `freshnessScore` is computed. `create_entities` rejects it with `Error: Invalid entities data`. No tool stores it. `check_freshness` returns it in the `annotated` entity. `expiresAt` is stored as sent when a client passes it to `create_entities`. `check_freshness` returns an `expiresAt` that it computes from `createdAt` plus `ttl`.
 - `ttl` is in milliseconds. The library computes `expiresAt` as `createdAt` plus `ttl`.
 - With the SQLite backend, `create_entities` fails when `parentId` names an entity that does not exist (`FOREIGN KEY constraint failed`). The JSONL backend stores any value.
@@ -200,7 +200,7 @@ Keys of `Entity` by source:
 Keys of `Relation` by source:
 
 - `create_relations` declares `from`, `to`, `relationType`, `weight`, `confidence` and `metadata` in its inputSchema.
-- `create_relations` also accepts `createdAt`, `lastModified` and `properties`. The inputSchema does not declare them. The tool stores `createdAt` and `lastModified` as sent.
+- `create_relations` refuses the system fields `createdAt` and `lastModified`. The server sets them. The tool also accepts `properties`, which the inputSchema does not declare.
 - `create_relations` stores only `bidirectional`, `validFrom` and `validUntil` of `properties`. It drops each other key without an error, and the stored `properties` object then lacks that key. `invalidate_relation` sets `validUntil`.
 
 ### RelationProperties
@@ -282,9 +282,9 @@ A call that holds one name more than once fails with `Error: Entity "<name>" app
 - Tags normalized to lowercase
 - Automatic timestamp generation
 
-**Keys that the tool accepts and the inputSchema does not declare:**
+**System fields that the tool refuses:**
 
-The validator also accepts these keys on each entity: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash` (exactly 64 characters), `parentEntityName` and `rootEntityName`. The tool stores each one as sent. They are system fields, and a client normally omits them. [Common Types](#common-types) defines every key of `Entity`.
+The tool refuses these keys on each entity: `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName` and `rootEntityName`. The server sets them. A request that holds one returns `isError: true` with the text `create_entities refuses the system fields: <names>`. The text names each refused field of the whole batch. The tool creates no entity. [Common Types](#common-types) defines every key of `Entity`.
 
 ---
 
@@ -402,7 +402,8 @@ Relation[]
 - Duplicate relations filtered out
 - Both entities of a relation must exist. When one does not, the tool returns `Error: Relations reference non-existent entities` and creates no relation
 - Automatic timestamp generation
-- The validator also accepts `createdAt`, `lastModified` and `properties`, which the inputSchema does not declare. The tool stores `createdAt` and `lastModified` as sent. It accepts `properties` and stores only `bidirectional`, `validFrom` and `validUntil` of it. [Common Types](#common-types) defines every key of `Relation`.
+- The tool refuses the system fields `createdAt` and `lastModified`. A request that holds one returns `isError: true` with the text `create_relations refuses the system fields: <names>`, and the tool creates no relation.
+- The tool accepts `properties`, which the inputSchema does not declare. It stores only `bidirectional`, `validFrom` and `validUntil` of it. [Common Types](#common-types) defines every key of `Relation`.
 
 **Example:**
 ```json
@@ -5387,7 +5388,7 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 102 | repo-tools map (whole repository) |
+| totalExports | 105 | repo-tools map (whole repository) |
 | unusedExportsCount | 34 | repo-tools map (whole repository) |
 
 **`unusedExportsCount` is not a deletion list.** The count covers exports that have no importer inside this repository.

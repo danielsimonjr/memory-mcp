@@ -98686,7 +98686,7 @@ var toolDefinitions = [
   // ==================== ENTITY TOOLS ====================
   {
     name: "create_entities",
-    description: "Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta). The call fails when one name appears more than once in the list, and nothing is created.",
+    description: "Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta). The call fails when one name appears more than once in the list, and nothing is created. The call also fails when an entity holds a system field (id, version, isLatest, supersededBy, lifecycleStatus, createdAt, lastModified, contentHash, parentEntityName or rootEntityName). The server sets these fields.",
     inputSchema: {
       type: "object",
       properties: {
@@ -98843,7 +98843,7 @@ var toolDefinitions = [
   // ==================== RELATION TOOLS ====================
   {
     name: "create_relations",
-    description: "Create multiple new relations between entities in the knowledge graph. Relations should be in active voice",
+    description: "Create multiple new relations between entities in the knowledge graph. Relations should be in active voice. The call fails when a relation holds a system field (createdAt or lastModified). The server sets these fields.",
     inputSchema: {
       type: "object",
       properties: {
@@ -102334,6 +102334,37 @@ var toolDefinitions = [
 
 // src/server/toolHandlers.ts
 import path5 from "node:path";
+
+// src/server/systemFields.ts
+var ENTITY_SYSTEM_FIELDS = [
+  "id",
+  "version",
+  "isLatest",
+  "supersededBy",
+  "lifecycleStatus",
+  "createdAt",
+  "lastModified",
+  "contentHash",
+  "parentEntityName",
+  "rootEntityName"
+];
+var RELATION_SYSTEM_FIELDS = ["createdAt", "lastModified"];
+function rejectSystemFields(items, fields, tool) {
+  if (!Array.isArray(items)) return;
+  const refused = /* @__PURE__ */ new Set();
+  for (const item of items) {
+    if (item === null || typeof item !== "object") continue;
+    for (const field of fields) {
+      if (Object.hasOwn(item, field)) refused.add(field);
+    }
+  }
+  if (refused.size === 0) return;
+  throw new Error(
+    `${tool} refuses the system fields: ${[...refused].join(", ")}. The server sets these fields. Remove them from the request.`
+  );
+}
+
+// src/server/toolHandlers.ts
 import { promises as fs10 } from "node:fs";
 import { performance as performance2 } from "node:perf_hooks";
 
@@ -102554,6 +102585,7 @@ function parseObservationDedupFilter(args) {
 var toolHandlers = {
   // ==================== ENTITY HANDLERS ====================
   create_entities: async (ctx, args) => {
+    rejectSystemFields(args.entities, ENTITY_SYSTEM_FIELDS, "create_entities");
     const entities = validateWithSchema2(args.entities, BatchCreateEntitiesSchema, "Invalid entities data");
     const activeScope = getActiveProjectScope(ctx);
     const scoped = activeScope ? entities.map((e) => e.projectId === void 0 ? { ...e, projectId: activeScope } : e) : entities;
@@ -102617,6 +102649,7 @@ var toolHandlers = {
   },
   // ==================== RELATION HANDLERS ====================
   create_relations: async (ctx, args) => {
+    rejectSystemFields(args.relations, RELATION_SYSTEM_FIELDS, "create_relations");
     const relations = validateWithSchema2(args.relations, BatchCreateRelationsSchema, "Invalid relations data");
     return formatToolResponse(await ctx.relationManager.createRelations(relations));
   },

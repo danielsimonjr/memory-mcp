@@ -9,6 +9,7 @@
  */
 
 import path from 'node:path';
+import { ENTITY_SYSTEM_FIELDS, RELATION_SYSTEM_FIELDS, rejectSystemFields } from './systemFields.js';
 import {
   EntityNotFoundError,
   formatToolResponse,
@@ -420,6 +421,7 @@ function parseObservationDedupFilter(args: Record<string, unknown>): {
 export const toolHandlers: Record<string, ToolHandler> = {
   // ==================== ENTITY HANDLERS ====================
   create_entities: async (ctx, args) => {
+    rejectSystemFields(args.entities, ENTITY_SYSTEM_FIELDS, 'create_entities');
     const entities = validateWithSchema(args.entities, BatchCreateEntitiesSchema, 'Invalid entities data');
     // Phase 13 (v12.4.0): auto-stamp active project scope on entities lacking
     // an explicit projectId. Set via set_project_scope; explicit projectId wins.
@@ -499,6 +501,7 @@ export const toolHandlers: Record<string, ToolHandler> = {
 
   // ==================== RELATION HANDLERS ====================
   create_relations: async (ctx, args) => {
+    rejectSystemFields(args.relations, RELATION_SYSTEM_FIELDS, 'create_relations');
     const relations = validateWithSchema(args.relations, BatchCreateRelationsSchema, 'Invalid relations data');
     return formatToolResponse(await ctx.relationManager.createRelations(relations));
   },
