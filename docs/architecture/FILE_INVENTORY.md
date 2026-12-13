@@ -15,7 +15,7 @@ This report lists each source file that the map census finds, with a disposition
 | Disposition | Count | Meaning |
 | --- | --: | --- |
 | `reachable` | 4 | A `src`-area file that an entry root reaches. |
-| `build-entry` | 2 | A `src`-area file that is an entry root. |
+| `build-entry` | 2 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
 | `test` | 71 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |

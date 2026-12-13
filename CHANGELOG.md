@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **repo-tools 2.15.0.** The exact devDependency moves from 2.8.0. Two generated reports change: the table of contents of `DEPENDENCY_GRAPH.md` loses one empty section, and one row description of `FILE_INVENTORY.md` is longer. No count changes.
+
 ## [14.0.1] - 2026-12-11
 
 ### Fixed
