@@ -29,7 +29,7 @@ export const toolDefinitions: ToolDefinition[] = [
   // ==================== ENTITY TOOLS ====================
   {
     name: 'create_entities',
-    description: 'Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta). The call fails when one name appears more than once in the list, and nothing is created.',
+    description: 'Create multiple new entities in the knowledge graph. Supports freshness (ttl/confidence), project scoping, and bitemporal validity (validFrom/validUntil/observationMeta). The call fails when one name appears more than once in the list, and nothing is created. The call also fails when an entity holds a system field (id, version, isLatest, supersededBy, lifecycleStatus, createdAt, lastModified, contentHash, parentEntityName or rootEntityName). The server sets these fields.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -189,7 +189,7 @@ export const toolDefinitions: ToolDefinition[] = [
   {
     name: 'create_relations',
     description:
-      'Create multiple new relations between entities in the knowledge graph. Relations should be in active voice',
+      'Create multiple new relations between entities in the knowledge graph. Relations should be in active voice. The call fails when a relation holds a system field (createdAt or lastModified). The server sets these fields.',
     inputSchema: {
       type: 'object',
       properties: {

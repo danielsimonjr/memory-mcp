@@ -28,7 +28,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **entry**: 1 file
-- **server**: 5 files
+- **server**: 6 files
 
 ---
 
@@ -96,6 +96,14 @@ The codebase is organized into the following modules:
 
 ---
 
+### `src/server/systemFields.ts` - System-managed fields of entities and relations.
+
+**Exports:**
+- Functions: `rejectSystemFields`
+- Constants: `ENTITY_SYSTEM_FIELDS`, `RELATION_SYSTEM_FIELDS`
+
+---
+
 ### `src/server/toolDefinitions.ts` - MCP Tool Definitions
 
 **Exports:**
@@ -122,6 +130,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./systemFields.js` | `ENTITY_SYSTEM_FIELDS, RELATION_SYSTEM_FIELDS, rejectSystemFields` | Import |
 | `./responseCompressor.js` | `maybeCompressResponse` | Import |
 | `./validation.js` | `validateWithSchema, withValidationDetail` | Import |
 
@@ -152,10 +161,11 @@ The codebase is organized into the following modules:
 
 | File | Imports From | Exports To |
 |------|--------------|------------|
+| `src/server/toolHandlers` | 3 files | 1 file |
 | `src/server/MCPServer` | 2 files | 1 file |
-| `src/server/toolHandlers` | 2 files | 1 file |
 | `src/index` | 1 file | 0 files |
 | `src/server/responseCompressor` | 0 files | 1 file |
+| `src/server/systemFields` | 0 files | 1 file |
 | `src/server/toolDefinitions` | 0 files | 1 file |
 | `src/server/validation` | 0 files | 1 file |
 
@@ -179,16 +189,18 @@ graph TD
     subgraph Server
         N1[MCPServer]
         N2[responseCompressor]
-        N3[toolDefinitions]
-        N4[toolHandlers]
-        N5[validation]
+        N3[systemFields]
+        N4[toolDefinitions]
+        N5[toolHandlers]
+        N6[validation]
     end
 
     N0 --> N1
-    N1 --> N3
     N1 --> N4
-    N4 --> N2
-    N4 --> N5
+    N1 --> N5
+    N5 --> N3
+    N5 --> N2
+    N5 --> N6
 ```
 
 ---
@@ -198,14 +210,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 89 |
+| Total Source Files | 91 |
 | Subsystems | 2 |
-| Total Lines of Code | 27483 |
-| Total Exports | 102 |
+| Total Lines of Code | 27691 |
+| Total Exports | 105 |
 | Total Re-exports | 0 |
 | Total Classes | 1 |
 | Total Interfaces | 12 |
-| Total Functions | 41 |
+| Total Functions | 42 |
 | Total Type Guards | 1 |
 | Total Enums | 0 |
 | Type-only Imports | 9 |

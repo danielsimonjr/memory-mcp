@@ -1,14 +1,14 @@
 {
   "metadata": {
-    "totalSourceFiles": 6,
-    "totalTestFiles": 65,
-    "testedCount": 6,
+    "totalSourceFiles": 7,
+    "totalTestFiles": 66,
+    "testedCount": 7,
     "untestedCount": 0,
     "coveragePercent": "100.0",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 6,
-      "testedActive": 6,
+      "activeFiles": 7,
+      "testedActive": 7,
       "activeUntested": 0,
       "excludedTotal": 0,
       "percent": "100.0",
@@ -22,6 +22,7 @@
     "src/index.ts",
     "src/server/MCPServer.ts",
     "src/server/responseCompressor.ts",
+    "src/server/systemFields.ts",
     "src/server/toolDefinitions.ts",
     "src/server/toolHandlers.ts",
     "src/server/validation.ts"
@@ -38,6 +39,10 @@
     ],
     "src/server/responseCompressor.ts": [
       "tests/unit/response-compressor.test.ts"
+    ],
+    "src/server/systemFields.ts": [
+      "tests/e2e/tools/reject-system-fields.test.ts",
+      "tests/unit/api-docs/api-types.test.ts"
     ],
     "src/server/toolDefinitions.ts": [
       "tests/e2e/tools/declared-parameters.test.ts",
@@ -89,6 +94,7 @@
       "tests/e2e/tools/project-context-tools.test.ts",
       "tests/e2e/tools/project-scope-tools.test.ts",
       "tests/e2e/tools/ref-index-tools.test.ts",
+      "tests/e2e/tools/reject-system-fields.test.ts",
       "tests/e2e/tools/relation-tools.test.ts",
       "tests/e2e/tools/retrieve-context.test.ts",
       "tests/e2e/tools/role-profile-tools.test.ts",
@@ -221,6 +227,10 @@
     "tests/e2e/tools/ref-index-tools.test.ts": [
       "src/server/toolHandlers.ts"
     ],
+    "tests/e2e/tools/reject-system-fields.test.ts": [
+      "src/server/toolHandlers.ts",
+      "src/server/systemFields.ts"
+    ],
     "tests/e2e/tools/relation-tools.test.ts": [
       "src/server/toolHandlers.ts"
     ],
@@ -267,7 +277,8 @@
     ],
     "tests/unit/api-docs/api-types.test.ts": [
       "src/server/toolDefinitions.ts",
-      "src/server/toolHandlers.ts"
+      "src/server/toolHandlers.ts",
+      "src/server/systemFields.ts"
     ],
     "tests/unit/mcp-json.test.ts": [],
     "tests/unit/response-compressor.test.ts": [

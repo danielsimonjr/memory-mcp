@@ -23,6 +23,7 @@ import { ManagerContext } from '@danielsimonjr/memoryjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { toolDefinitions } from '../../../src/server/toolDefinitions.js';
 import { handleToolCall } from '../../../src/server/toolHandlers.js';
+import { ENTITY_SYSTEM_FIELDS, RELATION_SYSTEM_FIELDS } from '../../../src/server/systemFields.js';
 import { COMMON_TYPES, deriveLibraryTypes, keyMapOfBlock, readCommonTypeBlock, readCommonTypesSection } from './types.js';
 import type { CommonTypeName, KeyMap } from './types.js';
 
@@ -97,7 +98,7 @@ describe('real handlers', () => {
     rmSync(BASE, { recursive: true, force: true });
   });
 
-  /** Every key that create_entities accepts: the declared keys, then the undeclared system keys. */
+  /** Every key that a client may send to create_entities: the declared keys, then the undeclared keys that the tool still accepts. */
   const entityInput = {
     name: 'Alice',
     entityType: 'person',
@@ -120,17 +121,7 @@ describe('real handlers', () => {
         meta: { source: ['notes.md'] },
       },
     ],
-    id: 'fixed-id',
-    version: 3,
-    parentEntityName: 'Alice-v2',
-    rootEntityName: 'Alice-v1',
-    isLatest: true,
-    supersededBy: 'Alice-v4',
     causedByFailureId: 'failure-1',
-    contentHash: 'a'.repeat(64),
-    lifecycleStatus: 'published',
-    createdAt: '2000-01-01T00:00:00.000Z',
-    lastModified: '2000-01-02T00:00:00.000Z',
   };
   /** The computed keys: no handler stores them, and check_freshness returns them. */
   const COMPUTED = ['expiresAt', 'freshnessScore'];
@@ -142,8 +133,6 @@ describe('real handlers', () => {
     weight: 0.5,
     confidence: 0.4,
     metadata: { source: 'test' },
-    createdAt: '2000-01-01T00:00:00.000Z',
-    lastModified: '2000-01-02T00:00:00.000Z',
     properties: { bidirectional: true, validFrom: '2020-01-01T00:00:00.000Z', validUntil: '2099-01-01T00:00:00.000Z' },
   };
 
@@ -157,11 +146,13 @@ describe('real handlers', () => {
     expect(related.content[0].text).not.toMatch(/^Error/);
   });
 
-  it('open_nodes returns every key that create_entities accepted, and these keys plus the computed keys are the Entity keys', async () => {
+  it('open_nodes returns every key that create_entities accepted plus system keys, and these keys plus the computed keys are the Entity keys', async () => {
     const result = await handleToolCall('open_nodes', { names: ['Alice'] }, ctx);
     const entity = JSON.parse(result.content[0].text).entities[0] as Record<string, unknown>;
-    expect(Object.keys(entity).sort()).toEqual(Object.keys(entityInput).sort());
-    expect([...Object.keys(entityInput), ...COMPUTED].sort()).toEqual(bare(documented('Entity')));
+    const stored = Object.keys(entity);
+    for (const key of Object.keys(entityInput)) expect(stored, key).toContain(key);
+    for (const key of stored) expect([...Object.keys(entityInput), ...ENTITY_SYSTEM_FIELDS], key).toContain(key);
+    expect([...Object.keys(entityInput), ...ENTITY_SYSTEM_FIELDS, ...COMPUTED].sort()).toEqual(bare(documented('Entity')));
   });
 
   it('create_entities rejects freshnessScore, which no backend stores', async () => {
@@ -194,11 +185,13 @@ describe('real handlers', () => {
     expect(markdown).not.toMatch(/`ttl\?: number` \| seconds/);
   });
 
-  it('read_graph returns every key that create_relations accepted, and these keys are the Relation keys', async () => {
+  it('read_graph returns every key that create_relations accepted plus system keys, and these keys are the Relation keys', async () => {
     const result = await handleToolCall('read_graph', {}, ctx);
     const relation = JSON.parse(result.content[0].text).relations[0] as Record<string, unknown>;
-    expect(Object.keys(relation).sort()).toEqual(Object.keys(relationInput).sort());
-    expect(Object.keys(relationInput).sort()).toEqual(bare(documented('Relation')));
+    const stored = Object.keys(relation);
+    for (const key of Object.keys(relationInput)) expect(stored, key).toContain(key);
+    for (const key of stored) expect([...Object.keys(relationInput), ...RELATION_SYSTEM_FIELDS], key).toContain(key);
+    expect([...Object.keys(relationInput), ...RELATION_SYSTEM_FIELDS].sort()).toEqual(bare(documented('Relation')));
   });
 
   it('create_relations keeps three keys of RelationProperties and drops the others', async () => {

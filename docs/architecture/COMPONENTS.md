@@ -361,10 +361,10 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 89 | repo-tools map (whole repository) |
-| totalExports | 102 | repo-tools map (whole repository) |
+| totalSourceFiles | 91 | repo-tools map (whole repository) |
+| totalExports | 105 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
-| reachableFiles | 6 | repo-tools map (whole repository) |
+| reachableFiles | 7 | repo-tools map (whole repository) |
 | orphanedFiles | 0 | repo-tools map (whole repository) |
 | noImporterFileCount | 0 | repo-tools map (whole repository) |
 

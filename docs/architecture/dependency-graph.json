@@ -3,9 +3,9 @@
     "name": "@danielsimonjr/memory-mcp",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 89,
+    "totalFiles": 91,
     "totalModules": 4,
-    "totalExports": 102
+    "totalExports": 105
   },
   "modules": {
     "tools": {
@@ -247,6 +247,16 @@
           "estimateCompressionRatio"
         ]
       },
+      "src/server/systemFields.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "ENTITY_SYSTEM_FIELDS",
+          "RELATION_SYSTEM_FIELDS",
+          "rejectSystemFields"
+        ]
+      },
       "src/server/toolDefinitions.ts": {
         "externalDependencies": [],
         "nodeDependencies": [],
@@ -267,6 +277,15 @@
           "node:perf_hooks"
         ],
         "internalDependencies": [
+          {
+            "file": "src/server/systemFields.ts",
+            "imports": [
+              "ENTITY_SYSTEM_FIELDS",
+              "RELATION_SYSTEM_FIELDS",
+              "rejectSystemFields"
+            ],
+            "typeOnly": false
+          },
           {
             "file": "src/server/responseCompressor.ts",
             "imports": [
@@ -1100,6 +1119,35 @@
         ],
         "exports": []
       },
+      "tests/e2e/tools/reject-system-fields.test.ts": {
+        "externalDependencies": [
+          "@danielsimonjr/memoryjs",
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/server/toolHandlers.ts",
+            "imports": [
+              "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/systemFields.ts",
+            "imports": [
+              "ENTITY_SYSTEM_FIELDS",
+              "RELATION_SYSTEM_FIELDS"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "tests/e2e/tools/relation-tools.test.ts": {
         "externalDependencies": [
           "@danielsimonjr/memoryjs",
@@ -1486,6 +1534,14 @@
             "file": "src/server/toolHandlers.ts",
             "imports": [
               "handleToolCall"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/server/systemFields.ts",
+            "imports": [
+              "ENTITY_SYSTEM_FIELDS",
+              "RELATION_SYSTEM_FIELDS"
             ],
             "typeOnly": false
           },
@@ -1956,13 +2012,13 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 89,
-    "totalSourceFiles": 89,
+    "totalTypeScriptFiles": 91,
+    "totalSourceFiles": 91,
     "totalModules": 4,
-    "totalLinesOfCode": 27483,
-    "totalExports": 102,
+    "totalLinesOfCode": 27691,
+    "totalExports": 105,
     "entryRoots": 2,
-    "reachableFiles": 6,
+    "reachableFiles": 7,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
@@ -1978,10 +2034,10 @@
     "typeOnlyFilesInCycles": 0,
     "totalClasses": 1,
     "totalInterfaces": 12,
-    "totalFunctions": 41,
+    "totalFunctions": 42,
     "totalTypeGuards": 1,
     "totalEnums": 0,
-    "totalConstants": 8,
+    "totalConstants": 10,
     "totalReExports": 0
   },
   "reachability": {
@@ -1989,7 +2045,7 @@
       "src/index.ts",
       "src/server/MCPServer.ts"
     ],
-    "reachableCount": 6,
+    "reachableCount": 7,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
