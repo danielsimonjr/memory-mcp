@@ -21,8 +21,8 @@
     ]
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@yao-pkg/pkg": "^6.26.1",
+    "@types/node": "^26.6.12",
+    "@yao-pkg/pkg": "^6.26.3",
     "typescript": "^7.0.2"
   },
   "engines": {
