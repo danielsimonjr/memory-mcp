@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [14.1.2] - 2026-12-16
+
 ### Changed
 
 - **The plugin installs from the `plugin/` folder.** Claude Code installs the Node.js packages of a plugin when the plugin root holds a `package.json` and a lockfile, and it stops that install after 60 seconds. The repository root held both, so `claude plugin update` failed with "Plugin dependency install failed (bun)" on a slow machine. The server needs no installed package, because `bundle/index.mjs` holds all code. The manifest, `.mcp.json`, the bundle and the `memory` skill now live in `plugin/`, which holds no `package.json` and no lockfile. The marketplace entry must use a `git-subdir` source with the path `plugin`. `node scripts/build-bundle.mjs`, `bun run check:bundle` and `bun run check:bundle-content` use the new paths. `check-bundle-version.mjs` has a new option `--plugin-root`. The test `tests/unit/plugin-layout.test.ts` fails when `plugin/` gains an install trigger, and it starts a copy of `plugin/` that has no `node_modules` above it.
