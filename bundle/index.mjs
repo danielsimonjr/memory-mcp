@@ -15,7 +15,7 @@ var __export = (target, all2) => {
     __defProp(target, name, { get: all2[name], enumerable: true });
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BAWTVXYT.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-5HITMFQH.js
 import { promises as fs } from "fs";
 import path from "path";
 function getEmbeddingConfig() {
@@ -835,7 +835,77 @@ function escapeCsvCell(value, options) {
 function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+function isPostgresConnectionString(value) {
+  return typeof value === "string" && POSTGRES_URL_PREFIX.test(value);
+}
+function redactConnectionString(value) {
+  const match = typeof value === "string" ? POSTGRES_URL_PREFIX.exec(value) : null;
+  return match ? `${match[1].toLowerCase()}://[redacted]` : value;
+}
+function addValueForms(parts, raw, isQueryValue) {
+  parts.add(raw);
+  for (const text of isQueryValue ? [raw, raw.replace(/\+/g, " ")] : [raw]) {
+    try {
+      parts.add(decodeURIComponent(text));
+    } catch {
+    }
+  }
+}
+function connectionStringSecrets(value) {
+  const parts = /* @__PURE__ */ new Set();
+  if (value) parts.add(value);
+  const match = POSTGRES_URL_PREFIX.exec(value);
+  if (match) {
+    const rest = value.slice(match[0].length);
+    const hash2 = rest.indexOf("#");
+    const beforeFragment = hash2 < 0 ? rest : rest.slice(0, hash2);
+    const question = beforeFragment.indexOf("?");
+    const head2 = question < 0 ? beforeFragment : beforeFragment.slice(0, question);
+    const at = head2.lastIndexOf("@");
+    if (at >= 0) {
+      const userInfo = head2.slice(0, at);
+      const colon = userInfo.indexOf(":");
+      const user = colon < 0 ? userInfo : userInfo.slice(0, colon);
+      const password = colon < 0 ? "" : userInfo.slice(colon + 1);
+      for (const text of [user, password]) addValueForms(parts, text, false);
+    }
+    const hostText = at >= 0 ? head2.slice(at + 1) : head2;
+    const host = hostText.startsWith("[") ? hostText.slice(1, hostText.indexOf("]")) : hostText.split(/[/:]/, 1)[0];
+    if (host) addValueForms(parts, host, false);
+    if (question >= 0) {
+      for (const pair of beforeFragment.slice(question + 1).split("&")) {
+        const equals = pair.indexOf("=");
+        if (equals < 0) continue;
+        let key = pair.slice(0, equals);
+        try {
+          key = decodeURIComponent(key);
+        } catch {
+        }
+        if (SECRET_QUERY_KEYS.has(key.toLowerCase())) addValueForms(parts, pair.slice(equals + 1), true);
+      }
+    }
+  }
+  parts.delete("");
+  return [...parts].sort((a, b) => b.length - a.length);
+}
+function redactSecrets(text, secrets) {
+  let result = text;
+  for (const secret of secrets) {
+    const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let pattern2 = `(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`;
+    if (POSTGRES_URL_PREFIX.test(secret)) pattern2 = escaped;
+    else if (secret.length < MIN_FREE_TEXT_LENGTH) pattern2 = `(?<=["'])${escaped}(?=["'])`;
+    result = result.replace(new RegExp(pattern2, "g"), "[redacted]");
+  }
+  return result;
+}
 function validateFilePath(filePath, baseDir = process.cwd(), confineToBase = true) {
+  if (isPostgresConnectionString(filePath)) {
+    throw new FileOperationError(
+      `A PostgreSQL connection string is not a file path (${redactConnectionString(filePath)}). Set MEMORY_STORAGE_TYPE=postgres to use it as a connection string.`,
+      redactConnectionString(filePath)
+    );
+  }
   if (filePath.split(/[/\\]/).includes("..")) {
     throw new FileOperationError(
       `Path traversal detected in file path: ${filePath}`,
@@ -863,6 +933,7 @@ function validateFilePath(filePath, baseDir = process.cwd(), confineToBase = tru
 }
 async function ensureMemoryFilePath() {
   if (process.env.MEMORY_FILE_PATH) {
+    if (["postgres", "postgresql"].includes(process.env.MEMORY_STORAGE_TYPE ?? "")) return process.env.MEMORY_FILE_PATH;
     const validatedPath = validateFilePath(process.env.MEMORY_FILE_PATH, process.cwd(), false);
     return validatedPath;
   }
@@ -887,9 +958,9 @@ function estimateTokensFromText(text, multiplier) {
   const wordCount = text.split(/\s+/).filter((w) => w.length > 0).length;
   return Math.ceil(wordCount * multiplier);
 }
-var KnowledgeGraphError, EntityNotFoundError, RelationNotFoundError, DuplicateEntityError, ValidationError, CycleDetectedError, InvalidImportanceError, FileOperationError, InsufficientEntitiesError, RefConflictError, StorageNotLoadedError, VersionConflictError, LowEntropyContentError, MemoryWriteBlockedError, OperationCancelledError, SIMILARITY_WEIGHTS, DEFAULT_DUPLICATE_THRESHOLD, SEARCH_LIMITS, FUZZY_SEARCH_LIMITS, IMPORTANCE_RANGE, GRAPH_LIMITS, QUERY_LIMITS, COMPRESSION_CONFIG, EMBEDDING_ENV_VARS, EMBEDDING_DEFAULTS, SEMANTIC_SEARCH_LIMITS, OPENAI_API_CONFIG, STREAMING_CONFIG, logger, UNSAFE_RECORD_KEYS, UTC_DATE_TIME, VISIBILITY_WINDOW_DATE_MESSAGE, ZodErrorBase, SIZABLE, FORMAT_DICTIONARY, DATE_SOURCE, DATETIME_SOURCE, NUMBER_MAX_SAFE, NUMBER_MIN_SAFE, NUMERIC_KEY_PATTERN, INTEGER_KEY_PATTERN, BaseSchema, StringSchema, NumberSchema, BooleanSchema, NullSchema, UnknownSchema, LiteralSchema, EnumSchema, ArraySchema, TupleSchema, ObjectSchema, RecordSchema, UnionSchema, DiscriminatedUnionSchema, OptionalSchema, NullableSchema, DefaultSchema, z, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH, visibilityWindowDate, MIN_IMPORTANCE, MAX_IMPORTANCE, isoDateSchema, triggerConditionSchema, fireCountSchema, prospectiveTriggerSchema, prospectiveActionSchema, prospectiveLifecycleSchema, entityNameSchema, entityNameRefSchema, entityTypeSchema, observationSchema, tagSchema, importanceSchema, relationTypeSchema, EntitySchema, CreateEntitySchema, UpdateEntitySchema, RelationSchema, CreateRelationSchema, SearchQuerySchema, DateRangeSchema, TagAliasSchema, ExportFormatSchema, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, relationTypeRefSchema, DeleteRelationsSchema, AddObservationInputSchema, AddObservationsInputSchema, DeleteObservationInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, OptionalTagsSchema, OptionalEntityNamesSchema, nonEmptyString, entityValidationSchema, relationValidationSchema, DANGEROUS_KEYS, CSV_FORMULA_CHARS, defaultMemoryPath;
-var init_chunk_BAWTVXYT = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-BAWTVXYT.js"() {
+var KnowledgeGraphError, EntityNotFoundError, RelationNotFoundError, DuplicateEntityError, ValidationError, CycleDetectedError, InvalidImportanceError, FileOperationError, InsufficientEntitiesError, RefConflictError, StorageNotLoadedError, VersionConflictError, LowEntropyContentError, MemoryWriteBlockedError, OperationCancelledError, SIMILARITY_WEIGHTS, DEFAULT_DUPLICATE_THRESHOLD, SEARCH_LIMITS, FUZZY_SEARCH_LIMITS, IMPORTANCE_RANGE, GRAPH_LIMITS, QUERY_LIMITS, COMPRESSION_CONFIG, EMBEDDING_ENV_VARS, EMBEDDING_DEFAULTS, SEMANTIC_SEARCH_LIMITS, OPENAI_API_CONFIG, STREAMING_CONFIG, logger, UNSAFE_RECORD_KEYS, UTC_DATE_TIME, VISIBILITY_WINDOW_DATE_MESSAGE, ZodErrorBase, SIZABLE, FORMAT_DICTIONARY, DATE_SOURCE, DATETIME_SOURCE, NUMBER_MAX_SAFE, NUMBER_MIN_SAFE, NUMERIC_KEY_PATTERN, INTEGER_KEY_PATTERN, BaseSchema, StringSchema, NumberSchema, BooleanSchema, NullSchema, UnknownSchema, LiteralSchema, EnumSchema, ArraySchema, TupleSchema, ObjectSchema, RecordSchema, UnionSchema, DiscriminatedUnionSchema, OptionalSchema, NullableSchema, DefaultSchema, z, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH, visibilityWindowDate, MIN_IMPORTANCE, MAX_IMPORTANCE, isoDateSchema, triggerConditionSchema, fireCountSchema, prospectiveTriggerSchema, prospectiveActionSchema, prospectiveLifecycleSchema, entityNameSchema, entityNameRefSchema, entityTypeSchema, observationSchema, tagSchema, importanceSchema, relationTypeSchema, EntitySchema, CreateEntitySchema, UpdateEntitySchema, RelationSchema, CreateRelationSchema, SearchQuerySchema, DateRangeSchema, TagAliasSchema, ExportFormatSchema, BatchCreateEntitiesSchema, BatchCreateRelationsSchema, EntityNamesSchema, relationTypeRefSchema, DeleteRelationsSchema, AddObservationInputSchema, AddObservationsInputSchema, DeleteObservationInputSchema, DeleteObservationsInputSchema, ArchiveCriteriaSchema, SavedSearchInputSchema, SavedSearchUpdateSchema, ImportFormatSchema, ExtendedExportFormatSchema, MergeStrategySchema, ExportFilterSchema, OptionalTagsSchema, OptionalEntityNamesSchema, nonEmptyString, entityValidationSchema, relationValidationSchema, DANGEROUS_KEYS, CSV_FORMULA_CHARS, POSTGRES_URL_PREFIX, SECRET_QUERY_KEYS, MIN_FREE_TEXT_LENGTH, defaultMemoryPath;
+var init_chunk_5HITMFQH = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-5HITMFQH.js"() {
     KnowledgeGraphError = class extends Error {
       code;
       context;
@@ -2377,16 +2448,31 @@ ${this.suggestions.map((s) => `  - ${s}`).join("\n")}`;
       "prototype"
     ]);
     CSV_FORMULA_CHARS = /* @__PURE__ */ new Set(["=", "+", "-", "@", "	", "\r", "\n"]);
+    POSTGRES_URL_PREFIX = /^\s*(postgres(?:ql)?):\/\//i;
+    SECRET_QUERY_KEYS = /* @__PURE__ */ new Set([
+      "user",
+      "password",
+      "host",
+      "sslkey",
+      "sslcert",
+      "sslrootcert",
+      "hostaddr",
+      "sslpassword"
+    ]);
+    MIN_FREE_TEXT_LENGTH = 3;
     defaultMemoryPath = path.join(process.cwd(), "memory.jsonl");
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-ATMCMUKT.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-PZ4DWQBF.js
 function needsLoad(storage) {
   return typeof storage.isLoaded !== "function" || !storage.isLoaded();
 }
 function hasDeltaPrimitives(storage) {
   return DELTA_METHODS.every((name) => typeof storage[name] === "function");
+}
+function isFileBacked(storage) {
+  return storage.fileBacked !== false;
 }
 function hasWriteLock(storage) {
   const mutex = storage.graphMutex;
@@ -2420,8 +2506,8 @@ async function withStorageWriteLock(storage, fn) {
   }
 }
 var DELTA_METHODS;
-var init_chunk_ATMCMUKT = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-ATMCMUKT.js"() {
+var init_chunk_PZ4DWQBF = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-PZ4DWQBF.js"() {
     DELTA_METHODS = [
       "appendEntities",
       "appendRelations",
@@ -3031,7 +3117,7 @@ var init_chunk_XO2V3JOR = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-OGSJSZCW.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-SUQWUFPS.js
 import { brotliCompress, brotliDecompress, constants } from "zlib";
 import { promisify } from "util";
 import { Worker } from "worker_threads";
@@ -3638,9 +3724,9 @@ function resolveDefaultMaxOutputLength() {
   return 256 * 1024 * 1024;
 }
 var compressAsync, decompressAsync, DEFAULT_MAX_DECOMPRESSED_BYTES, MAX_SEGMENT_COUNT, STRICT_DECIMAL_PATTERN, NameIndex, TypeIndex, LowercaseCache, RelationIndex, ObservationIndex, globalGenerations, anyGenerations, ownerGenerations, ownerIds, nextOwnerId, SearchCache, searchCaches, CoalescingTimer, TERMINATE_METHOD_ID, DEFAULT_TERMINATE_TIMEOUT, CancellationError, TimeoutError, TerminateError, PoolPromise, DEFAULT_WORKER_SOURCE, WorkerSlot, Pool, DEFAULT_CONFIG, DEFAULT_THRESHOLDS, MemoryMonitor, globalMemoryMonitor, AsyncMutex, ENGLISH_STOPWORDS_SMALL, CachePressureCoordinator, IndexHealthMonitor, ZlibCompressionAdapter, CompressedMap;
-var init_chunk_OGSJSZCW = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-OGSJSZCW.js"() {
-    init_chunk_BAWTVXYT();
+var init_chunk_SUQWUFPS = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-SUQWUFPS.js"() {
+    init_chunk_5HITMFQH();
     compressAsync = promisify(brotliCompress);
     decompressAsync = promisify(brotliDecompress);
     DEFAULT_MAX_DECOMPRESSED_BYTES = 256 * 1024 * 1024;
@@ -5609,7 +5695,7 @@ var init_chunk_OGSJSZCW = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-GKXNR4O2.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-NKROD2RU.js
 import { isDeepStrictEqual } from "util";
 import { randomUUID } from "crypto";
 function redactObjectStrings(value, redactor) {
@@ -5851,14 +5937,14 @@ function fireGovernanceAudits(hooks, events, source = "EntityManager") {
   }
 }
 var GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceTransaction, GovernanceManager, RESERVED_NAMES2, ENTITY_STATE_MACHINE, EntityManager;
-var init_chunk_GKXNR4O2 = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-GKXNR4O2.js"() {
+var init_chunk_NKROD2RU = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-NKROD2RU.js"() {
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
-    init_chunk_ATMCMUKT();
+    init_chunk_PZ4DWQBF();
     init_chunk_XO2V3JOR();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     GovernanceError = class extends KnowledgeGraphError {
       constructor(operation, entityName, message) {
         super(
@@ -7317,7 +7403,7 @@ var init_chunk_GKXNR4O2 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-W5UIED6Y.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-ZMICGRQJ.js
 import { AsyncLocalStorage } from "async_hooks";
 function withGovernanceActor(agentId, fn) {
   if (!agentId) return fn();
@@ -7796,11 +7882,11 @@ async function ensureLoaded(storage) {
   if (storage.isLoaded?.() !== true) await storage.ensureLoaded();
 }
 var GATE, GOVERNED_VIEW_INTERCEPTED, GOVERNED_VIEW_FORWARDED, FORWARDED, INTERCEPTED, OBJECT_BASICS, callerActor, readGuards, MAX_PATCHED_ENTITIES, frozenEventViews;
-var init_chunk_W5UIED6Y = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-W5UIED6Y.js"() {
-    init_chunk_GKXNR4O2();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+var init_chunk_ZMICGRQJ = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-ZMICGRQJ.js"() {
+    init_chunk_NKROD2RU();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     GATE = /* @__PURE__ */ Symbol("memoryjs.governedStorage");
     GOVERNED_VIEW_INTERCEPTED = [
       "loadGraph",
@@ -7842,6 +7928,7 @@ var init_chunk_W5UIED6Y = __esm({
       "hasCachedRelation",
       "hasRelations",
       "getFilePath",
+      "fileBacked",
       "getPendingAppends",
       "getEntitiesByObservationWord",
       "getEntitiesByAnyObservationWord",
@@ -8694,7 +8781,7 @@ var init_chunk_SRQXD335 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-ZKV2BTB6.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-4RB33MHY.js
 import { existsSync } from "fs";
 import { createRequire } from "module";
 import { dirname as dirname4 } from "path";
@@ -9017,12 +9104,12 @@ function syncReadBusyTimeoutMs() {
   return readEnvPositiveIntOrDefault("MEMORY_SQLITE_SYNC_OPEN_BUSY_TIMEOUT_MS", SYNC_OPEN_BUSY_TIMEOUT_MS);
 }
 var nodeRequire, SQLITE_CODES, SqliteError, UNBINDABLE, INT64_MAX, INT64_MIN, NO_RETURN_DATA, MISSING_DB_DIR, InFlightWrites, TRACKED_WRITE_METHODS, GraphEventEmitter, cachedDatabaseCtor, OPEN_BUSY_TIMEOUT_MS, SYNC_OPEN_BUSY_TIMEOUT_MS, SQLiteStorage;
-var init_chunk_ZKV2BTB6 = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-ZKV2BTB6.js"() {
+var init_chunk_4RB33MHY = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-4RB33MHY.js"() {
     init_chunk_SRQXD335();
     init_chunk_ZARZXP7X();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     nodeRequire = createRequire(import.meta.url);
     SQLITE_CODES = {
       1: "SQLITE_ERROR",
@@ -11479,14 +11566,14 @@ var init_chunk_ZKV2BTB6 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-VHTFTROL.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-F7KCC72G.js
 var DEFAULT_DEDUP_OPTIONS, ObservationManager;
-var init_chunk_VHTFTROL = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-VHTFTROL.js"() {
-    init_chunk_GKXNR4O2();
-    init_chunk_ATMCMUKT();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+var init_chunk_F7KCC72G = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-F7KCC72G.js"() {
+    init_chunk_NKROD2RU();
+    init_chunk_PZ4DWQBF();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     DEFAULT_DEDUP_OPTIONS = {
       enabled: true,
       similarityThreshold: 0.85,
@@ -12255,11 +12342,11 @@ var init_chunk_VHTFTROL = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-I5FPDM3C.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-25EJ2YQ6.js
 var STATIC_PREFIX, DYNAMIC_PREFIX, ProfileManager;
-var init_chunk_I5FPDM3C = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-I5FPDM3C.js"() {
-    init_chunk_ATMCMUKT();
+var init_chunk_25EJ2YQ6 = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-25EJ2YQ6.js"() {
+    init_chunk_PZ4DWQBF();
     init_chunk_ZWCRQM4C();
     STATIC_PREFIX = "[static] ";
     DYNAMIC_PREFIX = "[dynamic] ";
@@ -12418,7 +12505,7 @@ var init_chunk_I5FPDM3C = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-27GYFDBT.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-IJFYENQB.js
 function projectContextEntityName(projectId) {
   return `${ENTITY_NAME_PREFIX}${projectId}`;
 }
@@ -12437,9 +12524,9 @@ function dedupGlossary(arr) {
   return dedupByKey(arr, (g) => g.term);
 }
 var ENTITY_NAME_PREFIX, ProjectContextManager;
-var init_chunk_27GYFDBT = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-27GYFDBT.js"() {
-    init_chunk_BAWTVXYT();
+var init_chunk_IJFYENQB = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-IJFYENQB.js"() {
+    init_chunk_5HITMFQH();
     init_chunk_ZWCRQM4C();
     ENTITY_NAME_PREFIX = "project-context-";
     ProjectContextManager = class {
@@ -12650,78 +12737,78 @@ var init_chunk_KHP4LHG4 = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-BVMZH44L.js
-var ProjectContextManager_BVMZH44L_exports = {};
-__export(ProjectContextManager_BVMZH44L_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-3XF2LC3O.js
+var ProjectContextManager_3XF2LC3O_exports = {};
+__export(ProjectContextManager_3XF2LC3O_exports, {
   ProjectContextManager: () => ProjectContextManager,
   dedupByKey: () => dedupByKey
 });
-var init_ProjectContextManager_BVMZH44L = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-BVMZH44L.js"() {
-    init_chunk_27GYFDBT();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+var init_ProjectContextManager_3XF2LC3O = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/ProjectContextManager-3XF2LC3O.js"() {
+    init_chunk_IJFYENQB();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     init_chunk_ZWCRQM4C();
     init_chunk_KHP4LHG4();
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/EntityManager-WJDWK4RC.js
-var EntityManager_WJDWK4RC_exports = {};
-__export(EntityManager_WJDWK4RC_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/EntityManager-KG44LY6R.js
+var EntityManager_KG44LY6R_exports = {};
+__export(EntityManager_KG44LY6R_exports, {
   EntityManager: () => EntityManager,
   fireGovernanceAudits: () => fireGovernanceAudits,
   preflightGovernanceUpdate: () => preflightGovernanceUpdate,
   preflightGovernedGraphMutation: () => preflightGovernedGraphMutation
 });
-var init_EntityManager_WJDWK4RC = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/EntityManager-WJDWK4RC.js"() {
-    init_chunk_GKXNR4O2();
+var init_EntityManager_KG44LY6R = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/EntityManager-KG44LY6R.js"() {
+    init_chunk_NKROD2RU();
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
-    init_chunk_ATMCMUKT();
+    init_chunk_PZ4DWQBF();
     init_chunk_XO2V3JOR();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     init_chunk_DW55P5NJ();
     init_chunk_KHP4LHG4();
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/ProfileManager-A4TTFTWF.js
-var ProfileManager_A4TTFTWF_exports = {};
-__export(ProfileManager_A4TTFTWF_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/ProfileManager-T2FPTKUU.js
+var ProfileManager_T2FPTKUU_exports = {};
+__export(ProfileManager_T2FPTKUU_exports, {
   ProfileManager: () => ProfileManager
 });
-var init_ProfileManager_A4TTFTWF = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/ProfileManager-A4TTFTWF.js"() {
-    init_chunk_I5FPDM3C();
-    init_chunk_ATMCMUKT();
+var init_ProfileManager_T2FPTKUU = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/ProfileManager-T2FPTKUU.js"() {
+    init_chunk_25EJ2YQ6();
+    init_chunk_PZ4DWQBF();
     init_chunk_ZWCRQM4C();
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-S7KQQZLN.js
-var ObservationManager_S7KQQZLN_exports = {};
-__export(ObservationManager_S7KQQZLN_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-MGTRY3WD.js
+var ObservationManager_MGTRY3WD_exports = {};
+__export(ObservationManager_MGTRY3WD_exports, {
   ObservationManager: () => ObservationManager
 });
-var init_ObservationManager_S7KQQZLN = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-S7KQQZLN.js"() {
-    init_chunk_VHTFTROL();
-    init_chunk_GKXNR4O2();
+var init_ObservationManager_MGTRY3WD = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/ObservationManager-MGTRY3WD.js"() {
+    init_chunk_F7KCC72G();
+    init_chunk_NKROD2RU();
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
-    init_chunk_ATMCMUKT();
+    init_chunk_PZ4DWQBF();
     init_chunk_XO2V3JOR();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     init_chunk_DW55P5NJ();
     init_chunk_KHP4LHG4();
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-SQVYYVWT.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-6PZWB5NJ.js
 import { randomBytes as randomBytes3 } from "crypto";
 function matches(condition, observation, context) {
   const c = condition;
@@ -12766,12 +12853,12 @@ function observationFromEntity(entity) {
   return entity.observations[0] ?? "";
 }
 var MAX_LISTED_DENIALS, ProspectiveMemoryManager;
-var init_chunk_SQVYYVWT = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/chunk-SQVYYVWT.js"() {
-    init_chunk_W5UIED6Y();
-    init_chunk_GKXNR4O2();
-    init_chunk_ATMCMUKT();
-    init_chunk_BAWTVXYT();
+var init_chunk_6PZWB5NJ = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/chunk-6PZWB5NJ.js"() {
+    init_chunk_ZMICGRQJ();
+    init_chunk_NKROD2RU();
+    init_chunk_PZ4DWQBF();
+    init_chunk_5HITMFQH();
     init_chunk_ZWCRQM4C();
     MAX_LISTED_DENIALS = 100;
     ProspectiveMemoryManager = class {
@@ -13195,30 +13282,30 @@ var init_chunk_SQVYYVWT = __esm({
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-HEU5FHES.js
-var ProspectiveMemoryManager_HEU5FHES_exports = {};
-__export(ProspectiveMemoryManager_HEU5FHES_exports, {
+// node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-5L6RRSGK.js
+var ProspectiveMemoryManager_5L6RRSGK_exports = {};
+__export(ProspectiveMemoryManager_5L6RRSGK_exports, {
   ProspectiveMemoryManager: () => ProspectiveMemoryManager
 });
-var init_ProspectiveMemoryManager_HEU5FHES = __esm({
-  "node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-HEU5FHES.js"() {
-    init_chunk_SQVYYVWT();
-    init_chunk_W5UIED6Y();
-    init_chunk_GKXNR4O2();
+var init_ProspectiveMemoryManager_5L6RRSGK = __esm({
+  "node_modules/@danielsimonjr/memoryjs/dist/ProspectiveMemoryManager-5L6RRSGK.js"() {
+    init_chunk_6PZWB5NJ();
+    init_chunk_ZMICGRQJ();
+    init_chunk_NKROD2RU();
     init_chunk_DUES3PZO();
     init_chunk_ZARZXP7X();
-    init_chunk_ATMCMUKT();
+    init_chunk_PZ4DWQBF();
     init_chunk_XO2V3JOR();
-    init_chunk_OGSJSZCW();
-    init_chunk_BAWTVXYT();
+    init_chunk_SUQWUFPS();
+    init_chunk_5HITMFQH();
     init_chunk_ZWCRQM4C();
     init_chunk_DW55P5NJ();
     init_chunk_KHP4LHG4();
   }
 });
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-475XQG7A.js
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-FNDVH5P2.js
+init_chunk_5HITMFQH();
 var AbortError = class extends KnowledgeGraphError {
   /**
    * Create an abort error.
@@ -13502,8 +13589,8 @@ function aggregate(tasks, scores) {
   };
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-VXS6CT5F.js
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-MI362COK.js
+init_chunk_5HITMFQH();
 var INTERACTION_KINDS = ["model", "tool_call", "tool_output", "note", "feedback"];
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-5753UNHT.js
@@ -13519,8 +13606,8 @@ function fillDefaults(source, defaults) {
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-5BLEFNTC.js
 var MAX_TIMER_MS = 2147483647;
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BE7VAGOA.js
-init_chunk_ATMCMUKT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-ZXG3LBAU.js
+init_chunk_PZ4DWQBF();
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-JOJ7TURY.js
 import { promises as fs2 } from "fs";
@@ -13671,8 +13758,8 @@ function definedOnly(obj) {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== void 0));
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BE7VAGOA.js
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-ZXG3LBAU.js
+init_chunk_5HITMFQH();
 init_chunk_ZWCRQM4C();
 import { createHash } from "crypto";
 import { promises as fs3 } from "fs";
@@ -14323,8 +14410,8 @@ function splitList(text) {
   return items;
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BXZUAJEI.js
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-7X7IHQMX.js
+init_chunk_5HITMFQH();
 var KEY_SOURCE = "[A-Za-z][\\w-]*";
 var KEY_PATTERN = new RegExp(`^${KEY_SOURCE}$`);
 var SEGMENT_PATTERN = new RegExp(`^${KEY_SOURCE}:\\s+\\S`);
@@ -14355,8 +14442,8 @@ var AMR_COMMIT_MESSAGE_MAX_CHARS = 500;
 var RELATION_TYPE = /^[^\s[\]\\\x00-\x1f\x7f]+$/;
 var RELATION_BULLET = new RegExp(`^(${RELATION_TYPE.source.slice(1, -1)})\\s+\\[\\[([^[\\]\\n]+)\\]\\]$`);
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-UKYHQ2IP.js
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-3MSWVGOE.js
+init_chunk_5HITMFQH();
 var DEFAULT_MAX_BYTES = 64 * 1024;
 var MAX_TEXT_CHARS = 2e5;
 var idSchema = z.string().min(1).max(200);
@@ -14454,14 +14541,14 @@ var exportSchema = z.object({ apply: z.boolean().optional(), types: typesSchema,
 var importSchema = z.object({ apply: z.boolean().optional(), mode: modeSchema }).strict();
 var commitSchema = z.object({ message: z.string().min(1).max(AMR_COMMIT_MESSAGE_MAX_CHARS) }).strict();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-ROXU3IIW.js
-init_chunk_W5UIED6Y();
-init_chunk_GKXNR4O2();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-7TLRFJLN.js
+init_chunk_ZMICGRQJ();
+init_chunk_NKROD2RU();
 init_chunk_DUES3PZO();
 init_chunk_ZARZXP7X();
-init_chunk_ATMCMUKT();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_PZ4DWQBF();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 init_chunk_ZWCRQM4C();
 import { createWriteStream } from "fs";
 import { createHash as createHash2, randomUUID as randomUUID2 } from "crypto";
@@ -15380,14 +15467,15 @@ var BackupManager = class {
     const fileName = this.generateFileName(shouldCompress);
     const backupPath = join3(this.backupDir, fileName);
     try {
-      const originalPath = this.storage.getFilePath();
       let fileContent;
       if (opts.redactPii) {
         const redacted = new PiiRedactor().redactGraph(graph);
         fileContent = this.serializeGraph(redacted);
+      } else if (!isFileBacked(this.storage)) {
+        fileContent = this.serializeGraph(graph);
       } else {
         try {
-          const raw = await fs4.readFile(originalPath);
+          const raw = await fs4.readFile(this.storage.getFilePath());
           fileContent = raw.subarray(0, 16).toString("utf8") === "SQLite format 3\0" ? this.serializeGraph(graph) : raw.toString("utf8");
         } catch {
           fileContent = this.serializeGraph(graph);
@@ -16231,7 +16319,8 @@ function renderGraphHtml(escapedTitle, nodesJson, linksJson) {
 var IOManager = class {
   constructor(storage, options = {}) {
     this.storage = storage;
-    this.backupDir = join23(dirname3(this.storage.getFilePath()), ".backups");
+    this.sidecarBasePath = options.sidecarBasePath;
+    this.backupDir = join23(dirname3(this.sidecarBasePath ?? this.storage.getFilePath()), ".backups");
     this.entityManager = options.entityManager;
     this.relationManager = options.relationManager;
     this.governanceHooks = options.governanceHooks;
@@ -16239,6 +16328,7 @@ var IOManager = class {
   }
   storage;
   backupDir;
+  sidecarBasePath;
   entityManager;
   relationManager;
   governanceHooks;
@@ -16260,7 +16350,7 @@ var IOManager = class {
     return this.skillPublisher().importSkills(validateFilePath(dir, this.storageDir(), true));
   }
   storageDir() {
-    return dirname3(this.storage.getFilePath());
+    return dirname3(this.sidecarBasePath ?? this.storage.getFilePath());
   }
   skillPublisher() {
     return new SkillPublisher(this.storage, new SkillManager(this.storage), { root: this.storageDir() });
@@ -17167,11 +17257,11 @@ var IOManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-BJSP34OK.js
-init_chunk_GKXNR4O2();
-init_chunk_ATMCMUKT();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-VVNJZEXE.js
+init_chunk_NKROD2RU();
+init_chunk_PZ4DWQBF();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 async function acquireWriteLock(storage, signal) {
   return hasWriteLock(storage) ? storage.graphMutex.acquire({ signal }) : () => void 0;
 }
@@ -17587,12 +17677,12 @@ var BatchTransaction = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-AYAMU2VJ.js
-init_chunk_ZKV2BTB6();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-FNKK2IV4.js
+init_chunk_4RB33MHY();
 init_chunk_SRQXD335();
 init_chunk_ZARZXP7X();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 import { promises as fs33, readFileSync, readdirSync, statSync as statSync2 } from "fs";
 import { dirname as dirname23, join as join24 } from "path";
 import { promises as fs5 } from "fs";
@@ -20171,6 +20261,8 @@ CREATE INDEX IF NOT EXISTS idx_relations_type ON relations(relation_type);
 var PostgreSQLStorage = class _PostgreSQLStorage {
   /** Write calls that have not settled; {@link whenWritesSettled} waits for them. */
   #writes = new InFlightWrites();
+  /** The {@link close} in flight, so that overlapping calls share one `pool.end()`. */
+  #closing = null;
   static {
     trackWriteMethods(_PostgreSQLStorage.prototype, (self) => self.#writes);
   }
@@ -20182,8 +20274,13 @@ var PostgreSQLStorage = class _PostgreSQLStorage {
   whenWritesSettled() {
     return this.#writes.whenIdle();
   }
-  connectionString;
+  /** A `#` field, not a `private` one: `JSON.stringify` and `util.inspect` of the storage must not show it. */
+  #connectionString;
+  /** The user, the password and the host of the connection string. No error text or log line may hold them. */
+  #secrets;
   pool = null;
+  /** PostgreSQL has no storage file: its path is a secret connection string. See `isFileBacked`. */
+  fileBacked = false;
   /** The cold load in flight, shared by concurrent `ensureLoaded` callers. */
   loading = null;
   cache = null;
@@ -20198,7 +20295,57 @@ var PostgreSQLStorage = class _PostgreSQLStorage {
   pendingAppends = 0;
   schemaInitPromise = null;
   constructor(connectionString) {
-    this.connectionString = connectionString;
+    this.#connectionString = connectionString;
+    this.#secrets = connectionStringSecrets(connectionString);
+  }
+  /** The text without the secret parts of the connection string. */
+  #scrub(text) {
+    return redactSecrets(text, this.#secrets);
+  }
+  /**
+   * Remove the secret parts of the connection string from the message and the stack of a driver error, in place.
+   * A refused connection reports the host, and a failed login reports the user.
+   */
+  #scrubError(error62, depth = 0) {
+    if (error62 instanceof Error && depth < 4) {
+      try {
+        error62.message = this.#scrub(error62.message);
+        if (typeof error62.stack === "string") error62.stack = this.#scrub(error62.stack);
+        for (const [key, value] of Object.entries(error62)) {
+          if (typeof value === "string") error62[key] = this.#scrub(value);
+        }
+        this.#scrubError(error62.cause, depth + 1);
+        const nested = error62.errors;
+        if (Array.isArray(nested)) for (const inner of nested) this.#scrubError(inner, depth + 1);
+      } catch {
+      }
+    }
+    return error62;
+  }
+  /** Wrap the pool so that an error that a call rejects with holds no secret part of the connection string. */
+  #guard(pool2) {
+    const fail2 = (error62) => {
+      throw this.#scrubError(error62);
+    };
+    const guardClient = (client) => {
+      const guarded2 = {
+        query: ((text, params) => client.query(text, params).catch(fail2)),
+        release: (discard) => client.release(discard)
+      };
+      if (client.on) guarded2.on = (event, listener) => client.on(event, listener);
+      if (client.off) guarded2.off = (event, listener) => client.off(event, listener);
+      return guarded2;
+    };
+    const guarded = {
+      query: ((text, params) => pool2.query(text, params).catch(fail2)),
+      end: () => pool2.end()
+    };
+    const inspected = pool2;
+    if (typeof inspected.listenerCount === "function") {
+      Object.assign(guarded, { listenerCount: (event) => inspected.listenerCount(event) });
+    }
+    if (pool2.connect) guarded.connect = async () => guardClient(await pool2.connect().catch(fail2));
+    return guarded;
   }
   // ==================== Connection management ====================
   /**
@@ -20215,9 +20362,10 @@ var PostgreSQLStorage = class _PostgreSQLStorage {
         "The 'pg' package is required for the PostgreSQL backend but is not installed. Run: npm install pg @types/pg"
       );
     }
-    const pool2 = new pgModule.Pool({ connectionString: this.connectionString });
-    pool2.on?.("error", (error62) => {
-      logger.warn(`PostgreSQLStorage: an idle connection failed and was dropped: ${error62.message}`);
+    const rawPool = new pgModule.Pool({ connectionString: this.#connectionString });
+    const pool2 = this.#guard(rawPool);
+    rawPool.on?.("error", (error62) => {
+      logger.warn(`PostgreSQLStorage: an idle connection failed and was dropped: ${this.#scrub(error62.message)}`);
     });
     this.pool = pool2;
     return pool2;
@@ -20430,7 +20578,7 @@ var PostgreSQLStorage = class _PostgreSQLStorage {
     const client = pool2.connect ? await pool2.connect() : void 0;
     const db = client ?? pool2;
     const onClientError = (error62) => {
-      logger.warn(`PostgreSQLStorage: the connection failed during saveGraph: ${error62.message}`);
+      logger.warn(`PostgreSQLStorage: the connection failed during saveGraph: ${this.#scrub(error62.message)}`);
     };
     client?.on?.("error", onClientError);
     let discardConnection = false;
@@ -20654,8 +20802,16 @@ var PostgreSQLStorage = class _PostgreSQLStorage {
     return res.rows.map((r) => ({ name: r.name, score: Number(r.score) }));
   }
   // ==================== Utility ====================
+  /**
+   * Always throws. The connection string is secret and no file path, so it is never returned. Code that names
+   * sidecar files from the storage path takes the base path from `ManagerContext` instead.
+   *
+   * @throws Error that names the `sidecarBasePath` option and `MEMORY_SIDECAR_BASE_PATH`; the text holds no part of the connection string.
+   */
   getFilePath() {
-    return this.connectionString;
+    throw new Error(
+      "PostgreSQLStorage has no file path: its connection string is secret and no file. Give the sidecar files a base path with the sidecarBasePath option of ManagerContext or MEMORY_SIDECAR_BASE_PATH."
+    );
   }
   getPendingAppends() {
     return this.pendingAppends;
@@ -20663,16 +20819,28 @@ var PostgreSQLStorage = class _PostgreSQLStorage {
   /**
    * Close the underlying `pg.Pool`. Call from process-shutdown handlers to
    * avoid keeping the event loop alive on idle connections.
+   *
+   * Calls that overlap share one `pool.end()`: `pg` refuses a second `end()` on the same pool.
+   *
+   * @returns A promise that never rejects. A failed `pool.end()` goes to the logger.
    */
-  async close() {
-    if (this.pool) {
-      try {
-        await this.pool.end();
-      } catch (e) {
-        logger.warn("PostgreSQLStorage.close: pool.end failed:", e);
-      }
-      this.pool = null;
+  close() {
+    if (this.#closing) return this.#closing;
+    const closing = this.#endPool().finally(() => {
+      this.#closing = null;
+    });
+    this.#closing = closing;
+    return closing;
+  }
+  /** End the pool and forget it. */
+  async #endPool() {
+    if (!this.pool) return;
+    try {
+      await this.pool.end();
+    } catch (e) {
+      logger.warn("PostgreSQLStorage.close: pool.end failed:", this.#scrub(e instanceof Error ? e.message : String(e)));
     }
+    this.pool = null;
   }
 };
 function jsonParam(value) {
@@ -20747,8 +20915,14 @@ function resolveSQLiteStorage() {
   }
   return sqliteStorageCtor;
 }
+function resolveStorageType(configuredType) {
+  return process.env.MEMORY_STORAGE_TYPE || configuredType || DEFAULT_STORAGE_TYPE;
+}
+function isPostgresStorageType(type) {
+  return type === "postgres" || type === "postgresql";
+}
 function createStorage(config2) {
-  const storageType = process.env.MEMORY_STORAGE_TYPE || config2.type || DEFAULT_STORAGE_TYPE;
+  const storageType = resolveStorageType(config2.type);
   switch (storageType) {
     case "jsonl":
       return new GraphStorage(config2.path);
@@ -20771,8 +20945,8 @@ function createStorageFromPath(path6) {
 }
 registerSQLiteStorage(SQLiteStorage);
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-UNVN7DNM.js
-init_chunk_OGSJSZCW();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-T5ZQJJKH.js
+init_chunk_SUQWUFPS();
 var LOOKFOR_DESCRIPTOR_OBSERVATION_CHARS = 200;
 var DEFAULT_ALL_PATHS_MAX_PATHS = 1e3;
 var DEFAULT_ALL_PATHS_MAX_EXPANSIONS = 1e5;
@@ -21754,12 +21928,12 @@ var GraphTraversal = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-KUKJ74O5.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-HOBZFCGM.js
 init_chunk_XFOQIEXM();
 init_chunk_SRQXD335();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-V6RRGWRO.js
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-RYEM77C5.js
+init_chunk_5HITMFQH();
 function parseJsonlMapLines(raw, options) {
   const { keyField, valueField, warnPrefix, keyLabel, filePath, tombstoneField } = options;
   const map2 = /* @__PURE__ */ new Map();
@@ -21825,10 +21999,10 @@ async function deleteRecordsByKey(load, save, keyOf, key) {
   return true;
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-KUKJ74O5.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-HOBZFCGM.js
 init_chunk_XO2V3JOR();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 import { promises as fs6 } from "fs";
 import { promises as fs24 } from "fs";
 import * as fs34 from "fs/promises";
@@ -31354,18 +31528,18 @@ var SpellChecker = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-4WWMRTOQ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-UL3KD6RK.js
 init_chunk_MWLFJKP4();
-init_chunk_VHTFTROL();
-init_chunk_I5FPDM3C();
-init_chunk_ZKV2BTB6();
+init_chunk_F7KCC72G();
+init_chunk_25EJ2YQ6();
+init_chunk_4RB33MHY();
 init_chunk_XFOQIEXM();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-DGH6VTKQ.js
-init_chunk_GKXNR4O2();
-init_chunk_ATMCMUKT();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-A4WKNYS7.js
+init_chunk_NKROD2RU();
+init_chunk_PZ4DWQBF();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 function halfLifeFactor(ageHours, halfLifeHours) {
   return Math.exp(-(Math.LN2 / halfLifeHours) * ageHours);
 }
@@ -32265,14 +32439,14 @@ var ObservationNormalizer = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-4WWMRTOQ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-UL3KD6RK.js
 init_chunk_TPE3DCV2();
-init_chunk_W5UIED6Y();
-init_chunk_GKXNR4O2();
+init_chunk_ZMICGRQJ();
+init_chunk_NKROD2RU();
 init_chunk_ZARZXP7X();
-init_chunk_ATMCMUKT();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_PZ4DWQBF();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 
 // node_modules/@danielsimonjr/memoryjs/dist/chunk-NSHIRPJE.js
 function isArtifactEntity(entity) {
@@ -32294,7 +32468,7 @@ var PG_BUILT_IN_RELATIONS = [
   "CONVERGES_TO"
 ];
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-4WWMRTOQ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-UL3KD6RK.js
 init_chunk_ZWCRQM4C();
 import { EventEmitter } from "events";
 import { EventEmitter as EventEmitter2 } from "events";
@@ -36335,8 +36509,8 @@ var ContextWindowManager = class _ContextWindowManager {
     let projectContextTokens = 0;
     if (options.projectId) {
       try {
-        const { ProjectContextManager: ProjectContextManager2 } = await Promise.resolve().then(() => (init_ProjectContextManager_BVMZH44L(), ProjectContextManager_BVMZH44L_exports));
-        const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_WJDWK4RC(), EntityManager_WJDWK4RC_exports));
+        const { ProjectContextManager: ProjectContextManager2 } = await Promise.resolve().then(() => (init_ProjectContextManager_3XF2LC3O(), ProjectContextManager_3XF2LC3O_exports));
+        const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_KG44LY6R(), EntityManager_KG44LY6R_exports));
         const concreteStorage = this.storage;
         const pcm = new ProjectContextManager2(
           concreteStorage,
@@ -36354,9 +36528,9 @@ var ContextWindowManager = class _ContextWindowManager {
     }
     let l0 = "";
     try {
-      const { ProfileManager: ProfileManager2 } = await Promise.resolve().then(() => (init_ProfileManager_A4TTFTWF(), ProfileManager_A4TTFTWF_exports));
-      const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_WJDWK4RC(), EntityManager_WJDWK4RC_exports));
-      const { ObservationManager: ObservationManager2 } = await Promise.resolve().then(() => (init_ObservationManager_S7KQQZLN(), ObservationManager_S7KQQZLN_exports));
+      const { ProfileManager: ProfileManager2 } = await Promise.resolve().then(() => (init_ProfileManager_T2FPTKUU(), ProfileManager_T2FPTKUU_exports));
+      const { EntityManager: EntityManager2 } = await Promise.resolve().then(() => (init_EntityManager_KG44LY6R(), EntityManager_KG44LY6R_exports));
+      const { ObservationManager: ObservationManager2 } = await Promise.resolve().then(() => (init_ObservationManager_MGTRY3WD(), ObservationManager_MGTRY3WD_exports));
       const concreteStorage = this.storage;
       const pm = new ProfileManager2(
         concreteStorage,
@@ -36382,7 +36556,7 @@ var ContextWindowManager = class _ContextWindowManager {
     let pendingIntentionCount = 0;
     if (includeL1_5) {
       try {
-        const { ProspectiveMemoryManager: ProspectiveMemoryManager2 } = await Promise.resolve().then(() => (init_ProspectiveMemoryManager_HEU5FHES(), ProspectiveMemoryManager_HEU5FHES_exports));
+        const { ProspectiveMemoryManager: ProspectiveMemoryManager2 } = await Promise.resolve().then(() => (init_ProspectiveMemoryManager_5L6RRSGK(), ProspectiveMemoryManager_5L6RRSGK_exports));
         const pmm = new ProspectiveMemoryManager2(this.storage);
         const pending = await pmm.getPending({ sessionId: options.sessionId });
         const lines = [];
@@ -58638,23 +58812,34 @@ var Bootstrapper = class {
     });
   }
 };
+var SIDECAR_BASE_PATH_ENV = "MEMORY_SIDECAR_BASE_PATH";
 function sidecarPath(storageFilePath, suffix, ext = ".jsonl") {
   const dir = path3.dirname(storageFilePath);
   const basename6 = path3.basename(storageFilePath, path3.extname(storageFilePath));
   return path3.join(dir, `${basename6}${suffix}${ext}`);
 }
+function resolveSidecarBase(storagePath, options) {
+  const configured = options.explicit || (options.env ?? process.env)[SIDECAR_BASE_PATH_ENV];
+  if (configured) return validateFilePath(configured, void 0, false);
+  if (options.required || isPostgresConnectionString(storagePath)) {
+    throw new Error(
+      `The sidecar files need a base path when the storage is PostgreSQL: a connection string is not a file path. Set the sidecarBasePath option of ManagerContext or the environment variable ${SIDECAR_BASE_PATH_ENV}.`
+    );
+  }
+  return storagePath;
+}
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-EYLYZTPZ.js
-init_chunk_SQVYYVWT();
-init_chunk_VHTFTROL();
-init_chunk_27GYFDBT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-4XAPBLEA.js
+init_chunk_6PZWB5NJ();
+init_chunk_F7KCC72G();
+init_chunk_IJFYENQB();
 init_chunk_SRQXD335();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-DLAKONT5.js
-init_chunk_GKXNR4O2();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-B6DRPX4Z.js
+init_chunk_NKROD2RU();
 init_chunk_ZARZXP7X();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 import { promises as fs8 } from "fs";
 import { randomUUID as randomUUID19, createHash as createHash7 } from "crypto";
 import * as fs25 from "fs/promises";
@@ -60054,10 +60239,10 @@ var AnalyticsManager = class {
   }
 };
 var ArchiveManager = class {
-  constructor(storage, governanceHooks) {
+  constructor(storage, governanceHooks, sidecarBasePath) {
     this.storage = storage;
     this.governanceHooks = governanceHooks;
-    const filePath = this.storage.getFilePath();
+    const filePath = sidecarBasePath ?? this.storage.getFilePath();
     const dir = dirname8(filePath);
     this.archiveDir = join6(dir, ".archives");
   }
@@ -60292,15 +60477,15 @@ var ArchiveManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-EYLYZTPZ.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-4XAPBLEA.js
 init_chunk_TPE3DCV2();
-init_chunk_W5UIED6Y();
-init_chunk_GKXNR4O2();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_ZMICGRQJ();
+init_chunk_NKROD2RU();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 import { createHash as createHash8 } from "crypto";
 import { promises as fs9 } from "fs";
-import { appendFileSync, mkdirSync, promises as fs26, readFileSync as readFileSync2, writeFileSync } from "fs";
+import { appendFileSync, mkdirSync, promises as fs26, readFileSync as readFileSync2, statSync as statSync3, truncateSync, writeFileSync } from "fs";
 import { randomBytes as randomBytes6 } from "crypto";
 import * as path4 from "path";
 import { promises as fs36 } from "fs";
@@ -60608,6 +60793,7 @@ var StorageInfraFacade = class {
   storage;
   cachePressure;
   columnStorePath;
+  sidecarBasePath;
   onBloomScreenerReady;
   // For each cache below: `undefined` = unresolved, `null` = gated off.
   _observationColumnStore;
@@ -60619,6 +60805,7 @@ var StorageInfraFacade = class {
     this.storage = deps.storage;
     this.cachePressure = deps.cachePressure;
     this.columnStorePath = deps.columnStorePath;
+    this.sidecarBasePath = deps.sidecarBasePath;
     this.onBloomScreenerReady = deps.onBloomScreenerReady;
   }
   /** Provides the shadow column store for observations; `MEMORY_OBSERVATIONS_COLUMNAR=true` enables it.
@@ -60645,7 +60832,7 @@ var StorageInfraFacade = class {
         this._tieredPostingsIndex = null;
         return null;
       }
-      const filePath = this.storage.getFilePath();
+      const filePath = this.sidecarBasePath ?? this.storage.getFilePath();
       const warmPath = sidecarPath(filePath, "-tiered-warm", ".jsonl");
       const coldPath = sidecarPath(filePath, "-tiered-cold", ".jsonl.br");
       this._tieredPostingsIndex = buildTieredIndex({
@@ -61143,7 +61330,7 @@ var AgentCognitionFacade = class {
     return manager;
   }
   defaultProceduralGraphPath(type) {
-    return type === "memory" ? void 0 : sidecarPath(this.deps.storage.getFilePath(), "-procedural-graph", type === "sqlite" ? ".db" : ".jsonl");
+    return type === "memory" ? void 0 : sidecarPath(this.deps.sidecarBasePath ?? this.deps.storage.getFilePath(), "-procedural-graph", type === "sqlite" ? ".db" : ".jsonl");
   }
   /**
    * Starts `dispose()` on every owned procedural graph at once.
@@ -61315,6 +61502,12 @@ var TransitionLedger = class {
   /** True after the events were read from the file. */
   loaded = false;
   /**
+   * True when the file can end in the middle of a line: a stored file whose last byte is not a newline, or a
+   * failed append whose text could not be cut back. The next append then starts with a newline, so its
+   * line never joins the torn text. A blank line is harmless: the reader skips it.
+   */
+  #tailNeedsNewline = false;
+  /**
    * Create a new TransitionLedger.
    *
    * @param storagePath - Path to the main storage file. The ledger file path
@@ -61372,18 +61565,54 @@ var TransitionLedger = class {
     }
     for (const item of batch) item.settle();
   }
-  /** Append text to the file. A missing folder is made once. */
+  /**
+   * Append text to the file, on a line of its own. A missing folder is made once.
+   *
+   * A failed write can leave a part of its text, or all of it, on disk. The call takes the size of the file
+   * before the write and cuts the file back to that size when the write fails, so a failed append leaves no
+   * record that a reopen can read. The steps (size, write, cut) are one synchronous block: no other call of this
+   * process writes between them. If the file has its old size again when the write has failed, no byte reached
+   * the disk: the call skips the cut and throws the write error alone. If the cut fails after a part of the text
+   * was written, that text can stay on disk: the newline guard is set, so the next append starts on a line of
+   * its own, and the call throws an `AggregateError` with both errors.
+   */
   #appendText(text) {
+    const full = this.#tailNeedsNewline ? `
+${text}` : text;
+    const sizeBefore = fileSizeOrZero(this.filePath);
     try {
-      appendFileSync(this.filePath, text, "utf-8");
-    } catch (error62) {
-      if (error62 instanceof Error && "code" in error62 && error62.code === "ENOENT") {
-        mkdirSync(path4.dirname(this.filePath), { recursive: true });
-        appendFileSync(this.filePath, text, "utf-8");
-      } else {
-        throw error62;
+      try {
+        appendFileSync(this.filePath, full, "utf-8");
+      } catch (error62) {
+        if (error62 instanceof Error && "code" in error62 && error62.code === "ENOENT") {
+          mkdirSync(path4.dirname(this.filePath), { recursive: true });
+          appendFileSync(this.filePath, full, "utf-8");
+        } else {
+          throw error62;
+        }
       }
+    } catch (writeError) {
+      if (sizeBefore === void 0) {
+        this.#tailNeedsNewline = true;
+        throw writeError;
+      }
+      if (fileSizeOrZero(this.filePath) === sizeBefore) {
+        throw writeError;
+      }
+      try {
+        truncateSync(this.filePath, sizeBefore);
+      } catch (cutError) {
+        if (!isMissingFile2(cutError)) {
+          this.#tailNeedsNewline = true;
+          throw new AggregateError(
+            [writeError, cutError],
+            `TransitionLedger: the append failed (${errorText2(writeError)}) and the cut back to ${sizeBefore} bytes failed (${errorText2(cutError)}); the text of the failed append can stay in the file and be read again after a reopen`
+          );
+        }
+      }
+      throw writeError;
     }
+    this.#tailNeedsNewline = false;
   }
   /**
    * Query transition events with filters.
@@ -61482,6 +61711,7 @@ var TransitionLedger = class {
     if (removed > 0) {
       const content = this.events.map((e) => JSON.stringify(e)).join("\n");
       writeFileSync(this.filePath, content ? content + "\n" : "", "utf-8");
+      this.#tailNeedsNewline = false;
     }
     return removed;
   }
@@ -61500,6 +61730,7 @@ var TransitionLedger = class {
       content = "";
     }
     this.events = parseEvents(content);
+    this.#tailNeedsNewline ||= endsInsideLine(content);
     this.loaded = true;
   }
   /**
@@ -61522,6 +61753,7 @@ var TransitionLedger = class {
       content = "";
     }
     this.events = [...parseEvents(content), ...this.events];
+    this.#tailNeedsNewline ||= endsInsideLine(content);
     this.loaded = true;
   }
   /**
@@ -61657,8 +61889,22 @@ var TransitionLedger = class {
     return JSON.stringify(a) === JSON.stringify(b);
   }
 };
+function fileSizeOrZero(file2) {
+  try {
+    return statSync3(file2).size;
+  } catch (error62) {
+    return isMissingFile2(error62) ? 0 : void 0;
+  }
+}
+function errorText2(error62) {
+  if (error62 instanceof Error) return error62.message;
+  return String(error62);
+}
 function isMissingFile2(error62) {
   return error62 instanceof Error && error62.code === "ENOENT";
+}
+function endsInsideLine(content) {
+  return content.length > 0 && !content.endsWith("\n");
 }
 function parseEvents(content) {
   const events = [];
@@ -61701,7 +61947,7 @@ var KnowledgeGovernanceFacade = class {
   }
   get governanceManager() {
     if (!this._governanceManager) {
-      const auditPath = process.env.MEMORY_AUDIT_LOG_FILE || sidecarPath(this.deps.storage.getFilePath(), "-audit");
+      const auditPath = process.env.MEMORY_AUDIT_LOG_FILE || sidecarPath(this.deps.sidecarBasePath ?? this.deps.storage.getFilePath(), "-audit");
       this._governanceManager = new GovernanceManager(this.deps.storage, new AuditLog(auditPath));
     }
     return this._governanceManager;
@@ -61732,7 +61978,7 @@ var KnowledgeGovernanceFacade = class {
   get transitionLedger() {
     if (this._transitionLedger === void 0) {
       if (readEnvLooseFlag("MEMORY_TRANSITION_LEDGER", false)) {
-        this._transitionLedger = new TransitionLedger(this.deps.storage.getFilePath());
+        this._transitionLedger = new TransitionLedger(this.deps.sidecarBasePath ?? this.deps.storage.getFilePath());
         this._transitionLedger.attachToEmitter(this.deps.storage.events, (error62) => {
           logger.warn("TransitionLedger append failed; the transition is not on disk", {
             error: error62 instanceof Error ? error62.message : String(error62)
@@ -62201,6 +62447,8 @@ var ManagerContext = class {
   /** The governed write gate over `storage`, for the managers whose direct storage writes obey the policy. */
   governedStorage;
   defaultProjectId;
+  /** The path from which every sidecar file and folder is named. */
+  sidecarBase;
   savedSearchesFilePath;
   tagAliasesFilePath;
   refIndexFilePath;
@@ -62229,16 +62477,28 @@ var ManagerContext = class {
   constructor(pathOrOptions) {
     const opts = typeof pathOrOptions === "string" ? { storagePath: pathOrOptions } : pathOrOptions;
     this.defaultProjectId = opts.defaultProjectId;
-    const validatedPath = validateFilePath(opts.storagePath, void 0, false);
-    this.savedSearchesFilePath = sidecarPath(validatedPath, "-saved-searches");
-    this.tagAliasesFilePath = sidecarPath(validatedPath, "-tag-aliases");
-    this.refIndexFilePath = sidecarPath(validatedPath, "-ref-index");
+    const storageType = resolveStorageType(opts.storageType);
+    const isPostgres = isPostgresStorageType(storageType);
+    if (!isPostgres && isPostgresConnectionString(opts.storagePath)) {
+      throw new Error(
+        `The storage path is a PostgreSQL connection string (${redactConnectionString(opts.storagePath)}), but the storage type is "${storageType}". Set MEMORY_STORAGE_TYPE=postgres, or give a file path.`
+      );
+    }
+    const validatedPath = isPostgres ? opts.storagePath : validateFilePath(opts.storagePath, void 0, false);
+    const sidecarBase = this.sidecarBase = resolveSidecarBase(validatedPath, {
+      explicit: opts.sidecarBasePath,
+      required: isPostgres
+    });
+    this.savedSearchesFilePath = sidecarPath(sidecarBase, "-saved-searches");
+    this.tagAliasesFilePath = sidecarPath(sidecarBase, "-tag-aliases");
+    this.refIndexFilePath = sidecarPath(sidecarBase, "-ref-index");
     this.storage = opts.storageType ? createStorage({ type: opts.storageType, path: validatedPath }) : createStorageFromPath(validatedPath);
     const governed = this.governedStorage = governStorage(this.storage, () => this.knowledgeFacade.getGovernanceHooks());
     this.infra = new StorageInfraFacade({
       storage: this.storage,
       cachePressure: this.cachePressure,
-      columnStorePath: sidecarPath(validatedPath, "-observations"),
+      columnStorePath: sidecarPath(sidecarBase, "-observations"),
+      sidecarBasePath: sidecarBase,
       onBloomScreenerReady: (screener) => {
         this.searchFacade.peekSearchManager()?.fuzzySearcher.setBloomPreScreener(screener);
       }
@@ -62255,6 +62515,7 @@ var ManagerContext = class {
     });
     this.knowledgeFacade = new KnowledgeGovernanceFacade({
       storage: this.storage,
+      sidecarBasePath: sidecarBase,
       getEntityManager: () => this.entityManager,
       getFailureManager: () => this.failureManager,
       peekSemanticSearch: () => this.searchFacade.peekSemanticSearch(),
@@ -62268,6 +62529,7 @@ var ManagerContext = class {
     });
     this.cognitionFacade = new AgentCognitionFacade({
       storage: governed,
+      sidecarBasePath: sidecarBase,
       getEntityManager: () => this.entityManager,
       getRelationManager: () => this.relationManager,
       getGraphTraversal: () => this.graphTraversal,
@@ -62360,7 +62622,8 @@ var ManagerContext = class {
     return this._ioManager ??= new IOManager(this.storage, {
       entityManager: this.entityManager,
       relationManager: this.relationManager,
-      governanceHooks: this.knowledgeFacade.getGovernanceHooks()
+      governanceHooks: this.knowledgeFacade.getGovernanceHooks(),
+      sidecarBasePath: this.sidecarBase
     });
   }
   get tagManager() {
@@ -62373,7 +62636,7 @@ var ManagerContext = class {
     return this._compressionManager ??= new CompressionManager(this.storage, this.knowledgeFacade.getGovernanceHooks());
   }
   get archiveManager() {
-    return this._archiveManager ??= new ArchiveManager(this.storage, this.knowledgeFacade.getGovernanceHooks());
+    return this._archiveManager ??= new ArchiveManager(this.storage, this.knowledgeFacade.getGovernanceHooks(), this.sidecarBase);
   }
   get refIndex() {
     return this._refIndex ??= new RefIndex(this.refIndexFilePath);
@@ -62829,9 +63092,9 @@ async function settleWithin(writers, timeoutMs) {
   return [...pending];
 }
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-366ECGAH.js
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-HKQQJXQG.js
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 var PERSON_TYPES = ["person", "people", "user", "employee"];
 var LOCATION_TYPES = ["location", "place", "city", "country", "address"];
 var MISSING_TYPE_KEYWORDS = /* @__PURE__ */ new Map([
@@ -62943,12 +63206,12 @@ var ReflectionManager = class {
   }
 };
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-76UH23KG.js
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-JFOLTGJV.js
 init_chunk_MWLFJKP4();
 init_chunk_SRQXD335();
-init_chunk_ATMCMUKT();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_PZ4DWQBF();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 init_chunk_ZWCRQM4C();
 import { randomUUID as randomUUID23 } from "crypto";
 var NoOpDistillationPolicy = class {
@@ -64164,29 +64427,29 @@ var VerdictListSchema = z.array(
 );
 
 // node_modules/@danielsimonjr/memoryjs/dist/index.js
-init_chunk_SQVYYVWT();
+init_chunk_6PZWB5NJ();
 init_chunk_MWLFJKP4();
-init_chunk_VHTFTROL();
-init_chunk_27GYFDBT();
-init_chunk_I5FPDM3C();
-init_chunk_ZKV2BTB6();
+init_chunk_F7KCC72G();
+init_chunk_IJFYENQB();
+init_chunk_25EJ2YQ6();
+init_chunk_4RB33MHY();
 init_chunk_XFOQIEXM();
 init_chunk_SRQXD335();
 
-// node_modules/@danielsimonjr/memoryjs/dist/chunk-NIZXVESS.js
-init_chunk_BAWTVXYT();
+// node_modules/@danielsimonjr/memoryjs/dist/chunk-XBDIO4K2.js
+init_chunk_5HITMFQH();
 var EMPTY_SNAPSHOT = Object.freeze({});
 
 // node_modules/@danielsimonjr/memoryjs/dist/index.js
 init_chunk_TPE3DCV2();
-init_chunk_W5UIED6Y();
-init_chunk_GKXNR4O2();
+init_chunk_ZMICGRQJ();
+init_chunk_NKROD2RU();
 init_chunk_DUES3PZO();
 init_chunk_ZARZXP7X();
-init_chunk_ATMCMUKT();
+init_chunk_PZ4DWQBF();
 init_chunk_XO2V3JOR();
-init_chunk_OGSJSZCW();
-init_chunk_BAWTVXYT();
+init_chunk_SUQWUFPS();
+init_chunk_5HITMFQH();
 init_chunk_ZWCRQM4C();
 init_chunk_DW55P5NJ();
 init_chunk_KHP4LHG4();
@@ -105373,7 +105636,7 @@ async function handleToolCall(name, args, ctx) {
 
 // src/server/MCPServer.ts
 var require2 = createRequire2(import.meta.url);
-var version2 = true ? "14.1.0" : require2("../../package.json").version;
+var version2 = true ? "14.1.1" : require2("../../package.json").version;
 var DEFAULT_CLOSE_GUARD_GRACE_MS = 1e3;
 async function closeContext(ctx, timeoutMs, graceMs = DEFAULT_CLOSE_GUARD_GRACE_MS) {
   let timer;
