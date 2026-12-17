@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [14.1.1] - 2026-12-16
+
+### Changed
+
+- **memoryjs 6.2.0.** The core library moves from `^6.1.0` to `^6.2.0`. memoryjs 6.2.0 keeps the record that follows a torn ledger line. The server surface and the tool list do not change.
+
 ## [14.1.0] - 2026-12-13
 
 ### Changed

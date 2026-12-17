@@ -4,7 +4,7 @@
 
 # @danielsimonjr/memory-mcp - Dependency Graph
 
-**Version**: 14.1.0
+**Version**: 14.1.1
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -228,4 +228,4 @@ graph TD
 
 ---
 
-*Version*: 14.1.0
+*Version*: 14.1.1

@@ -5,6 +5,7 @@ holds only what is still outstanding.
 
 ## Open
 
+- [x] **Release 14.1.1: memoryjs 6.2.0.** Raise the dependency to `^6.2.0`, rebuild the bundle, the architecture reports and `sbom.json`, and run the gates. Done: version 14.1.1 set; release gate green, 1738 passed, 4 skipped
 - [x] **Release 14.1.0: create_entities and create_relations refuse client-sent system fields (PR 274).** Bump the version in `package.json` and `.claude-plugin/plugin.json`, `CLAUDE.md`, the bundle, the architecture reports and `sbom.json`. Date the CHANGELOG section. Run the gates. Done: version 14.1.0 set; gates green, 1738 passed, 4 skipped
 
 - [x] **Reject system fields in `create_entities` and `create_relations`.** The tools store `id`, `version`, `isLatest`, `supersededBy`, `lifecycleStatus`, `createdAt`, `lastModified`, `contentHash`, `parentEntityName` and `rootEntityName` of an entity, and `createdAt` and `lastModified` of a relation, as a client sends them. Refuse them with an error that names each field. Keep `weight`, `confidence` and `metadata` on a relation. Update API.md and the CHANGELOG.
