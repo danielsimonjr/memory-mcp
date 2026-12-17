@@ -8,7 +8,7 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const BUNDLE = join(__dirname, '../../bundle/index.mjs');
+const BUNDLE = join(__dirname, '../../plugin/bundle/index.mjs');
 let dir: string | undefined;
 
 afterEach(async () => {

@@ -1,7 +1,7 @@
 /**
  * Fail when the committed bundle differs from a fresh build of the source.
  *
- * `.mcp.json` starts the bundle (`bundle/index.mjs`), so the plugin does not run `dist/`.
+ * `.mcp.json` of the plugin folder starts the bundle (`bundle/index.mjs` in that folder), so the plugin does not run `dist/`.
  * `check-bundle-version.mjs` reads only the version that the bundle reports. A bundle that
  * lags the source still reports the right version. The committed 12.10.0 bundle lacked two
  * merged changes and the version check passed.
@@ -15,6 +15,7 @@
  * Usage: node scripts/check-bundle-content.mjs [--root <dir>] [--committed <file>] [--build <file>] [--timeout <ms>]
  *   --root       Repository root. Default: the repository root. Environment: BUNDLE_CHECK_ROOT.
  *   --committed  The committed bundle, relative to the root. Default: bundle/index.mjs. Environment: BUNDLE_CONTENT_COMMITTED.
+ *                A repository that ships its plugin from a subfolder passes the path in that folder.
  *   --build      The build script, relative to the root. Default: scripts/build-bundle.mjs. Environment: BUNDLE_CONTENT_BUILD.
  *   --timeout    Milliseconds to wait for the build. Default: 120000. Environment: BUNDLE_CONTENT_TIMEOUT_MS.
  * The build script must write its bundle to the file named in the environment variable BUNDLE_OUT.
@@ -70,11 +71,11 @@ export function firstDifference(committed, fresh) {
 /**
  * Compares the committed bundle with a fresh build.
  *
- * @param {{ committed: string, fresh: string }} bundles
+ * @param {{ committed: string, fresh: string, committedPath?: string }} bundles
  * @returns {{ ok: boolean, message: string }}
  */
-export function compareBundles({ committed, fresh }) {
-  const rebuild = `Run \`node ${DEFAULTS.buildScript}\` after \`bun install --frozen-lockfile\` and commit ${DEFAULTS.committed}.`;
+export function compareBundles({ committed, fresh, committedPath = DEFAULTS.committed }) {
+  const rebuild = `Run \`node ${DEFAULTS.buildScript}\` after \`bun install --frozen-lockfile\` and commit ${committedPath}.`;
   if (committed === '') {
     return { ok: false, message: `the committed bundle is empty. ${rebuild}` };
   }
@@ -146,6 +147,7 @@ function main() {
     const result = compareBundles({
       committed: readFileSync(committedPath, 'utf8'),
       fresh: readFileSync(freshPath, 'utf8'),
+      committedPath: options.committed,
     });
     if (!result.ok) {
       console.error(result.message);

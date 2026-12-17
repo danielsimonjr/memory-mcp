@@ -13,7 +13,7 @@ bun run typecheck:tests  # The same checks for src and tests/ (tsconfig.test.jso
 bun run watch         # Watch mode for development
 bun run clean         # Remove dist/ directory
 bun run check:pack    # Fail when the npm tarball holds a build file that has no source
-bun run check:bundle  # Fail when the committed bundle reports a version that differs from package.json
+bun run check:bundle  # Fail when the committed bundle (plugin/bundle/index.mjs) reports a version that differs from package.json
 bun run check:bundle-content  # Fail when the committed bundle differs from a fresh build (run bun install first)
 bun run check:release vX.Y.Z  # Before a publish: fail when the tag differs from package.json or the registry holds the version (see Publishing to npm)
 bun run release:gate  # The gate that a local publish runs (see Publishing to npm)
@@ -188,6 +188,10 @@ Data files live in the **project root** (not `dist/`):
 - **JSONL**: `memory.jsonl`, `memory-saved-searches.jsonl`, `memory-tag-aliases.jsonl`
 - **SQLite**: `memory.db` (set `MEMORY_STORAGE_TYPE=sqlite`)
 
+## Plugin Layout
+
+The marketplace installs the `plugin/` folder of this repository (`git-subdir` source, path `plugin`). `plugin/` holds `.claude-plugin/plugin.json`, `.mcp.json`, `bundle/index.mjs` and `skills/memory/`. Claude Code installs the Node.js packages of a plugin when the plugin root holds a `package.json` and a lockfile, and it stops that install after 60 seconds. Keep `package.json` and every lockfile out of `plugin/`. The server needs no installed package. `tests/unit/plugin-layout.test.ts` enforces this.
+
 ## Entry Points
 
 - **Build output**: `dist/index.js`
@@ -228,7 +232,7 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
    bun install --frozen-lockfile
    ```
 
-2. Choose the new version with semantic versioning. Change the version in `package.json` and in `.claude-plugin/plugin.json`. Change the sentence "Latest: vX.Y.Z" in the Architecture Overview of this file. Change `description` in `package.json` when the tool surface changes.
+2. Choose the new version with semantic versioning. Change the version in `package.json` and in `plugin/.claude-plugin/plugin.json`. Change the sentence "Latest: vX.Y.Z" in the Architecture Overview of this file. Change `description` in `package.json` when the tool surface changes.
 3. In `CHANGELOG.md`, change the heading `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`. Add an empty `## [Unreleased]` heading above it.
 4. Build the plugin bundle, the architecture reports and the SBOM. The reports and the SBOM hold the version.
 
@@ -243,7 +247,7 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
 5. Find each place that still holds the previous version. Read each match. Change a match that states the version of this package.
 
    ```bash
-   git grep -n "W.Y.Z" -- . ':!bun.lock' ':!sbom.json' ':!CHANGELOG.md' ':!bundle'
+   git grep -n "W.Y.Z" -- . ':!bun.lock' ':!sbom.json' ':!CHANGELOG.md' ':!plugin/bundle'
    ```
 
 6. Run the gate. Stop when it fails.

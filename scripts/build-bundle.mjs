@@ -1,5 +1,6 @@
-// Build the self-contained plugin bundle consumed by .mcp.json
-// (${CLAUDE_PLUGIN_ROOT}/bundle/index.mjs).
+// Build the self-contained plugin bundle consumed by plugin/.mcp.json
+// (${CLAUDE_PLUGIN_ROOT}/bundle/index.mjs, where the plugin root is the plugin/ folder).
+// The plugin/ folder holds no package.json and no lockfile, so Claude Code runs no package install.
 //
 // Previously this bundle was produced ad hoc, with no committed recipe — so
 // reproducing it meant reverse-engineering the flags out of the shipped artifact.
@@ -39,7 +40,7 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node22',
-  outfile: process.env.BUNDLE_OUT ?? 'bundle/index.mjs',
+  outfile: process.env.BUNDLE_OUT ?? 'plugin/bundle/index.mjs',
   // No shebang here: esbuild already preserves the one on src/index.ts. Adding a second
   // puts it on line 2, where it is a syntax error rather than a comment.
   banner: { js: BANNER },

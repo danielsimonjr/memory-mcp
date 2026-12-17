@@ -1,11 +1,11 @@
 {
-  "totalFiles": 91,
+  "totalFiles": 92,
   "byDisposition": {
     "reachable": 5,
     "build-entry": 2,
     "test-only": 0,
     "orphan": 0,
-    "test": 72,
+    "test": 73,
     "tool": 11,
     "config": 1,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "tools": 11,
     "src": 7,
-    "tests": 72,
+    "tests": 73,
     "config": 1
   },
   "byPackage": {
-    "(root)": 84,
+    "(root)": 85,
     "@danielsimonjr/memory-mcp": 7
   },
   "files": [
@@ -27,21 +27,21 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 54
+      "loc": 55
     },
     {
       "file": "scripts/check-bundle-content.mjs",
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 172
+      "loc": 174
     },
     {
       "file": "scripts/check-bundle-version.mjs",
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 230
+      "loc": 237
     },
     {
       "file": "scripts/check-pack-list.mjs",
@@ -531,7 +531,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 134
+      "loc": 136
+    },
+    {
+      "file": "tests/unit/plugin-layout.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 61
     },
     {
       "file": "tests/unit/response-compressor.test.ts",
@@ -545,14 +552,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 116
+      "loc": 122
     },
     {
       "file": "tests/unit/scripts/check-bundle-version.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 191
+      "loc": 218
     },
     {
       "file": "tests/unit/scripts/check-pack-list.test.ts",
