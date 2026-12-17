@@ -13,7 +13,7 @@ bun run typecheck:tests  # The same checks for src and tests/ (tsconfig.test.jso
 bun run watch         # Watch mode for development
 bun run clean         # Remove dist/ directory
 bun run check:pack    # Fail when the npm tarball holds a build file that has no source
-bun run check:bundle  # Fail when the committed bundle reports a version that differs from package.json
+bun run check:bundle  # Fail when the committed bundle (plugin/bundle/index.mjs) reports a version that differs from package.json
 bun run check:bundle-content  # Fail when the committed bundle differs from a fresh build (run bun install first)
 bun run check:release vX.Y.Z  # Before a publish: fail when the tag differs from package.json or the registry holds the version (see Publishing to npm)
 bun run release:gate  # The gate that a local publish runs (see Publishing to npm)
@@ -40,7 +40,7 @@ bun run tools:build   # Build all standalone tools
 
 ## Architecture Overview
 
-This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **243 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^6.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. A later release added `retrieve_context` (budgeted context retrieval), for 243. Latest: v14.1.1 (plugin), on memoryjs `^6.2.0`; `create_entities` and `create_relations` refuse client-sent system fields. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`. On memoryjs 6, `export_graph` refuses a restricted entity unless `includeRestricted: true`, `create_entities` refuses a repeated name, and every visibility write goes through `updateEntity`, which checks the window.
+This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **243 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^6.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. A later release added `retrieve_context` (budgeted context retrieval), for 243. Latest: v14.1.2 (plugin), on memoryjs `^6.2.0`; `create_entities` and `create_relations` refuse client-sent system fields. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`. On memoryjs 6, `export_graph` refuses a restricted entity unless `includeRestricted: true`, `create_entities` refuses a repeated name, and every visibility write goes through `updateEntity`, which checks the window.
 
 **npm:** `@danielsimonjr/memory-mcp` | **Core lib:** `@danielsimonjr/memoryjs` (versions in package.json)
 
@@ -188,6 +188,10 @@ Data files live in the **project root** (not `dist/`):
 - **JSONL**: `memory.jsonl`, `memory-saved-searches.jsonl`, `memory-tag-aliases.jsonl`
 - **SQLite**: `memory.db` (set `MEMORY_STORAGE_TYPE=sqlite`)
 
+## Plugin Layout
+
+The marketplace installs the `plugin/` folder of this repository (`git-subdir` source, path `plugin`). `plugin/` holds `.claude-plugin/plugin.json`, `.mcp.json`, `bundle/index.mjs` and `skills/memory/`. Claude Code installs the Node.js packages of a plugin when the plugin root holds a `package.json` and a lockfile, and it stops that install after 60 seconds. Keep `package.json` and every lockfile out of `plugin/`. The server needs no installed package. `tests/unit/plugin-layout.test.ts` enforces this.
+
 ## Entry Points
 
 - **Build output**: `dist/index.js`
@@ -228,7 +232,7 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
    bun install --frozen-lockfile
    ```
 
-2. Choose the new version with semantic versioning. Change the version in `package.json` and in `.claude-plugin/plugin.json`. Change the sentence "Latest: vX.Y.Z" in the Architecture Overview of this file. Change `description` in `package.json` when the tool surface changes.
+2. Choose the new version with semantic versioning. Change the version in `package.json` and in `plugin/.claude-plugin/plugin.json`. Change the sentence "Latest: vX.Y.Z" in the Architecture Overview of this file. Change `description` in `package.json` when the tool surface changes.
 3. In `CHANGELOG.md`, change the heading `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`. Add an empty `## [Unreleased]` heading above it.
 4. Build the plugin bundle, the architecture reports and the SBOM. The reports and the SBOM hold the version.
 
@@ -243,7 +247,7 @@ Replace `X.Y.Z` with the new version and `W.Y.Z` with the previous version in ea
 5. Find each place that still holds the previous version. Read each match. Change a match that states the version of this package.
 
    ```bash
-   git grep -n "W.Y.Z" -- . ':!bun.lock' ':!sbom.json' ':!CHANGELOG.md' ':!bundle'
+   git grep -n "W.Y.Z" -- . ':!bun.lock' ':!sbom.json' ':!CHANGELOG.md' ':!plugin/bundle'
    ```
 
 6. Run the gate. Stop when it fails.

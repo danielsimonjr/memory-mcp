@@ -9,9 +9,12 @@
  * The check starts the bundle, sends `initialize` over stdio and reads
  * `serverInfo.version`. It compares that version with package.json and with
  * .claude-plugin/plugin.json. It skips the plugin manifest when the file is absent.
+ * package.json is read from the root. `.mcp.json` and the plugin manifest are read from the plugin root.
+ * The plugin root is the root, unless --plugin-root names a subfolder that holds the plugin.
  *
  * Usage: node scripts/check-bundle-version.mjs [--root <dir>] [--entry <file>] [--env KEY=VALUE]... [--timeout <ms>] [--protocol <version>]
  *   --root      Repository root. Default: the repository root. Environment: BUNDLE_CHECK_ROOT.
+ *   --plugin-root  The folder that holds `.mcp.json` and `.claude-plugin/`, relative to the root. Default: the root itself. Environment: BUNDLE_CHECK_PLUGIN_ROOT.
  *   --entry     The bundle to start. Default: the first `${CLAUDE_PLUGIN_ROOT}/...` argument in `.mcp.json`. Environment: BUNDLE_CHECK_ENTRY.
  *   --env       Environment variable for the bundle process. Repeat the flag for more.
  *               `@TMP@` in a value becomes a new temp folder that the check removes at the end.
@@ -31,6 +34,7 @@ export const DEFAULTS = Object.freeze({
   timeoutMs: 20_000,
   protocolVersion: '2025-06-18',
   pluginRootVariable: '${CLAUDE_PLUGIN_ROOT}',
+  pluginDir: '.',
   mcpConfig: '.mcp.json',
   pluginManifest: '.claude-plugin/plugin.json',
   tempPlaceholder: '@TMP@',
@@ -156,6 +160,7 @@ export function readBundleVersion(entry, options = {}) {
 function parseArgs(argv, env) {
   const options = {
     root: env.BUNDLE_CHECK_ROOT ?? fileURLToPath(new URL('..', import.meta.url)),
+    pluginDir: env.BUNDLE_CHECK_PLUGIN_ROOT ?? DEFAULTS.pluginDir,
     entry: env.BUNDLE_CHECK_ENTRY ?? null,
     env: [],
     timeoutMs: Number(env.BUNDLE_CHECK_TIMEOUT_MS ?? DEFAULTS.timeoutMs),
@@ -166,6 +171,7 @@ function parseArgs(argv, env) {
     const value = argv[i + 1];
     if (value === undefined) throw new Error(`flag ${flag} needs a value`);
     if (flag === '--root') options.root = value;
+    else if (flag === '--plugin-root') options.pluginDir = value;
     else if (flag === '--entry') options.entry = value;
     else if (flag === '--timeout') options.timeoutMs = Number(value);
     else if (flag === '--protocol') options.protocolVersion = value;
@@ -186,10 +192,11 @@ async function main() {
   try {
     const options = parseArgs(process.argv.slice(2), process.env);
     const packageVersion = JSON.parse(readFileSync(join(options.root, 'package.json'), 'utf8')).version;
-    const manifestPath = join(options.root, DEFAULTS.pluginManifest);
+    const pluginRoot = join(options.root, options.pluginDir);
+    const manifestPath = join(pluginRoot, DEFAULTS.pluginManifest);
     const pluginVersion = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')).version : null;
     const entry =
-      options.entry ?? entryFromMcpJson(JSON.parse(readFileSync(join(options.root, DEFAULTS.mcpConfig), 'utf8')), options.root);
+      options.entry ?? entryFromMcpJson(JSON.parse(readFileSync(join(pluginRoot, DEFAULTS.mcpConfig), 'utf8')), pluginRoot);
 
     if (options.env.some(([, value]) => value.includes(DEFAULTS.tempPlaceholder))) {
       tempFolder = mkdtempSync(join(tmpdir(), 'bundle-check-'));

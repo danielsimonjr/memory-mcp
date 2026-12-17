@@ -37,6 +37,12 @@ describe('firstDifference', () => {
 });
 
 describe('compareBundles', () => {
+  it('names the committed path that the caller passes in the rebuild hint', () => {
+    const result = compareBundles({ committed: 'a\n', fresh: 'b\n', committedPath: 'plugin/bundle/index.mjs' });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain('commit plugin/bundle/index.mjs');
+  });
+
   it('accepts equal bundles', () => {
     const result = compareBundles({ committed: 'one\ntwo\n', fresh: 'one\ntwo\n' });
     expect(result.ok).toBe(true);

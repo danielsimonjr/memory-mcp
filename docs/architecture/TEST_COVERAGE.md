@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 7 |
-| Total Test Files | 66 |
+| Total Test Files | 67 |
 | Source Files with Tests | 7 |
 | Source Files without Tests | 0 |
 | Coverage (raw, direct-import) | **100.0%** |
@@ -91,6 +91,7 @@
 | `api-docs/api-returns.test.ts` | 1 files |
 | `api-docs/api-types.test.ts` | 3 files |
 | `unit/mcp-json.test.ts` | 0 files |
+| `unit/plugin-layout.test.ts` | 0 files |
 | `unit/response-compressor.test.ts` | 1 files |
 | `scripts/check-bundle-content.test.ts` | 0 files |
 | `scripts/check-bundle-version.test.ts` | 0 files |

@@ -307,6 +307,8 @@ cython_debug/
 #.idea/
 # Claude Code local settings (not for version control)
 .mcp.json
+# The plugin server definition is part of the plugin, so Git keeps it.
+!/plugin/.mcp.json
 
 # Memory data files
 *.jsonl

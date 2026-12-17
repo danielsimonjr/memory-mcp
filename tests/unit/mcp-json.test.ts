@@ -11,6 +11,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 // (a drive letter, a home folder) breaks every other install. The file may hold only these variables,
 // which Claude Code replaces before it starts the server. The documented fields are `command`, `args` and `env`.
 const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+// The marketplace installs the plugin/ folder, so CLAUDE_PLUGIN_ROOT is that folder.
+const pluginRoot = path.join(root, 'plugin');
 const ALLOWED_VARIABLES = ['CLAUDE_PLUGIN_ROOT', 'CLAUDE_PLUGIN_DATA'];
 
 interface Server {
@@ -18,7 +20,7 @@ interface Server {
   args: string[];
   env: Record<string, string>;
 }
-const mcpJson = JSON.parse(readFileSync(path.join(root, '.mcp.json'), 'utf8')) as { mcpServers: Record<string, Server> };
+const mcpJson = JSON.parse(readFileSync(path.join(pluginRoot, '.mcp.json'), 'utf8')) as { mcpServers: Record<string, Server> };
 const server = mcpJson.mcpServers['memory-mcp'];
 
 /** Every string value that Claude Code reads in the server entry. */
@@ -117,7 +119,7 @@ describe('the plugin server finds its store when Claude Code expands .mcp.json',
     const data = path.join(BASE, 'data');
     mkdirSync(data, { recursive: true }); // Claude Code creates the folder at the first reference
     const elsewhere = mkdtempSync(path.join(BASE, 'cwd-'));
-    const text = await run({ CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: data }, elsewhere);
+    const text = await run({ CLAUDE_PLUGIN_ROOT: pluginRoot, CLAUDE_PLUGIN_DATA: data }, elsewhere);
     expect(text).toContain('Probe');
     expect(existsSync(path.join(data, 'memory.db'))).toBe(true);
     expect(existsSync(path.join(elsewhere, 'memory.db'))).toBe(false);
@@ -126,9 +128,9 @@ describe('the plugin server finds its store when Claude Code expands .mcp.json',
   it('does not write into the plugin root', async () => {
     const data = path.join(BASE, 'data2');
     mkdirSync(data, { recursive: true });
-    const before = existsSync(path.join(root, 'memory.db')) ? readFileSync(path.join(root, 'memory.db')).length : -1;
-    await run({ CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: data }, BASE);
-    const after = existsSync(path.join(root, 'memory.db')) ? readFileSync(path.join(root, 'memory.db')).length : -1;
+    const before = existsSync(path.join(pluginRoot, 'memory.db')) ? readFileSync(path.join(pluginRoot, 'memory.db')).length : -1;
+    await run({ CLAUDE_PLUGIN_ROOT: pluginRoot, CLAUDE_PLUGIN_DATA: data }, BASE);
+    const after = existsSync(path.join(pluginRoot, 'memory.db')) ? readFileSync(path.join(pluginRoot, 'memory.db')).length : -1;
     expect(after).toBe(before);
   }, 40_000);
 });

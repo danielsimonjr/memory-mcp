@@ -7,7 +7,7 @@ description: "Playbook for the memory-mcp knowledge-graph server (sqlite-backed 
 
 A judgment layer over the `memory-mcp` server's knowledge-graph tools — entity/relation/observation CRUD, search, tagging, importance scoring, and graph maintenance, backed by sqlite (or JSONL). This skill adds no tools of its own: every action below is one of the server's existing MCP tools, called with the plugin-prefixed name `mcp__plugin_memory-mcp_memory-mcp__<tool>`. Its job is to steer you toward the right operation for a given intent — search before create, tag and score for retrieval later, maintain the graph periodically — rather than reinvent memory management ad hoc.
 
-**Skill root**: this skill ships inside the `memory-mcp` plugin (repo `danielsimonjr/memory-mcp`, `skills/memory/`). Slash trigger: `/memory`.
+**Skill root**: this skill ships inside the `memory-mcp` plugin (repo `danielsimonjr/memory-mcp`, `plugin/skills/memory/`). Slash trigger: `/memory`.
 
 ## When to use / not
 

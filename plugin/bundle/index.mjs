@@ -105636,7 +105636,7 @@ async function handleToolCall(name, args, ctx) {
 
 // src/server/MCPServer.ts
 var require2 = createRequire2(import.meta.url);
-var version2 = true ? "14.1.1" : require2("../../package.json").version;
+var version2 = true ? "14.1.2" : require2("../../package.json").version;
 var DEFAULT_CLOSE_GUARD_GRACE_MS = 1e3;
 async function closeContext(ctx, timeoutMs, graceMs = DEFAULT_CLOSE_GUARD_GRACE_MS) {
   let timer;

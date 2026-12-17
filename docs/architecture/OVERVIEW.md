@@ -105,9 +105,7 @@ The other top-level folders hold no engine code:
 | `tests/` | The test suite |
 | `tools/` | Three helper programs: chunking, context compression, and the migration from JSONL to SQLite |
 | `scripts/` | The bundle build, the bundle version check, the pack list check and the publish version guard |
-| `bundle/` | The committed plugin bundle `index.mjs` |
-| `skills/` | The `memory` skill |
-| `.claude-plugin/` | The plugin manifest |
+| `plugin/` | Everything that the plugin installs: the manifest (`.claude-plugin/`), `.mcp.json`, the committed bundle `bundle/index.mjs` and the `memory` skill. The folder holds no `package.json` and no lockfile, so Claude Code runs no package install |
 | `.claude/` | Slash commands and settings for Claude Code |
 | `.github/` | The CI and release workflows, the Dependabot settings and the review policies |
 | `docs/` | The architecture documents and the guides |
@@ -179,8 +177,8 @@ The claims below and the generated reports in this directory come from `repo-too
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 91 | repo-tools map (whole repository) |
-| totalLinesOfCode | 27691 | repo-tools map (whole repository) |
+| totalSourceFiles | 92 | repo-tools map (whole repository) |
+| totalLinesOfCode | 27797 | repo-tools map (whole repository) |
 | totalExports | 105 | repo-tools map (whole repository) |
 | entryRoots | 2 | repo-tools map (whole repository) |
 | reachableFiles | 7 | repo-tools map (whole repository) |

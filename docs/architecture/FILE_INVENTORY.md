@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 91
+**Total files**: 92
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 2 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 0 | A `src`-area file that only a test reaches. |
 | `orphan` | 0 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 72 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 73 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 11 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 1 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **91** | |
+| **Total** | **92** | |
 
 ## Per-area counts
 
@@ -31,23 +31,23 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 1 |
 | `src` | 7 |
-| `tests` | 72 |
+| `tests` | 73 |
 | `tools` | 11 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 84 |
+| `(root)` | 85 |
 | `@danielsimonjr/memory-mcp` | 7 |
 
 ## All files
 
 | File | Package | Area | Disposition | Lines |
 | --- | --- | --- | --- | --: |
-| `scripts/build-bundle.mjs` | (root) | tools | tool | 54 |
-| `scripts/check-bundle-content.mjs` | (root) | tools | tool | 172 |
-| `scripts/check-bundle-version.mjs` | (root) | tools | tool | 230 |
+| `scripts/build-bundle.mjs` | (root) | tools | tool | 55 |
+| `scripts/check-bundle-content.mjs` | (root) | tools | tool | 174 |
+| `scripts/check-bundle-version.mjs` | (root) | tools | tool | 237 |
 | `scripts/check-pack-list.mjs` | (root) | tools | tool | 197 |
 | `scripts/clean.mjs` | (root) | tools | tool | 7 |
 | `scripts/publish-version-guard.mjs` | (root) | tools | tool | 207 |
@@ -117,10 +117,11 @@ This report lists each source file that the map census finds, with a disposition
 | `tests/unit/api-docs/doc.ts` | (root) | tests | test | 127 |
 | `tests/unit/api-docs/shape.ts` | (root) | tests | test | 55 |
 | `tests/unit/api-docs/types.ts` | (root) | tests | test | 178 |
-| `tests/unit/mcp-json.test.ts` | (root) | tests | test | 134 |
+| `tests/unit/mcp-json.test.ts` | (root) | tests | test | 136 |
+| `tests/unit/plugin-layout.test.ts` | (root) | tests | test | 61 |
 | `tests/unit/response-compressor.test.ts` | (root) | tests | test | 186 |
-| `tests/unit/scripts/check-bundle-content.test.ts` | (root) | tests | test | 116 |
-| `tests/unit/scripts/check-bundle-version.test.ts` | (root) | tests | test | 191 |
+| `tests/unit/scripts/check-bundle-content.test.ts` | (root) | tests | test | 122 |
+| `tests/unit/scripts/check-bundle-version.test.ts` | (root) | tests | test | 218 |
 | `tests/unit/scripts/check-pack-list.test.ts` | (root) | tests | test | 188 |
 | `tests/unit/scripts/publish-version-guard.test.ts` | (root) | tests | test | 187 |
 | `tests/unit/server/close-context.test.ts` | (root) | tests | test | 123 |

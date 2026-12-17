@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,8 @@ import {
 } from '../../../scripts/check-bundle-version.mjs';
 
 // scripts/check-bundle-version.mjs runs the bundle that `.mcp.json` starts and compares the version
-// that it reports with package.json and .claude-plugin/plugin.json. The plugin runs bundle/index.mjs,
+// that it reports with package.json and .claude-plugin/plugin.json. The plugin runs bundle/index.mjs
+// of the plugin folder (the root, or the folder that --plugin-root names),
 // not dist/. A committed bundle that nobody rebuilt keeps reporting an old version under a newer
 // release label. The bundle of 12.9.0 reported 12.8.2 and held none of the fixes of 12.9.0.
 const script = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'scripts', 'check-bundle-version.mjs');
@@ -162,6 +163,32 @@ describe('with a stand-in server', () => {
     it('exits 1 when plugin.json is not at the package version', () => {
       const root = fixture({ pkg: '2.0.0', plugin: '1.9.0' });
       const result = run(root, { STUB_VERSION: '2.0.0' });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('plugin.json');
+    });
+
+    // A repository can ship its plugin from a subfolder. The plugin root is then that folder, and it holds no package.json.
+    const moveToPluginFolder = (root: string): void => {
+      const sub = join(root, 'plugin');
+      mkdirSync(sub);
+      for (const name of ['bundle', '.mcp.json', '.claude-plugin']) renameSync(join(root, name), join(sub, name));
+    };
+
+    it('reads .mcp.json and plugin.json from the folder that --plugin-root names', () => {
+      const root = fixture({ pkg: '2.0.0', plugin: '2.0.0' });
+      moveToPluginFolder(root);
+      const result = run(root, { STUB_VERSION: '2.0.0' }, ['--plugin-root', 'plugin']);
+      expect(result.stderr).toBe('');
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain('plugin.json');
+      // Without the flag the check looks for .mcp.json at the root and does not find it.
+      expect(run(root, { STUB_VERSION: '2.0.0' }).status).toBe(1);
+    });
+
+    it('exits 1 when plugin.json in the --plugin-root folder is not at the package version', () => {
+      const root = fixture({ pkg: '2.0.0', plugin: '1.9.0' });
+      moveToPluginFolder(root);
+      const result = run(root, { STUB_VERSION: '2.0.0' }, ['--plugin-root', 'plugin']);
       expect(result.status).toBe(1);
       expect(result.stderr).toContain('plugin.json');
     });
