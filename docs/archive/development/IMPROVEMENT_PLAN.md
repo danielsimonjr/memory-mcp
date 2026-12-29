@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 35740df9 (hierarchical nesting), f57ea6f2 (compression), 97a5eeed (archiving); header records ALL FEATURES COMPLETE).
+
 # Memory MCP Improvement Plan
 ## Comprehensive Roadmap for Advanced Features
 

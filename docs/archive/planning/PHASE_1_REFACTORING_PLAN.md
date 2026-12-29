@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: dd47c89f (all Phase 1 tasks marked completed)).
+
 # Phase 1 Refactoring Plan: Performance & Architecture Fixes
 
 **Created**: 2025-12-29
@@ -10,7 +12,7 @@
 
 ## Executive Summary
 
-This plan addresses critical performance and architectural issues identified in the [Comprehensive Codebase Review](../analysis/Comprehensive_Codebase_Review.md). The codebase suffers from:
+This plan addresses critical performance and architectural issues identified in the [Comprehensive Codebase Review](../../analysis/Comprehensive_Codebase_Review.md). The codebase suffers from:
 
 1. **O(n) deep copying** on every read operation
 2. **Full file rewrite** on every mutation (write amplification)

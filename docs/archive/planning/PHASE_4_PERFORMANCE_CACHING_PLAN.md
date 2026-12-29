@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 08be5d3d, 0652aa02 (Sprints 1-12 implemented), 07d09142).
+
 # Phase 4: Performance Caching & Graph Algorithms Plan
 
 **Created**: 2026-01-03

@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 520a2fa2 (v9.3.0 Phase 6 complete)).
+
 # Phase 6: Performance Optimization Plan
 
 **Created**: 2026-01-03
@@ -11,7 +13,7 @@
 
 ## Executive Summary
 
-This plan implements the "Quick Wins" performance optimizations identified in the [Future Features Roadmap](../roadmap/FUTURE_FEATURES.md). These are low-risk, high-impact changes that improve bulk operation performance by converting O(n²) algorithms to O(n).
+This plan implements the "Quick Wins" performance optimizations identified in the [Future Features Roadmap](../../roadmap/FUTURE_FEATURES.md). These are low-risk, high-impact changes that improve bulk operation performance by converting O(n²) algorithms to O(n).
 
 ### Key Optimizations
 

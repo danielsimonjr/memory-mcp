@@ -1,5 +1,7 @@
 # Context/Token Optimization Refactoring Plan
 
+> **Status note (2026-12-28 sweep):** the premise (45 source files, a 907-line MCPServer) predates the Phase 13 extraction (`7e38b47b`). `src/` now holds 7 files. Completed items are struck with their evidence; open items are revised to the current tree.
+
 ## Executive Summary
 
 This document outlines a comprehensive refactoring strategy to **reduce context/token usage** in the memory-mcp codebase. The focus is on lazy loading, eliminating redundancy, reducing verbosity, and applying optimizations that minimize the cognitive and computational load when AI assistants interact with this codebase.
@@ -777,7 +779,7 @@ export * from './SearchFilterChain.js';
 ```
 
 **Verification for Sprint 2:**
-1. Run all search tests: `npx vitest run src/memory/__tests__/unit/search/`
+1. Run all search tests: `bunx vitest run tests/e2e/tools/handler-smoke.test.ts`
 2. Run integration tests
 3. Verify search results are identical before/after refactoring
 
@@ -1067,9 +1069,9 @@ export type ToolArgs =
 
 ---
 
-### Task 3.7: Add Tool Handler Tests
+### ~~Task 3.7: Add Tool Handler Tests~~ (done, `tests/e2e/tools/handler-smoke.test.ts`)
 
-**File:** `src/memory/__tests__/unit/server/toolHandlers.test.ts`
+**File:** `tests/e2e/tools/handler-smoke.test.ts` (the suite that shipped)
 
 Create unit tests for the extracted tool handlers to ensure correct behavior after refactoring.
 
@@ -1648,7 +1650,7 @@ export class PerfMonitor {
 
 ### Task 6.6: Document Performance Optimizations
 
-**File:** `docs/development/PERFORMANCE.md`
+**File:** `docs/development/PERFORMANCE.md` (never created — the shipped record is `docs/roadmap/PERFORMANCE_AND_CAPABILITIES.md`)
 
 Document all caching strategies, lazy loading patterns, and batch operation usage.
 
@@ -1688,56 +1690,56 @@ Document all caching strategies, lazy loading patterns, and batch operation usag
 ## Implementation Checklist
 
 ### Sprint 1: Core Utility Extraction ✅ COMPLETED (2025-11-26)
-- [x] Task 1.1: Create responseFormatter.ts
-- [x] Task 1.2: Create tagUtils.ts
-- [x] Task 1.3: Create entityUtils.ts
-- [x] Task 1.4: Create validationHelper.ts
-- [x] Task 1.5: Create paginationUtils.ts
-- [x] Task 1.6: Create filterUtils.ts
-- [x] Task 1.7: Update utils barrel export
-- [x] BONUS: Updated MCPServer.ts to use formatters (41 patterns replaced)
+- ~~[x] Task 1.1: Create responseFormatter.ts~~ (done, be71678f)
+- ~~[x] Task 1.2: Create tagUtils.ts~~ (done, be71678f)
+- ~~[x] Task 1.3: Create entityUtils.ts~~ (done, be71678f)
+- ~~[x] Task 1.4: Create validationHelper.ts~~ (done, be71678f)
+- ~~[x] Task 1.5: Create paginationUtils.ts~~ (done, be71678f)
+- ~~[x] Task 1.6: Create filterUtils.ts~~ (done, be71678f)
+- ~~[x] Task 1.7: Update utils barrel export~~ (done, be71678f)
+- ~~[x] BONUS: Updated MCPServer.ts to use formatters (41 patterns replaced)~~ (done, be71678f)
 
 ### Sprint 2: Search Module Consolidation ✅ COMPLETED (2025-11-26)
-- [x] Task 2.1: Create SearchFilterChain.ts
-- [x] Task 2.2: Refactor BasicSearch
-- [x] Task 2.3: Refactor BooleanSearch
-- [x] Task 2.4: Refactor FuzzySearch
-- [x] Task 2.5: Refactor RankedSearch
-- [x] Task 2.6: Update search barrel export
+- ~~[x] Task 2.1: Create SearchFilterChain.ts~~ (done, f2ce9ad8)
+- ~~[x] Task 2.2: Refactor BasicSearch~~ (done, f2ce9ad8)
+- ~~[x] Task 2.3: Refactor BooleanSearch~~ (done, f2ce9ad8)
+- ~~[x] Task 2.4: Refactor FuzzySearch~~ (done, f2ce9ad8)
+- ~~[x] Task 2.5: Refactor RankedSearch~~ (done, f2ce9ad8)
+- ~~[x] Task 2.6: Update search barrel export~~ (done, f2ce9ad8)
 
 ### Sprint 3: MCPServer Optimization ✅ COMPLETE
-- [x] Task 3.1: Extract toolDefinitions.ts
-- [x] Task 3.2: Create toolHandlers.ts
-- [x] Task 3.3: Refactor MCPServer.ts (907 → 67 lines, 92.6% reduction!)
-- [ ] Task 3.4: Split handlers by domain (optional - deferred)
-- [ ] Task 3.5: Split tools by domain (optional - deferred)
+- ~~[x] Task 3.1: Extract toolDefinitions.ts~~ (done, 67f2eeeb)
+- ~~[x] Task 3.2: Create toolHandlers.ts~~ (done, 67f2eeeb)
+- ~~[x] Task 3.3: Refactor MCPServer.ts (907 → 67 lines, 92.6% reduction!)~~ (done, 67f2eeeb)
+- [ ] Task 3.4: Split handlers by domain (open — `src/server/toolHandlers.ts` is 3875 lines)
+- [ ] Task 3.5: Split tools by domain (open — `src/server/toolDefinitions.ts` is 3754 lines)
 - [ ] Task 3.6: Add type safety
-- [ ] Task 3.7: Add handler tests
-- [ ] Task 3.8: Update server barrel export
+- ~~[ ] Task 3.7: Add handler tests~~ (done, `tests/e2e/tools/handler-smoke.test.ts` and the per-category e2e suite)
+- ~~[ ] Task 3.8: Update server barrel export~~ (done, `src/index.ts` re-exports ManagerContext and the public types)
 
 ### Sprint 4: Manager Class Optimization ✅ COMPLETE (Core Tasks)
-- [ ] Task 4.1: Extract TagOperationsMixin (optional - deferred)
-- [ ] Task 4.2: Refactor EntityManager (optional - deferred)
-- [x] Task 4.3: Implement lazy initialization (10 managers now lazy-loaded via getters)
-- [ ] Task 4.4: Extract transaction handlers (optional - deferred)
-- [x] Task 4.5: Consolidate SIMILARITY_WEIGHTS (removed duplicate from CompressionManager)
-- [ ] Task 4.6: Create format-specific exporters (optional - deferred)
-- [ ] Task 4.7: Refactor ExportManager (optional - deferred)
+- ~~[ ] Task 4.1: Extract TagOperationsMixin (optional - deferred)~~ (closed here — the manager code moved to @danielsimonjr/memoryjs, 7e38b47b)
+- ~~[ ] Task 4.2: Refactor EntityManager (optional - deferred)~~ (closed here — the manager code moved to @danielsimonjr/memoryjs, 7e38b47b)
+- ~~[x] Task 4.3: Implement lazy initialization (10 managers now lazy-loaded via getters)~~ (done, f2ce9ad8)
+- ~~[ ] Task 4.4: Extract transaction handlers (optional - deferred)~~ (closed here — the manager code moved to @danielsimonjr/memoryjs, 7e38b47b)
+- ~~[x] Task 4.5: Consolidate SIMILARITY_WEIGHTS (removed duplicate from CompressionManager)~~ (done, f2ce9ad8)
+- ~~[ ] Task 4.6: Create format-specific exporters (optional - deferred)~~ (closed here — the manager code moved to @danielsimonjr/memoryjs, 7e38b47b)
+- ~~[ ] Task 4.7: Refactor ExportManager (optional - deferred)~~ (closed here — the manager code moved to @danielsimonjr/memoryjs, 7e38b47b)
 
 ### Sprint 5: Type & Import Optimization ✅ COMPLETE (Core Tasks)
-- [x] Task 5.1: Consolidate type re-exports (already done)
-- [ ] Task 5.2: Create common imports file (optional - deferred)
-- [ ] Task 5.3: Reduce import verbosity (optional - deferred)
+- ~~[x] Task 5.1: Consolidate type re-exports (already done)~~ (done, f2ce9ad8)
+- ~~[ ] Task 5.2: Create common imports file (optional - deferred)~~ (closed here — the multi-file src tree it targeted no longer exists, 7e38b47b)
+- ~~[ ] Task 5.3: Reduce import verbosity (optional - deferred)~~ (closed here — the multi-file src tree it targeted no longer exists, 7e38b47b)
 - [ ] Task 5.4: Add JSDoc documentation (optional - deferred)
-- [x] Task 5.5: Update package exports map (enables tree-shaking)
+- ~~[x] Task 5.5: Update package exports map (enables tree-shaking)~~ (done, f2ce9ad8)
 
 ### Sprint 6: Caching & Lazy Loading ✅ COMPLETE (Already Implemented)
-- [x] Task 6.1: Implement graph cache (GraphStorage has write-through cache)
-- [ ] Task 6.2: Add entity index (optional - deferred)
-- [x] Task 6.3: Implement lazy TF-IDF (TFIDFIndexManager exists)
-- [x] Task 6.4: Add batch operations (TransactionManager handles this)
+- ~~[x] Task 6.1: Implement graph cache (GraphStorage has write-through cache)~~ (done, f2ce9ad8)
+- ~~[ ] Task 6.2: Add entity index (optional - deferred)~~ (closed here — the NameIndex lives in @danielsimonjr/memoryjs, 7e38b47b)
+- ~~[x] Task 6.3: Implement lazy TF-IDF (TFIDFIndexManager exists)~~ (done, f2ce9ad8)
+- ~~[x] Task 6.4: Add batch operations (TransactionManager handles this)~~ (done, f2ce9ad8)
 - [ ] Task 6.5: Add performance monitoring (optional - deferred)
-- [ ] Task 6.6: Document optimizations (optional - deferred)
+- [ ] Task 6.6: Document optimizations (optional - deferred — the planned file `docs/development/PERFORMANCE.md` was never created; shipped work is graded in `docs/roadmap/PERFORMANCE_AND_CAPABILITIES.md`)
 
 ---
 

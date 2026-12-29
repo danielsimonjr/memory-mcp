@@ -1,7 +1,7 @@
 # Future Features Roadmap
 
-**Current Version:** 12.2.0
-**Target Version:** 13.0.0 (post-v12.2.0)
+**Current Version:** 14.1.2
+**Target Version:** — (13.0.0 shipped; see CHANGELOG.md)
 
 ---
 
@@ -14,6 +14,8 @@
 | 8 | Semantic Compression | ✅ **SHIPPED** | `src/features/ObservationNormalizer.ts` + `KeywordExtractor.ts` + tool `normalize_observations` |
 | 9 | Adaptive Query Intelligence | ✅ **SHIPPED** | `src/search/QueryCostEstimator.ts` + tool `search_auto` |
 | 10 | Persistent Vector Storage | ⚠️ **PARTIAL** | `src/search/QuantizedVectorStore.ts` shipped (vector quantization); HNSW indexing NOT implemented |
+
+> **Path note (2026-12-28):** since the Phase 13 extraction (`7e38b47b`), files under `src/search/`, `src/core/`, `src/features/`, `src/utils/` and `src/workers/` live in [`@danielsimonjr/memoryjs`](https://github.com/danielsimonjr/memoryjs). `src/server/` paths name this repository.
 
 **All 5 originally-proposed new MCP tools have shipped** through v12.2.0. The version-roadmap table at the bottom of this document (showing v10.0–v12.0 staging) is **historical** — actual delivery happened across v9.8.3 → v12.2.0 in different phases than originally planned.
 
@@ -91,7 +93,7 @@ Transform memory-mcp from a knowledge graph storage system into an **intelligent
 | **Observation Index** | ✅ Inverted index | `src/utils/indexes.ts` |
 | **Worker Pool** | ✅ Parallel fuzzy | `src/workers/` |
 | **Streaming Export** | ✅ Large graphs | `src/features/StreamingExporter.ts` |
-| **55 MCP Tools** | ✅ Complete | `src/server/toolDefinitions.ts` |
+| **243 MCP Tools** | ✅ Complete | `src/server/toolDefinitions.ts` |
 
 ---
 
@@ -868,16 +870,15 @@ All five proposed MCP tools shipped on or before v12.2.0. The version assignment
 ### Feature Test Suite
 
 ```bash
-# Run feature tests
-npm test -- tests/features/
-
-# Run specific feature tests
-npx vitest run tests/features/hybrid-search.test.ts
-npx vitest run tests/features/query-analyzer.test.ts
-npx vitest run tests/features/observation-normalizer.test.ts
+# Handler-level tests (tests/features/ no longer exists)
+bunx vitest run tests/e2e/tools/handler-smoke.test.ts
+bunx vitest run tests/integration/server.test.ts
 ```
 
 ### Feature Validation Checklist
+
+The five tools ship and have handler-level coverage (`tests/e2e/tools/handler-smoke.test.ts`,
+`tests/integration/server.test.ts`). The behavioural checks below have no dedicated test yet, so the boxes stay open.
 
 - [ ] **hybrid_search**: Returns results from all three layers with correct score aggregation
 - [ ] **smart_search**: Correctly decomposes multi-hop queries

@@ -85,11 +85,11 @@
     "docs/reports/PHASE_6_BASELINE_METRICS.md",
     "package.json",
     "CHANGELOG.md",
-    "docs/planning/PHASE_6_INDEX.json",
-    "docs/planning/PHASE_6_SPRINT_1_TODO.json",
-    "docs/planning/PHASE_6_SPRINT_2_TODO.json",
-    "docs/planning/PHASE_6_SPRINT_3_TODO.json",
-    "docs/planning/PHASE_6_SPRINT_4_TODO.json"
+    "docs/archive/planning/PHASE_6_INDEX.json",
+    "docs/archive/planning/PHASE_6_SPRINT_1_TODO.json",
+    "docs/archive/planning/PHASE_6_SPRINT_2_TODO.json",
+    "docs/archive/planning/PHASE_6_SPRINT_3_TODO.json",
+    "docs/archive/planning/PHASE_6_SPRINT_4_TODO.json"
   ],
   "riskAssessment": [
     { "risk": "Breaking existing behavior", "probability": "Low", "impact": "High", "mitigation": "Comprehensive tests exist (2109 tests)" },

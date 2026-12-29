@@ -119,7 +119,7 @@
       "status": "completed",
       "estimatedHours": 0.25,
       "agent": "haiku",
-      "files": ["package.json", "CHANGELOG.md", "docs/planning/PHASE_6_INDEX.json"],
+      "files": ["package.json", "CHANGELOG.md", "docs/archive/planning/PHASE_6_INDEX.json"],
       "testCategories": [],
       "implementation": {
         "versionBump": "9.2.1 -> 9.3.0",
@@ -158,7 +158,7 @@
     "docs/reports/PHASE_6_BASELINE_METRICS.md",
     "package.json",
     "CHANGELOG.md",
-    "docs/planning/PHASE_6_INDEX.json"
+    "docs/archive/planning/PHASE_6_INDEX.json"
   ],
   "filesCreated": [],
   "totalNewTests": 0,

@@ -11,10 +11,10 @@
 
 This implementation plan addresses the 30 pending recommendations from CODE_REVIEW.md, organized into manageable 10-item sprints. We've already completed 7 critical improvements in v0.11.0-v0.11.6 (security, validation, caching, backups, transactions).
 
-**Progress:**
-- ✅ **Completed:** 7 critical items (23%)
-- 🔄 **Remaining:** 30 items (77%)
-- **Total Effort:** ~1,368-2,040 hours (estimated)
+**Progress (checked 2026-12-28 against git):**
+- Sprints 1-4: complete — evidence per sprint is in the Sprint Completion Checklist below.
+- Sprint 5: partly complete; tasks 5.4 and 5.5 shipped in v12.2.0 (`d9320dab`). The rest stays open.
+- **Total Effort:** ~1,368-2,040 hours (estimated at plan time)
 
 **Sprint Structure:**
 - **Sprint 1:** Quick wins & code quality (P0/P1 simple tasks)
@@ -76,7 +76,7 @@ This implementation plan addresses the 30 pending recommendations from CODE_REVI
 
 ---
 
-## Sprint 1: Quick Wins & Code Quality
+## ~~Sprint 1: Quick Wins & Code Quality~~ (done, v0.11.0-v0.11.6)
 
 **Duration:** 1-2 weeks
 **Total Effort:** 19-31 hours
@@ -542,7 +542,7 @@ npm install --save-dev eslint @typescript-eslint/parser @typescript-eslint/eslin
 
 ---
 
-## Sprint 2: Testing & Documentation
+## ~~Sprint 2: Testing & Documentation~~ (done, 20a14fe2 — Phase 2 test plan)
 
 **Duration:** 2-3 weeks
 **Total Effort:** 96-168 hours
@@ -886,7 +886,7 @@ npx typedoc
 
 ---
 
-## Sprint 3: Performance Improvements
+## ~~Sprint 3: Performance Improvements~~ (done, 08be5d3d + 520a2fa2)
 
 **Duration:** 2-3 weeks
 **Total Effort:** 96-144 hours
@@ -1290,7 +1290,7 @@ function validateQueryComplexity(ast: QueryNode): void {
 
 ---
 
-## Sprint 4: Architecture Refactoring
+## ~~Sprint 4: Architecture Refactoring~~ (done, 6bf37e18 + 7e38b47b)
 
 **Duration:** 4-6 weeks
 **Total Effort:** 280-440 hours
@@ -1801,7 +1801,7 @@ export const logger = winston.createLogger({
 
 ---
 
-## Sprint 5: Advanced Features
+## Sprint 5: Advanced Features (partly done — 5.4, 5.5 struck below)
 
 **Duration:** 3-4 weeks
 **Total Effort:** 200-320 hours
@@ -1829,14 +1829,14 @@ export const logger = winston.createLogger({
 
 ---
 
-### Task 5.4: Authentication & Authorization 🔐
+### ~~Task 5.4: Authentication & Authorization 🔐~~ (done, Phase 15 RBAC + governance audit log, d9320dab)
 **Priority:** P2 | **Effort:** 80-120 hours | **Complexity:** Very Complex
 
 **Implementation:** Auth layer, RBAC, audit logging, operation permissions
 
 ---
 
-### Task 5.5: Additional Export Formats 📤
+### ~~Task 5.5: Additional Export Formats 📤~~ (done, W3C Turtle / RDF-XML / JSON-LD export in v12.2.0, d9320dab)
 **Priority:** P3 | **Effort:** 24-32 hours | **Complexity:** Moderate
 
 **Implementation:** RDF, Turtle, N-Triples, JSON-LD
@@ -1878,36 +1878,36 @@ export const logger = winston.createLogger({
 
 ### Sprint Completion Checklist
 
-**Sprint 1: Quick Wins** ⬜
-- [ ] Task 1.1: Console logging ✅
-- [ ] Task 1.2: Deprecated deps ✅
-- [ ] Task 1.3: Magic numbers ✅
-- [ ] Task 1.4: Build script ✅
-- [ ] Task 1.5: JSDoc ✅
-- [ ] Task 1.6: Search limits ✅
-- [ ] Task 1.7: Path validation ✅
-- [ ] Task 1.8: Replace any ✅
-- [ ] Task 1.9: ESLint setup ✅
-- [ ] Task 1.10: CHANGELOG ✅
+**Sprint 1: Quick Wins** ~~⬜~~ ✅ (done, v0.11.0-v0.11.6)
+- ~~[ ] Task 1.1: Console logging ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.2: Deprecated deps ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.3: Magic numbers ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.4: Build script ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.5: JSDoc ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.6: Search limits ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.7: Path validation ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.8: Replace any ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.9: ESLint setup ✅~~ (done, v0.11.x)
+- ~~[ ] Task 1.10: CHANGELOG ✅~~ (done, v0.11.x)
 
-**Sprint 2: Testing** ⬜
-- [ ] 10 tasks (testing & documentation)
+**Sprint 2: Testing** ~~⬜~~ ✅ (done, 20a14fe2 — Phase 2 test plan; 67 test files, 1738 tests today)
+- ~~[ ] 10 tasks (testing & documentation)~~ (done, 20a14fe2)
 
-**Sprint 3: Performance** ⬜
-- [ ] 10 tasks (optimization)
+**Sprint 3: Performance** ~~⬜~~ ✅ (done, 08be5d3d + 520a2fa2 — caching and performance phases)
+- ~~[ ] 10 tasks (optimization)~~ (done, 08be5d3d, 520a2fa2)
 
-**Sprint 4: Architecture** ⬜
-- [ ] 10 tasks (refactoring)
+**Sprint 4: Architecture** ~~⬜~~ ✅ (done, 6bf37e18 + 7e38b47b — index.ts modularized, then extracted to memoryjs)
+- ~~[ ] 10 tasks (refactoring)~~ (done, 6bf37e18, 7e38b47b)
 
-**Sprint 5: Advanced** ⬜
-- [ ] 10 tasks (features)
+**Sprint 5: Advanced** ⬜ (partly done)
+- [ ] 10 tasks (features) — 5.4 (RBAC + audit) and 5.5 (W3C export formats) shipped in v12.2.0 (`d9320dab`); 5.1, 5.2, 5.3 and 5.6-5.10 remain open
 
 ---
 
 ## Metrics & Goals
 
 ### Test Coverage Targets
-- **Current:** 9.61% overall
+- **At plan time:** 9.61% overall (today: 67 test files, 1738 passing tests)
 - **Sprint 1:** No change (code quality only)
 - **Sprint 2:** 80%+ overall
 - **Sprint 3:** Maintain 80%+
@@ -1924,7 +1924,7 @@ export const logger = winston.createLogger({
 - **TypeScript strict mode:** Enabled
 - **ESLint errors:** 0
 - **No `any` types:** Achieved
-- **Lines of code in index.ts:** <200 (from 4,188)
+- **Lines of code in index.ts:** <200 (from 4,188) — met, then made moot: the Phase 13 extraction (7e38b47b) left index.ts at 150 lines of entry-point code
 
 ---
 
@@ -1939,5 +1939,5 @@ export const logger = winston.createLogger({
 
 ---
 
-**Plan Status:** Active
-**Next Review:** After Sprint 1 completion
+**Plan Status:** Partly completed — sprints 1-4 done, sprint 5 open
+**Remaining work:** Sprint 5 tasks 5.1, 5.2, 5.3, 5.6-5.10, and the Future Roadmap (P3) section

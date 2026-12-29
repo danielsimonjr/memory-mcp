@@ -1,7 +1,7 @@
 # Performance & Optimization Roadmap
 
-**Current Version:** 12.5.0
-**Target Version:** 13.0.0
+**Current Version:** 14.1.2
+**Target Version:** — (13.0.0 shipped; see CHANGELOG.md)
 
 **v12.3.0–12.3.1 update (Phase 16):** 53 new MCP tool surfaces for the v2.1.x
 memoryjs additions — Tool Affordance + Observer (11), Heuristic Guidelines (10),
@@ -30,6 +30,8 @@ This document defines the performance optimization roadmap for memory-mcp. All c
 | Memory (10k entities) | 150MB | 75MB | 2x |
 | Concurrent throughput | 20 qps | 100 qps | 5x |
 | Bulk entity creation (1000) | 2000ms | 500ms | 4x |
+
+> Baselines were measured at v9.8.3 and the targets were set for v12.0. The phase grading below records what shipped.
 
 **Benchmarks Inspiration** (SimpleMem research):
 | Metric | SimpleMem | Mem0 | Improvement |
@@ -81,6 +83,9 @@ All Phase 6-15 deliverables verified present in `@danielsimonjr/memoryjs` and su
 | **Phase 13** | New MCP tools for memoryjs v1.8.0 + v1.9.0 (project scoping, versioning, forget, profiles, temporal KG, ingestion, diary) | ✅ SHIPPED in **v12.1.0** | 12 tools — see [`CHANGELOG.md`](../../CHANGELOG.md) [12.1.0] |
 | **Phase 14** | Cognitive core, maintenance intelligence, decay/salience, multi-agent, observability (memoryjs v1.7.0) | ✅ SHIPPED (commit `bbe40ae6`; retroactively summarised in v12.2.0 CHANGELOG) | 31 tools — see Phase 14 section below |
 | **Phase 15** | memoryjs v1.14+ — bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model | ✅ SHIPPED in **v12.2.0** (2026-04-26) | 23 tools + extensions to `export_graph` / `create_entities` / `set_memory_visibility` |
+| **Phase 16** | memoryjs v2.1.0 surfaces — tool affordance + observer, heuristic guidelines, project context, decision rationale, exclusions, observation dedup, spell correction | ✅ SHIPPED in **v12.3.0** (94c457ea) | 53 tools |
+
+> **Path note (2026-12-28):** file paths in the Verification column are in [`@danielsimonjr/memoryjs`](https://github.com/danielsimonjr/memoryjs); the Phase 13 extraction (`7e38b47b`) moved them out of this repository.
 
 ### Current Performance Baseline (v9.8.3)
 
@@ -1859,17 +1864,17 @@ diary_read: async (ctx, args) => {
 
 ---
 
-### 13.8 Implementation Checklist
+### ~~13.8 Implementation Checklist~~ (done, v12.1.0 — CHANGELOG [12.1.0])
 
 **Pre-requisites:**
-- [ ] Update `package.json` dependency: `"@danielsimonjr/memoryjs": "^1.9.1"`
-- [ ] Run `npm install` to pull the new version
+- ~~[ ] Update `package.json` dependency: `"@danielsimonjr/memoryjs": "^1.9.1"`~~ (done, v12.1.0; the dependency is `^6.2.0` today)
+- ~~[ ] Run `npm install` to pull the new version~~ (done, v12.1.0)
 
 **For each tool (13 total):**
-- [ ] Add tool definition to `src/server/toolDefinitions.ts`
-- [ ] Add handler to `src/server/toolHandlers.ts`
-- [ ] Update tool count in file header comments (94 → 107)
-- [ ] Write integration test in `tests/`
+- ~~[ ] Add tool definition to `src/server/toolDefinitions.ts`~~ (done, v12.1.0)
+- ~~[ ] Add handler to `src/server/toolHandlers.ts`~~ (done, v12.1.0)
+- ~~[ ] Update tool count in file header comments (94 → 107)~~ (done, v12.1.0; the surface is 243 tools)
+- ~~[ ] Write integration test in `tests/`~~ (done, `tests/e2e/tools/`)
 
 **Tools by file location in toolDefinitions.ts:**
 | Category | Tools | Insert after |
@@ -1882,15 +1887,15 @@ diary_read: async (ctx, args) => {
 | Config | `set_project_scope` | end of file |
 
 **Verification:**
-- [ ] `npm run typecheck` passes
-- [ ] `npm test` passes
-- [ ] All 13 new tools appear in `mempalace_status` / tool listing
-- [ ] Test each tool via Claude Code MCP: `mcp__memory-mcp__list_projects`, etc.
+- ~~[ ] `npm run typecheck` passes~~ (done, v12.1.0)
+- ~~[ ] `npm test` passes~~ (done, v12.1.0)
+- ~~[ ] All 13 new tools appear in `mempalace_status` / tool listing~~ (done, v12.1.0 — the tools appear in the tools/list response; no tool named `mempalace_status` shipped)
+- ~~[ ] Test each tool via Claude Code MCP: `mcp__memory-mcp__list_projects`, etc.~~ (done, e2e tests in `tests/e2e/tools/`)
 
 **Version bump:**
-- [ ] Bump `memory-mcp` version to next minor (reflects new tool surface)
-- [ ] Update CHANGELOG.md with the 13 new tools
-- [ ] `npm publish`
+- ~~[ ] Bump `memory-mcp` version to next minor (reflects new tool surface)~~ (done, v12.1.0)
+- ~~[ ] Update CHANGELOG.md with the 13 new tools~~ (done, CHANGELOG [12.1.0])
+- ~~[ ] `npm publish`~~ (done — releases continue through 14.1.2)
 
 ---
 

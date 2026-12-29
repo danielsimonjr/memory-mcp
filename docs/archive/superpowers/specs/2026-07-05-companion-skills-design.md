@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 4782afec (memory companion skill shipped, 12.6.0); danielsimonjr/llm-providers-mcp 56bb10d (openai/gemini skills, 2.1.0)).
+
 # Companion Skills for memory-mcp + llm-providers-mcp — Design
 
 ## Goal

@@ -1,13 +1,13 @@
 # Memory MCP Development Workflow
 
-> Updated 2026-04-26 for v12.2.0. The previous version of this file referenced a pre-Phase-13 layout and a 15-tool count — both obsolete.
+> Updated 2026-12-28 for v14.1.2: 7 source files, 243 tools, 67 test files. Earlier versions described pre-Phase-13 layouts and obsolete tool counts.
 
 ## Repository Setup
 
 - **Repo**: `https://github.com/danielsimonjr/memory-mcp`
 - **npm package**: `@danielsimonjr/memory-mcp`
 - **Branch**: `main` (direct-to-master flow — no PR-only workflow enforced)
-- **Source layout** (v12.2.0): 5 TypeScript files in `src/` after the Phase 13 extraction; all core graph logic lives in [`@danielsimonjr/memoryjs`](https://github.com/danielsimonjr/memoryjs).
+- **Source layout** (v14.1.2): 7 TypeScript files in `src/` (the entry point plus `src/server/`); all core graph logic lives in [`@danielsimonjr/memoryjs`](https://github.com/danielsimonjr/memoryjs).
 
 ## Making Changes
 
@@ -25,9 +25,11 @@ SKIP_BENCHMARKS=1 bun run test
 |---|---|
 | `src/index.ts` | Entry point; constructs `ManagerContext` |
 | `src/server/MCPServer.ts` | MCP `Server` setup + `ListTools` / `CallTool` handlers |
-| `src/server/toolDefinitions.ts` | Array of 160 tool schemas |
+| `src/server/toolDefinitions.ts` | Array of 243 tool schemas |
 | `src/server/toolHandlers.ts` | Per-tool handler registry |
 | `src/server/responseCompressor.ts` | Auto-brotli for >256KB responses |
+| `src/server/validation.ts` | Schema validation for tool arguments |
+| `src/server/systemFields.ts` | Server-managed field lists that `create_entities` / `create_relations` refuse |
 
 ### 3. Test-driven development (TDD strict)
 
@@ -39,7 +41,7 @@ Per the project workflow:
 4. **Confirm RED** via `bunx vitest run <file>`.
 5. **Implement** until tests pass GREEN.
 6. **Run typecheck** — `bun run typecheck` must be clean (`tsc --noEmit --noUnusedLocals --noUnusedParameters --strict`).
-7. **Run full suite** — `SKIP_BENCHMARKS=1 bun run test`. All 665+ tests must pass.
+7. **Run full suite** — `SKIP_BENCHMARKS=1 bun run test`. All tests must pass (1738 passed, 4 skipped at the 14.1.1 gate).
 
 ### 4. Code review (mandatory, even for solo work)
 
@@ -53,7 +55,7 @@ Per the project workflow:
 
 ### 6. Update tracking
 
-- For phase work: flip checkboxes in any active phase plan in `docs/planning/`.
+- For open work: add a `TODO.md` row first; tick it on completion. Completed plans live in `docs/archive/`.
 - For doc-only updates: no tracking required.
 
 ### 7. Update CHANGELOG
@@ -70,7 +72,7 @@ type(scope): subject line under 70 chars
 Body paragraph explaining the why and what. Reference any related
 plan / issue / smoke-test finding.
 
-Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+Co-Authored-By: Claude Code <noreply@anthropic.com>
 EOF
 )"
 ```

@@ -254,7 +254,7 @@ Update your MCP settings file (if using Claude Desktop or other client):
     "memory": {
       "command": "node",
       "args": [
-        "/path/to/memory-mcp/src/memory/dist/index.js"
+        "/path/to/memory-mcp/dist/index.js"
       ]
     }
   }
@@ -651,7 +651,7 @@ npm run build
 **Cause:** MCP client not restarted or wrong path
 
 **Solution:**
-1. Verify build succeeded: `ls src/memory/dist/index.js`
+1. Verify build succeeded: `ls dist/index.js`
 2. Check MCP config points to correct path
 3. Completely quit and restart MCP client (not just reload)
 

@@ -40,7 +40,7 @@ bun run tools:build   # Build all standalone tools
 
 ## Architecture Overview
 
-This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **243 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 6 TypeScript source files — all core graph logic lives in memoryjs (currently `^6.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. A later release added `retrieve_context` (budgeted context retrieval), for 243. Latest: v14.1.2 (plugin), on memoryjs `^6.2.0`; `create_entities` and `create_relations` refuse client-sent system fields. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`. On memoryjs 6, `export_graph` refuses a restricted entity unless `includeRestricted: true`, `create_entities` refuses a repeated name, and every visibility write goes through `updateEntity`, which checks the window.
+This is an **MCP protocol wrapper** around the `@danielsimonjr/memoryjs` library, exposing **243 knowledge graph tools** via the Model Context Protocol. After the Phase 13 extraction, this repo contains only 7 TypeScript source files — all core graph logic lives in memoryjs (currently `^6.2.0`). Phase 15 (v12.2.0) added 23 tools surfacing memoryjs v1.14+ features (bitemporal validity, OCC, RBAC, procedural memory, active retrieval, causal reasoning, world model). Phase 16 (v12.3.0) added 53 tools surfacing memoryjs v2.1.0 — `do_not_remember` exclusions (5), decision rationale + ADR markdown dual-write (10), structured project context (12), heuristic guidelines (10), tool affordance + `ToolCallObserver` pipeline (11), observation dedup (2), spell correction (3). Releases after Phase 16 added 12 more tools — a small "active project scope" pair (v12.3.2 backport) and a v12.5.0 engineering/diagnostics category. v12.7.0 upgraded to memoryjs 3.0.0 and added 16 tools — event memory (5), reconstructive memory (3 + 2 snapshot persistence), relation consolidation (2), agent reflection (4) — plus v3 graph-channel/explain options on `hybrid_search`, bringing the total to 242. A later release added `retrieve_context` (budgeted context retrieval), for 243. Latest: v14.1.2 (plugin), on memoryjs `^6.2.0`; `create_entities` and `create_relations` refuse client-sent system fields. `loadGraph()` now returns a read-only borrowed view (deep-frozen outside production), REST 4xx bodies use fixed messages, API keys are project-scoped, and `RateLimiter` gained TTL/LRU bounds. None of those surfaces are reachable from this wrapper except `loadGraph()`, whose contract is pinned by `tests/unit/storage-readonly-contract.test.ts`. On memoryjs 6, `export_graph` refuses a restricted entity unless `includeRestricted: true`, `create_entities` refuses a repeated name, and every visibility write goes through `updateEntity`, which checks the window.
 
 **npm:** `@danielsimonjr/memory-mcp` | **Core lib:** `@danielsimonjr/memoryjs` (versions in package.json)
 
@@ -57,7 +57,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 └──────────────────────────┘        └──────────────────────────────────┘
 ```
 
-### Source Files (src/) — 6 files total
+### Source Files (src/) — 7 files total
 
 | File | Role |
 |------|------|
@@ -67,6 +67,7 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dependency)
 | `server/toolHandlers.ts` | Handler registry (`Record<string, ToolHandler>`). Each handler validates args with Zod schemas from memoryjs, calls the appropriate manager method, and returns formatted responses. Large-response tools are wrapped with `withCompression()`. |
 | `server/responseCompressor.ts` | Auto-compresses responses >256KB with brotli + base64 encoding. Uses `compress`/`decompress` from memoryjs. |
 | `server/validation.ts` | `validateWithSchema` for zod and memoryjs schemas. memoryjs 5 no longer accepts a zod schema in its own validator. |
+| `server/systemFields.ts` | The server-managed field lists that `create_entities` and `create_relations` refuse (`rejectSystemFields`). |
 
 ### Key Patterns
 
@@ -172,7 +173,7 @@ New categories (v1.8.0/v1.9.0/Phase 14/Phase 15/Phase 16/v12.3.2/v12.5.0, bold a
 
 ## Test Structure
 
-59 test files, 1337 tests, ~88% statement coverage (verified via `coverage/coverage-summary.json`: statements 87.65%, lines 88.61%, functions 87.83%, branches 77.56%). Core graph tests — and the bulk of coverage — live in the memoryjs package.
+67 test files, 1738 tests passing at the 14.1.1 release gate (4 skipped). A test run writes `coverage/coverage-summary.json` with the statement, line, function and branch percentages. Core graph tests — and the bulk of coverage — live in the memoryjs package.
 
 Tests are organized in three tiers:
 - **Unit** (`tests/unit/`): Isolated module tests (e.g., response compressor). The API.md Returns gate (`tests/unit/api-docs/`) compares each Returns block of `docs/architecture/API.md` with the return type of the handler.

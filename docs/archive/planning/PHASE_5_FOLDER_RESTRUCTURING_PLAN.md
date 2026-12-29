@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 07d3650f (v9.1.0 folder restructuring), 415d7633).
+
 # Phase 5: Folder Restructuring Plan
 
 **Version:** 8.57.0 → 8.58.0
