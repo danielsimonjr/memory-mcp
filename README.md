@@ -846,13 +846,15 @@ memory-mcp (this repo)              @danielsimonjr/memoryjs (npm dep)
 
 ```
 memory-mcp/
-├── src/                                    # Source (5 TypeScript files)
+├── src/                                    # Source (7 TypeScript files)
 │   ├── index.ts                            # Entry point: ManagerContext + start MCPServer; re-exports memoryjs types
 │   └── server/
 │       ├── MCPServer.ts                    # MCP Server setup, stdio transport, request handlers
 │       ├── toolDefinitions.ts              # 243 tool schemas (name, description, inputSchema)
 │       ├── toolHandlers.ts                 # Handler registry: validate args → call manager → format response
-│       └── responseCompressor.ts           # Brotli + base64 wrapper for >256KB payloads
+│       ├── responseCompressor.ts           # Brotli + base64 wrapper for >256KB payloads
+│       ├── validation.ts                   # Schema validation for tool arguments
+│       └── systemFields.ts                 # Server-managed fields that create_entities/create_relations refuse
 ├── tests/                                  # Test suite
 │   ├── unit/                               # Unit tests (response compressor, tool defs, validate-fact handler, API.md Returns gate)
 │   ├── integration/                        # MCP server lifecycle
@@ -861,11 +863,14 @@ memory-mcp/
 │   └── file-path.test.ts                   # Storage path resolution
 ├── dist/                                   # Compiled output (rebuilt on `npm install` via `prepare`)
 ├── docs/                                   # Documentation
+│   ├── README.md                           # Documentation index
 │   ├── architecture/                       # API.md, ARCHITECTURE.md, COMPONENTS.md, OVERVIEW.md, TEST_COVERAGE.md
 │   ├── guides/                             # HIERARCHY.md, COMPRESSION.md, ARCHIVING.md, QUERY_LANGUAGE.md
-│   ├── development/                        # WORKFLOW.md
+│   ├── development/                        # WORKFLOW.md + two partly completed plans
+│   ├── planning/                           # PHASE_2B client-side test plan (partly completed)
 │   ├── roadmap/                            # FUTURE_FEATURES.md, PERFORMANCE_AND_CAPABILITIES.md
-│   └── reports/                            # Historical sprint reports
+│   ├── analysis/ and reports/              # Historical reviews and sprint reports
+│   └── archive/                            # Completed plans and specs (archive/README.md)
 ├── tools/                                  # Standalone utilities (each builds independently)
 │   ├── chunking-for-files/                 # File splitting
 │   ├── compress-for-context/               # CTON compression
@@ -894,7 +899,7 @@ memory-mcp/
 
 ## Documentation
 
-Comprehensive documentation in `docs/`:
+Comprehensive documentation in `docs/` — start at the [documentation index](docs/README.md):
 
 **Architecture**
 - [API.md](docs/architecture/API.md) - Complete API documentation for all 243 tools

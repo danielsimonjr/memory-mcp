@@ -291,7 +291,7 @@ The codebase transformation is comprehensive and faithful to the original analys
 5. Migration tooling updated for new SQLite backend
 
 ### Remaining Opportunities:
-1. Phase 3 Brotli compression is planned but not yet implemented (documented in `docs/planning/brotli-compression-integration.md`)
+1. Phase 3 Brotli compression is planned but not yet implemented (documented in `docs/archive/planning/PHASE_3_REFACTORING_PLAN.md`; the work later shipped — see `4ab617d8`)
 2. Consider FTS5 for full-text search (as noted in original analysis)
 
 **Revised Rating: 8/10** — A well-architected, production-ready knowledge graph server.

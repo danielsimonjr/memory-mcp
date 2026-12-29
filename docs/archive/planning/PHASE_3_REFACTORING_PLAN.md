@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 4ab617d8 (marked completed) and PRs #90-#96).
+
 # Phase 3 Refactoring Plan: Brotli Compression Integration
 
 **Created**: 2026-01-01

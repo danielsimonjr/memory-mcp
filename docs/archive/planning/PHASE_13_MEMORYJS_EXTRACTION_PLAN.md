@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 7e38b47b (Phase 13 complete)).
+
 # MemoryJS Extraction Plan
 
 ## Project Refactoring: memory-mcp → memoryjs + memory-mcp

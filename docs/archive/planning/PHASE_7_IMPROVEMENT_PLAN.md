@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 3b0f544c (v9.4.0 Phase 7)).
+
 # Phase 7: Parallel Processing & Advanced I/O
 
 **Created**: 2026-01-03

@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: ed12ec76 (v9.6.0 Phase 9)).
+
 # Phase 9: Advanced Optimizations
 
 **Created**: 2026-01-04

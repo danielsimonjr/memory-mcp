@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: eb5c6b6f (v9.9.0 three-layer hybrid search)).
+
 # Phase 11: Three-Layer Hybrid Search & Intelligent Retrieval
 
 **Created**: 2026-01-08

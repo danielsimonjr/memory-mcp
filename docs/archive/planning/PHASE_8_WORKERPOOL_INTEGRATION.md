@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 2dc31b59 (v9.5.0 Phase 8)).
+
 # Phase 8: Workerpool Library Integration
 
 ## Overview
@@ -259,10 +261,10 @@ For memory-mcp, we'll primarily use the `pool.exec()` pattern with chunked data,
 - `src/workers/WorkerPool.ts` - Replaced by workerpool library
 
 ### Files to Create
-- `docs/planning/PHASE_8_SPRINT_1_TODO.json`
-- `docs/planning/PHASE_8_SPRINT_2_TODO.json`
-- `docs/planning/PHASE_8_SPRINT_3_TODO.json`
-- `docs/planning/PHASE_8_INDEX.json`
+- `docs/archive/planning/PHASE_8_SPRINT_1_TODO.json`
+- `docs/archive/planning/PHASE_8_SPRINT_2_TODO.json`
+- `docs/archive/planning/PHASE_8_SPRINT_3_TODO.json`
+- `docs/archive/planning/PHASE_8_INDEX.json`
 
 ## Dependencies
 

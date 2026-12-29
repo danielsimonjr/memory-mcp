@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: be71678f-6bf37e18 (index.ts modularization shipped), 7e38b47b (Phase 13 extraction); Success Metrics all ticked).
+
 # Index.ts Refactoring - Detailed Implementation Tasks
 
 This document provides a granular breakdown of all tasks required to complete the refactoring, organized by phase with dependencies, acceptance criteria, and test requirements.

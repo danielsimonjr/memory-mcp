@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: be71678f (Sprint 1 utility extraction), 6bf37e18 (Sprints 11-14); all acceptance criteria ticked).
+
 # Index.ts Refactoring Plan
 
 ## Executive Summary

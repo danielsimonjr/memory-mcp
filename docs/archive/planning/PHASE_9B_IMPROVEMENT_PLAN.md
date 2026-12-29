@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: ba4c6a02 (v9.7.0), 2fbdd7dd (all 11 tasks validated)).
+
 # Phase 9B: TaskScheduler Integration
 
 **Created**: 2026-01-05

@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: d1e5b339 (Sprints 1-4 implemented), da15f9cd (validated)).
+
 # Phase 10: Advanced Features & Developer Experience
 
 **Created**: 2026-01-05

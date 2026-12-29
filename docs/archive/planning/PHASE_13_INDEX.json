@@ -6,8 +6,8 @@
     "status": "completed",
     "created": "2026-01-09",
     "completed": "2026-01-10",
-    "sourceDocument": "docs/planning/PHASE_13_MEMORYJS_EXTRACTION_PLAN.md",
-    "planDocument": "docs/planning/PHASE_13_MEMORYJS_EXTRACTION_PLAN.md",
+    "sourceDocument": "docs/archive/planning/PHASE_13_MEMORYJS_EXTRACTION_PLAN.md",
+    "planDocument": "docs/archive/planning/PHASE_13_MEMORYJS_EXTRACTION_PLAN.md",
     "targetVersions": {
       "memoryjs": "1.0.0",
       "memory-mcp": "11.0.0"
