@@ -118,6 +118,8 @@ An **enhanced fork** of the official [Model Context Protocol](https://modelconte
 
 ```bash
 npm install -g @danielsimonjr/memory-mcp
+# or
+bun add -g @danielsimonjr/memory-mcp
 ```
 
 Or use with npx (no installation required):
